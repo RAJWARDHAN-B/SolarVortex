@@ -1,0 +1,173 @@
+I have annotated a dataset of PV Modules EL images, I wanted to extract individual cells from images (parts of pv modules and even some full pv modules), all the annotations are done and I have to now augment these datasets - list the augmentations that I have to apply, I'll apply that on roboflow and then download the dataset. the augmentations are applied only on the training set therefore data leakage is avoided.
+Now I want to compare benchmark models on this.
+now we'll compare YOLOv8s,m,l,x first.
+the folder structure of the dataset is:
+
+DATASET_PATH/
+├── train/
+|	├──images/
+|	└──labels/
+├── valid/
+|	├──images/
+|	└──labels/
+└── test/
+	├──images/
+	└──labels/
+give me the code for this, it should plot graphs and also save the points so that I can plot the graph in another style later on for each model.
+It should save all the important metrics like accuracy IoU, DSC, recall, f1, time taken etc. for each model.
+Add early stopping to avoid overfitting and then save the best version of each model too.
+First we are going to check the standard models like YOLOv8 family, then v9,v10 and v11.
+•	SSD
+•	RetinaNet
+•	EfficientDet
+•	FCO
+•	RTMDet
+•	CenterNet
+•	CornerNet
+•	NanoDet
+•	PP-YOLOE
+the dataset downloaded is in two formats -> one for YOLO and one in COCO
+
+then we are going to move towards two stage detectors
+some of these
+•	Faster R-CNN
+•	Fast R-CNN
+•	R-CNN
+•	Mask R-CNN
+•	Cascade R-CNN
+•	Libra R-CNN
+•	Dynamic R-CNN
+•	Sparse R-CNN
+•	Grid R-CNN
+•	Double Head R-CNN
+
+
+then Transformer-based detectors
+•	DETR
+•	Deformable DETR
+•	DINO
+•	Conditional DETR
+•	DAB-DETR
+•	RT-DETR
+•	DN-DETR
+
+then finally customized models, here we can introduce our novel features
+A. Attention mechanism modifications
+Attention helps focus on important image regions.
+•	YOLOv8 + SE (Squeeze-and-Excitation)
+•	YOLOv8 + CBAM
+•	YOLOv8 + ECA
+•	YOLOv8 + Coordinate Attention
+•	YOLOv8 + Self-Attention
+•	YOLOv8 + Multi-Head Attention
+•	YOLOv8 + Transformer Attention
+•	YOLOv8 + Dual Attention
+•	YOLOv8 + Spatial Attention
+•	YOLOv8 + Channel Attention
+________________________________________
+B. Backbone replacement
+Replace the feature extractor.
+•	YOLOv8 + ResNet50
+•	YOLOv8 + ResNet101
+•	YOLOv8 + MobileNetV3
+•	YOLOv8 + EfficientNet
+•	YOLOv8 + CSPDarkNet
+•	YOLOv8 + ConvNeXt
+•	YOLOv8 + Swin Transformer
+•	YOLOv8 + DenseNet
+•	YOLOv8 + GhostNet
+•	YOLOv8 + ShuffleNet
+________________________________________
+C. Feature fusion modifications
+Improve multi-scale features.
+•	YOLOv8 + FPN
+•	YOLOv8 + PAN
+•	YOLOv8 + BiFPN
+•	YOLOv8 + NAS-FPN
+•	YOLOv8 + ASFF
+•	YOLOv8 + PAFPN
+________________________________________
+D. Loss function modifications
+Change how training penalizes errors.
+•	YOLOv8 + Focal Loss
+•	YOLOv8 + Varifocal Loss
+•	YOLOv8 + Quality Focal Loss
+•	YOLOv8 + GIoU Loss
+•	YOLOv8 + DIoU Loss
+•	YOLOv8 + CIoU Loss
+•	YOLOv8 + SIoU Loss
+•	YOLOv8 + EIoU Loss
+•	YOLOv8 + Wise-IoU
+________________________________________
+E. Detection head modifications
+Change prediction layers.
+•	YOLOv8 + Decoupled Head
+•	YOLOv8 + Dynamic Head
+•	YOLOv8 + Transformer Head
+•	YOLOv8 + Anchor-free Head
+•	YOLOv8 + Multi-scale Head
+________________________________________
+F. Image preprocessing additions
+Very relevant for solar imagery.
+•	YOLOv8 + Histogram Equalization
+•	YOLOv8 + CLAHE
+•	YOLOv8 + Gaussian Denoising
+•	YOLOv8 + Median Filtering
+•	YOLOv8 + Gamma Correction
+•	YOLOv8 + Contrast Enhancement
+•	YOLOv8 + Edge Enhancement
+•	YOLOv8 + Sharpening
+•	YOLOv8 + Perspective Correction
+•	YOLOv8 + Rotation Normalization
+________________________________________
+G. Data augmentation modifications
+•	YOLOv8 + Mosaic
+•	YOLOv8 + MixUp
+•	YOLOv8 + CutMix
+•	YOLOv8 + Random Rotation
+•	YOLOv8 + Color Jitter
+•	YOLOv8 + Random Scaling
+•	YOLOv8 + Random Cropping
+________________________________________
+H. Hybrid CNN–Transformer architectures
+•	YOLOv8 + Vision Transformer
+•	YOLOv8 + Swin Transformer
+•	YOLOv8 + DETR Head
+•	YOLOv8 + Cross Attention
+•	YOLOv8 + Hybrid Encoder
+________________________________________
+I. Solar-specific ideas
+These fit your project particularly well:
+•	YOLOv8 + Perspective Correction
+•	YOLOv8 + Geometric Rectification
+•	YOLOv8 + Grid Alignment
+•	YOLOv8 + Reflection Removal
+•	YOLOv8 + Illumination Normalization
+•	YOLOv8 + Contrast Enhancement
+•	YOLOv8 + Cell Boundary Refinement
+•	YOLOv8 + Defect-aware Attention
+•	YOLOv8 + Multi-stage Cell Extraction
+
+
+These are the System Details
+
+Hardware
+Motherboard / Model : Gigabyte TRX50 AERO D
+CPU : AMD Ryzen Threadripper 7960X (48 threads)
+RAM : 192 GB
+GPU : NVIDIA RTX PRO 4500 Blackwell
+Storage : 2 TB
+
+Software
+OS : Ubuntu 24.04.2 LTS
+Architecture : 64-bit
+Desktop : GNOME 46 (X11)
+Kernel : Linux 6.17
+
+so running the models should not be an issue
+
+checkout FFLUNet and create an inspired CNN based segmentation architecture for our dataset particularly -> lightweight, fewer parameters, faster and ofc not compromising the accuracy, at least that should be comparable
+
+but also another one inspired by NNUnet -> auto augmentations according to the dataset and adapts the model to the dataset to improve accuracy -> Unet based architecture
+
+for solarvortex
