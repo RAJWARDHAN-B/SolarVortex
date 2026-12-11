@@ -171,3 +171,47 @@ checkout FFLUNet and create an inspired CNN based segmentation architecture for 
 but also another one inspired by NNUnet -> auto augmentations according to the dataset and adapts the model to the dataset to improve accuracy -> Unet based architecture
 
 for solarvortex
+
+Solar Vortex Directory Structure
+
+├── config/
+│   ├── extraction/
+│   ├── classification/
+│   │   ├── resnet50.yaml         # Config for ResNet experiment
+│   │   └── efficientnet.yaml     # Config for EfficientNet experiment
+│   └── segmentation/
+│       ├── unet.yaml             # Config for U-Net experiment
+│       └── deeplabv3.yaml        # Config for DeepLab experiment
+│
+├── src/
+│   ├── classification/
+│   │   ├── __init__.py
+│   │   ├── dataset.py
+│   │   ├── models/               # Keep model definitions separate
+│   │   │   ├── __init__.py
+│   │   │   ├── resnet.py
+│   │   │   └── efficientnet.py
+│   │   ├── train.py              # Generic training script that accepts model type as argument
+│   │   └── evaluate.py           # Compares classification models
+│   │
+│   └── segmentation/
+│       ├── __init__.py
+│       ├── dataset.py
+│       ├── models/
+│       │   ├── unet.py
+│       │   └── deeplab.py
+│       ├── train.py
+│       └── evaluate.py           # Compares segmentation models
+│
+├── models/                       # Weights organized by model type and date/version
+│   ├── classification/
+│   │   ├── resnet50_epochs50_20260707.pth
+│   │   └── efficientnet_b0_20260707.pth
+│   └── segmentation/
+│       ├── unet_v1.pth
+│       └── deeplabv3_v1.pth
+│
+└── results/                      # CRITICAL FOR COMPARISON
+    ├── classification_comparison.csv  # Table comparing Acc, F1, Precision across models
+    ├── segmentation_comparison.csv    # Table comparing mIoU, Dice score across models
+    └── plots/                         # Comparative ROC curves, Loss curves side-by-side
