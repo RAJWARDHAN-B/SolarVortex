@@ -19,6 +19,10 @@ Stage 3 is the highest-value new research area:
 The first iSPEC paper should not prevent further work. It can be followed by independent
 papers with narrower, stronger claims.
 
+For full details, verified URLs, class counts, overlap warnings, and download instructions
+for every public and internal dataset referenced below, see
+[`DATASETS_GUIDE.md`](./DATASETS_GUIDE.md).
+
 ---
 
 ## 2. Recommended Paper Portfolio
@@ -63,6 +67,12 @@ Do not claim this until measurements support it.
 ### Likely venue framing
 
 Industrial AI, edge AI, smart manufacturing, solar inspection, or embedded vision.
+
+### Datasets (see [`DATASETS_GUIDE.md`](./DATASETS_GUIDE.md))
+
+- **Primary:** `BenchmarkELimages (dataset_20221008)` (module-grouped 29-class / derived EL-10 / defect-only EL-10).
+- **External cross-domain validation:** `MSPS` (1,500 production-line monocrystalline EL cells, 1,000 train / 500 test, CC BY 4.0) to prove edge generalization outside a single lab dataset.
+- **Optional pretraining / distillation:** `BenchmarkELimages (dataset_unlabelled)` (>150k unlabelled EL cells) or teacher-student distillation from a larger model.
 
 ---
 
@@ -157,6 +167,12 @@ Every additional module must be compared against a parameter-matched or
 compute-matched baseline. A result caused by using more parameters or more FLOPs is
 not evidence of architectural novelty.
 
+### Datasets (see [`DATASETS_GUIDE.md`](./DATASETS_GUIDE.md))
+
+- **Primary:** `BenchmarkELimages (dataset_20221008)` (full EL-29 + derived EL-10 + thin-defect crack/gridline breakdown).
+- **External cross-domain validation:** `MSPS` (busbar breaks, black spots, cracks on factory 2-cell crops) and `UCF-EL-Defect` (independent EL segmentation benchmark).
+- **Optional pretraining:** Self-supervised EL pretraining on `BenchmarkELimages (dataset_unlabelled)` (>150k cells) or box-prompted pseudo-masks from `PVEL-AD` (40,358 defect boxes).
+
 ---
 
 ## Paper 3: Adaptive EL-Seg
@@ -216,6 +232,16 @@ cross-validation, deep supervision, or ensembling. Do not call SolarUNet an
 nnU-Net-inspired model or an adaptive model until these components exist and are
 verified.
 
+### Datasets (see [`DATASETS_GUIDE.md`](./DATASETS_GUIDE.md))
+
+An adaptive framework is only convincing if it adapts across **multiple** datasets with
+different resolutions, aspect ratios, and class taxonomies without manual retuning:
+
+- `BenchmarkELimages (dataset_20221008)` — 512×512, 29-class, 553 unique cells.
+- `MSPS` — 640×590, binary defect segmentation, 1,500 cells.
+- `UCF-EL-Defect` — distinct EL imaging setup and class scheme.
+- Optional SSL stage: `BenchmarkELimages (dataset_unlabelled)` (>150k cells).
+
 ---
 
 ## Paper 4: End-to-End SolarVortex
@@ -267,6 +293,13 @@ was actually measured as a complete pipeline.
 The stages can be modularly reported if the data sources and evaluation boundaries
 are explicit.
 
+### Datasets (see [`DATASETS_GUIDE.md`](./DATASETS_GUIDE.md))
+
+- **Stage 1:** Internal OBB module dataset (4,392 images) + `CWRU SDLE` for open comparison.
+- **Stage 2:** Internal cell triage dataset (9,392 cells) + `ELPV` / `PVEL-AD` for public comparability.
+- **Stage 3:** `BenchmarkELimages (dataset_20221008)` + `MSPS`.
+- **Physics-grounded severity validation:** `SIPV-EL` (EL cell images paired with I-V curve energetic production) to validate whether segmented defect areas actually correlate with real electrical power loss.
+
 ---
 
 ## Paper 5: Stage 1 Detection Refinement
@@ -305,6 +338,106 @@ Novel research questions:
 - Stage 2 error attributable to Stage 1
 - partial-module recall
 - latency and parameter count
+
+### Datasets (see [`DATASETS_GUIDE.md`](./DATASETS_GUIDE.md))
+
+- Internal Stage 1 OBB module dataset (4,392 full and partial EL modules).
+- `CWRU SDLE` (`osf.io/4qrtv`) and `cwru-sdle/pvimage` as classical registration baselines.
+- `UCF-EL-Defect` 72-cell fixed-grid module script as a comparison against format-agnostic OBB extraction.
+
+---
+
+## Paper 6: VLMs & Vision Foundation Models for PV Inspection
+
+### Why this scope is genuinely interesting (and where naive VLM papers fail)
+
+Off-the-shelf Vision-Language Models (e.g., Qwen2.5-VL, InternVL, LLaVA, GPT-4o, Gemini)
+and zero-shot promptable foundation models (SAM / SAM2) struggle on electroluminescence
+imagery for three physical reasons:
+
+1. **Sub-patch hairline structures:** Most VLMs resize inputs or tokenize images into
+   14×14 or 16×16 ViT patches, erasing 1–3 pixel cracks and broken gridlines.
+2. **Metallisation confusion:** Monochrome EL busbars, ribbons, borders, and
+   polycrystalline wafer grain boundaries look like scratches or cracks to natural-image
+   foundation models, driving high false-positive and hallucination rates.
+3. **Unverified quantitative claims:** Image-only VLMs cannot reliably measure defect
+   pixel area, count cells on a 144-cell module, or localize exact coordinates without
+   structured visual grounding.
+
+Because SolarVortex already produces rectified cells (Stage 1), triage confidence
+(Stage 2), and pixel-level masks (Stage 3), we can build **hybrid, grounded VLM and
+foundation-model systems** rather than another prompt-engineering wrapper.
+
+### Four concrete VLM / Foundation-Model novelty tracks
+
+#### Track 6A — Segmentation-Grounded VLM Inspection & Auditable Reporting (SolarVortex-VLM)
+
+- **Core idea:** Feed *both* the EL image (or overlay) **and** structured JSON/mask
+  telemetry from Stages 1–3 (cell coordinates, defect classes, pixel area fractions,
+  crack-to-busbar proximity, inactive-area percentage) into an open-weight VLM
+  (e.g., Qwen2.5-VL-7B or InternVL2.5-8B fine-tuned with LoRA on the RTX PRO 4500).
+- **Outputs:**
+  - Auditable module-level and cell-level engineering inspection reports.
+  - Physical failure-mechanism explanations (mechanical stress vs. moisture corrosion vs.
+    solder fatigue) and maintenance/warranty priority rankings.
+  - Interactive engineer Q&A grounded in actual pixel measurements rather than free-form
+    hallucination.
+- **Key comparison:** Ungrounded zero-shot VLM (raw image only) vs. few-shot VLM vs.
+  **SolarVortex-grounded VLM** on defect accuracy, hallucination rate, quantitative
+  area consistency, and severity correlation.
+
+#### Track 6B — Topology-Prompted SAM2 & Foundation-to-Lite Distillation
+
+- **Core idea:** Adapt SAM / SAM2 to EL imagery using lightweight adapters/LoRA and
+  **topology-aware prompting**:
+  - Positive prompts from coarse defect activations or `PVEL-AD` bounding boxes (40,358
+    boxes across 12 defect classes).
+  - Explicit **negative prompts** placed on detected busbars, ribbons, and borders so
+    SAM2 does not flood-fill normal metallisation.
+- **High-leverage payoff (Distillation to Edge):** Use the adapted SAM2 teacher to
+  generate high-quality pseudo-masks across `PVEL-AD` (36.5k cells) and
+  `BenchmarkELimages (dataset_unlabelled)` (>150k cells), then **distill** that knowledge
+  into **SolarVortex-Lite (<5M params)**. This simultaneously solves the 553-cell data
+  bottleneck and gives a strong accuracy-vs-latency publication story.
+
+#### Track 6C — Open-Vocabulary & Text-Guided Long-Tail Defect Segmentation
+
+- **Core idea:** Standard supervised segmentation fails on ultra-rare classes (7 classes
+  in `BenchmarkELimages` have <0.01% pixels; 6 have zero test pixels; `PVEL-AD` has
+  classes with only 3–12 examples like `scratch`, `fragment`, `corner`).
+- **Mechanism:** Pair a dense visual encoder with domain-specific **text prototypes**
+  (CLIP / SigLIP embeddings describing physical EL morphology, e.g. *"dark branching
+  diagonal hairline fracture intersecting busbar"* vs. *"periodic vertical metallic
+  ribbon"*), and evaluate specifically on **long-tail and unseen defect transfer**
+  (`BenchmarkELimages` ↔ `PVEL-AD` ↔ `MSPS`).
+
+#### Track 6D — Self-Supervised EL Foundation Encoder + Multi-Modal PV-VLM
+
+- **EL-native pretraining:** Pretrain an EL-specific backbone (MAE or DINOv2-style) on
+  the **>150,000 unlabelled EL cells** in `BenchmarkELimages (dataset_unlabelled)` +
+  `PVEL-AD` (36.5k), then compare EL-SSL initialization against ImageNet RGB initialization
+  across all Stage 2 and Stage 3 models.
+- **Cross-modal expansion:** Extend evaluation beyond EL to **Visible (RGB) + Thermal IR
+  + EL** using `DuraMAT PV-LLM`, `InfraredSolarModules`, and `PV-Multi-Defect` to test a
+  unified multi-modal PV diagnostic assistant.
+
+### Datasets (see [`DATASETS_GUIDE.md`](./DATASETS_GUIDE.md))
+
+- **Primary VLM benchmark:** `DuraMAT PV-LLM` (54.6 GB Visible / EL / IR benchmark).
+- **Segmentation & grounding:** `BenchmarkELimages (dataset_20221008)` + `MSPS` + `PVEL-AD` (40,358 boxes for box-to-mask SAM2 and long-tail grounding).
+- **Large-scale SSL / distillation:** `BenchmarkELimages (dataset_unlabelled)` (>150,000 cells).
+- **Power-loss reasoning:** `SIPV-EL` (EL + I-V curves).
+- **Cross-modal tests:** `ELPV`, `InfraredSolarModules`, `PV-Multi-Defect`.
+
+### Required VLM-specific metrics
+
+- Classification / defect identification macro-F1 (overall and rare/long-tail classes).
+- **Hallucination rate:** % of reports naming a defect class absent from ground truth.
+- **Grounding consistency:** agreement between VLM-reported defect area/location and
+  ground-truth mask geometry.
+- **Prompt sensitivity:** variance across 3–5 semantically equivalent prompt templates.
+- **Cost & latency:** tokens/sec, VRAM footprint, and comparison against a lightweight
+  pure-vision Stage 2/3 pipeline (answering *when* a VLM is actually worth its compute).
 
 ---
 
@@ -451,9 +584,24 @@ Do not add every feature at once. The novelty must survive one-at-a-time ablatio
 3. Reject or flag low-confidence or broken crops.
 4. Run Stage 2 triage.
 5. Run Stage 3 only for B-grade or suspicious cells.
-6. Produce a module-level defect summary.
+6. Produce a module-level defect summary (and validate severity against `SIPV-EL` I-V curves).
 7. Measure propagation of Stage 1 extraction errors.
 8. Perform a user or manufacturing-line workflow evaluation.
+
+## Phase G: VLM & Vision Foundation Model track
+
+1. **Zero-shot baseline audit:** Benchmark 2–3 open-weight VLMs (e.g., Qwen2.5-VL, InternVL)
+   and zero-shot SAM2 on `BenchmarkELimages` validation and `DuraMAT PV-LLM` to quantify
+   baseline failure modes (metallisation false positives, hairline crack misses, hallucinations).
+2. **EL self-supervised pretraining / SAM2 box-to-mask pilot:** Test MAE/DINO pretraining
+   on `BenchmarkELimages (dataset_unlabelled)` and box-prompted SAM2 (with negative busbar
+   prompts) on `PVEL-AD` to see whether pseudo-masks improve `SolarVortex-Lite` on
+   `BenchmarkELimages` and `MSPS`.
+3. **Grounded VLM reporting prototype:** Feed structured Stage 1–3 JSON + overlay images
+   into a LoRA-tuned VLM; evaluate hallucination reduction and diagnostic accuracy vs.
+   image-only prompting across `BenchmarkELimages`, `PVEL-AD`, and `DuraMAT PV-LLM`.
+4. **Long-tail / open-vocabulary study:** Test text-prototype guided segmentation on rare
+   defect classes that supervised CE/Dice models fail to learn.
 
 ---
 
@@ -487,8 +635,15 @@ Pipeline/
   integration/
   severity/
 
+VLM/
+  prompts/
+  sam2_distill/
+  grounded_reporting/
+  eval/
+
 docs/
   RESEARCH_AND_PUBLISHING_ROADMAP.md
+  DATASETS_GUIDE.md
   EXPERIMENT_REGISTRY.md
   REMOTE_SETUP.md
 ```
@@ -576,6 +731,25 @@ module-level information with acceptable end-to-end latency.
 **Success criterion:** A statistically validated module-level report with explicit
 Stage 1/2/3 error analysis and a real end-to-end latency budget.
 
+### VLM & Foundation-Model track
+
+**Hypothesis 1 (Grounded Reporting):** Conditioning a VLM on SolarVortex Stage 1–3
+structured masks/telemetry significantly reduces defect hallucination and improves
+quantitative reporting accuracy over raw-image VLM prompting.
+
+**Success criterion:** Measurable drop in false-defect hallucination rate and higher
+macro-F1 / severity-agreement on `BenchmarkELimages` and `DuraMAT PV-LLM` across
+multiple prompt templates.
+
+**Hypothesis 2 (Foundation-to-Lite Distillation / EL-SSL):** Pretraining on >150k
+unlabelled EL cells (`BenchmarkELimages`) or distilling from topology-prompted SAM2
+pseudo-masks (`PVEL-AD`) improves `SolarVortex-Lite` defect-only mIoU and cross-domain
+generalization (`MSPS`) without increasing inference latency.
+
+**Success criterion:** Statistically consistent improvement across >=3 seeds on both
+`BenchmarkELimages` (module-grouped) and external `MSPS` test sets at identical model
+size and latency.
+
 ---
 
 ## 8. Publication Readiness Checklist
@@ -598,6 +772,8 @@ Before submitting a paper:
 - [ ] Data licensing and annotation provenance are documented.
 - [ ] Reproducibility commands are included.
 - [ ] Test-set tuning is disclosed as absent.
+- [ ] Cross-dataset overlap (`BenchmarkELimages` vs. `ELPV` / `CWRU SDLE` / Stage 1) has been audited and deduplicated before claiming external generalization.
+- [ ] For VLM papers: prompt templates are frozen and reported, prompt sensitivity is measured, hallucination rate is quantified, and compute/latency is compared honestly against pure-vision models.
 
 ---
 
@@ -764,17 +940,20 @@ tmux attach -t solartrain
 
 The most defensible next 8–12 weeks are:
 
-1. Freeze the Stage 3 module-grouped test protocol.
+1. Freeze the Stage 3 module-grouped test protocol on `BenchmarkELimages` and download `MSPS` for external validation (see [`DATASETS_GUIDE.md`](./DATASETS_GUIDE.md)).
 2. Complete baseline models and five controlled ablations.
 3. Complete real latency and memory benchmarks.
-4. Build one lightweight model and test it against the existing baselines.
+4. Build one lightweight model (`SolarVortex-Lite`) and test it against the existing baselines on both `BenchmarkELimages` and `MSPS`.
 5. Add native-detail and strip-context modules one at a time.
 6. Add module-level cross-validation.
 7. Create SolarVortex-Lite paper tables and figures.
-8. Build the accuracy-oriented TopoEL-Seg variant only after the Lite ablations.
-9. Implement the end-to-end Stage 1/2/3 summary and latency measurements.
-10. Decide whether an adaptive EL-Seg framework is strong enough for a separate paper.
+8. Build the accuracy-oriented `TopoEL-Seg` variant (and optionally test EL-SSL / SAM2 pseudo-mask distillation from `BenchmarkELimages (unlabelled)` + `PVEL-AD`) after the Lite ablations.
+9. Implement the end-to-end Stage 1/2/3 summary, latency measurements, and `SIPV-EL` power-loss severity validation.
+10. Run the VLM zero-shot failure audit and build the segmentation-grounded `SolarVortex-VLM` reporting pipeline evaluated on `BenchmarkELimages` and `DuraMAT PV-LLM`.
+11. Decide whether an adaptive `Adaptive EL-Seg` framework (across `BenchmarkELimages`, `MSPS`, and `UCF-EL-Defect`) is strong enough for a separate paper.
 
-The first paper should be deployable and narrow. The second should be
-accuracy/topology-oriented. The combined pipeline paper should only be started after
-all stage-specific results are stable.
+The first paper should be deployable and narrow (`SolarVortex-Lite`). The second should be
+accuracy/topology-oriented (`TopoEL-Seg`). The VLM/foundation-model track can either
+boost Papers 1–2 (via EL-SSL / SAM2-to-Lite distillation) or stand on its own as Paper 6
+(grounded explainable PV inspection on `DuraMAT PV-LLM` + `BenchmarkELimages`). The
+combined pipeline paper should only be started after all stage-specific results are stable.
