@@ -1,7 +1,7 @@
 # Segmentation Lite Paper
 
-Working document. Facts and plans are marked below; no new baseline results have
-been produced for this workspace.
+Working document. Exploratory baseline results are recorded below; final
+comparisons, test evaluation and external validation remain pending.
 
 ## Abstract
 
@@ -42,7 +42,8 @@ source-module identifiers.
 Training has no native `belt_mark` pixels; test has no corrosion pixels. The
 test split therefore cannot measure corrosion recall. Check whether the test
 set has previously influenced model or protocol choices before treating it as
-an untouched final test. Verify the dataset and audit on the server before runs.
+an untouched final test. The three server-run audits match the prior audit's
+train, validation and test content hashes and report no module overlap.
 
 ### Preprocessing and Augmentation
 
@@ -55,12 +56,12 @@ dataset details and the [baseline protocol](baselines/README.md) for run setting
 
 ### Hardware and Software
 
-Planned training platform: Ubuntu server with an NVIDIA RTX PRO 4500 Blackwell.
-Python, JupyterLab and Jupyter Notebook are installed on the server. Select and
-verify an existing conda environment as the JupyterLab kernel; its dependencies,
-CUDA operation and dataset audit still need verification. The shared Python
-runner is the execution backend. Use JupyterLab for checks and plots and a server
-terminal inside `tmux` for long runs.
+The exploratory runs used an Ubuntu server with an NVIDIA RTX PRO 4500
+Blackwell, Python 3.12.13, PyTorch 2.12.0 with CUDA 13.0,
+segmentation-models-pytorch 0.5.0 and transformers 4.46.3 in the `raj`
+conda environment. An actual CUDA operation and batch-size-8 smoke tests passed.
+The shared Python runner is the execution backend; exact package versions and
+commands are in each run's environment record.
 
 ### Training and Evaluation Protocol
 
@@ -87,18 +88,52 @@ batch-1 GPU latency, throughput and peak memory using a consistent benchmark.
 
 ### Baseline Models
 
-Planned: U-Net with ResNet-34, DeepLabV3+ and SegFormer-B0. A MobileNet-based
-segmenter is planned but is not yet supported by the shared runner.
+Explored: U-Net with ResNet-34, DeepLabV3+ with ResNet-34 and SegFormer-B0.
+A MobileNet-based segmenter is planned but is not yet supported by the shared
+runner.
 
 ### Baseline Run Details
 
-No fresh baseline runs for this workspace yet. See the
-[baseline steps](baselines/README.md).
+The three `lite-explore-ce-b8-seed42` runs completed 50 epochs each, using
+scratch initialization, native 29-class cross-entropy, AdamW (weight decay
+0.01), batch size 8, and split and training seeds 42. The learning rate was
+0.0001 for the CNNs and 0.00005 for SegFormer-B0. Best checkpoints were
+selected by minimum validation cross-entropy. This is one exploratory training
+seed; it is not a final benchmark or evidence of convergence.
+
+The [implementation history](baselines/implementation.md) and
+[artifact archive](baselines/results/lite-explore-ce-b8-seed42/) record the
+settings, source, full epoch CSVs, audits and graphs. Complete run artifacts
+and checkpoints are linked from the implementation history.
 
 ### Baseline Metrics
 
+Validation metrics below are from the epoch selected by **minimum validation
+cross-entropy**, not from a separate evaluation or the held-out test set.
+Values are fractions; EL-10 is derived from EL-29 probabilities.
+
+| Model | Parameters | Selected epoch | Val. CE | EL-29 mIoU | EL-29 macro Dice | EL-10 defect mIoU | EL-10 defect Dice |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| U-Net/ResNet-34 | 24,434,157 | 27 | 0.2421 | 0.3628 | 0.4419 | 0.3061 | 0.4395 |
+| DeepLabV3+/ResNet-34 | 22,438,381 | 18 | 0.2129 | 0.4140 | 0.5063 | 0.3151 | 0.4472 |
+| SegFormer-B0 | 3,721,597 | 50 | 0.2292 | 0.3553 | 0.4414 | 0.3456 | 0.4832 |
+
+Zero-union classes are excluded from macro means; classes absent in ground
+truth but predicted receive zero IoU and remain in the mean. Validation has
+no ground-truth pixels for four native classes. These single-seed validation
+results are for development, not evidence of held-out or external performance.
+SegFormer's lowest validation CE was at the final epoch, so its convergence
+is unresolved.
+
 ### Baseline Graphs and Predictions
 
+Training and validation curves:
+[U-Net](baselines/results/lite-explore-ce-b8-seed42/unet-resnet34/plots/training_curves.png),
+[DeepLabV3+](baselines/results/lite-explore-ce-b8-seed42/deeplabv3plus/plots/training_curves.png),
+[SegFormer-B0](baselines/results/lite-explore-ce-b8-seed42/segformer-b0/plots/training_curves.png).
+The archive also contains EL-29 and EL-10 validation IoU histories and loss
+components. Separate validation prediction panels and evaluation reports are
+still pending.
 ## SolarVortex Lite
 
 ### Model Architecture

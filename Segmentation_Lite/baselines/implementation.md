@@ -1,0 +1,73 @@
+# Baseline implementation history
+
+This is the running record of the segmentation-lite baseline workflow. Keep
+completed observations separate from plans; update [the paper](../Paper.md)
+when verified results or limitations change.
+
+## Completed
+
+- **Dataset and split:** BenchmarkELimages `dataset_20221008`; fixed
+  `module_grouped` split, seed 42. The server audit found 1,863/74/72
+  train/validation/test samples and no source-module overlap. All three
+  training-run audits match the earlier saved audit's content hashes.
+  Training has no `belt_mark` pixels; the test split has no corrosion pixels.
+  [Server audit](../../Segmentation/results/runs/audits/20261217T163636990170Z/dataset_audit.json).
+- **Server preparation (2026-12-17):** the `raj` conda environment imported the
+  required model libraries and completed a CUDA operation on the RTX PRO 4500
+  Blackwell. All 23 unit tests passed; the three models passed batch-size-2
+  GPU smoke tests. [Environment report](../../ServerTerminalRun/raj_diagnostics.txt).
+- **Exploration (2026-12-17):** batch-size-8 GPU smoke tests passed, followed
+  by 50 epochs each for U-Net/ResNet-34, DeepLabV3+/ResNet-34 and SegFormer-B0.
+  All three runs completed. The script did not run held-out test evaluation.
+  [Training log](../../ServerTerminalRun/baseline-training.log.2r3ssrDx).
+- **Recorded results:** best checkpoints were selected by minimum validation
+  cross-entropy, not maximum IoU. The epoch-level validation measurements and
+  their limitations are summarized in [the paper](../Paper.md#baseline-metrics).
+
+## Artifacts and source
+
+The curated [exploration archive](results/lite-explore-ce-b8-seed42/) contains
+the recorded settings, environment, dataset audits, epoch histories, selected
+validation details, model parameter counts, graphs, and a shared snapshot of
+the Python source used in these three runs. All three original source snapshots
+were identical when archived. The live shared runner is
+[training/run.py](../../Segmentation/training/run.py), with its model
+definitions in [training/models.py](../../Segmentation/training/models.py);
+the server launcher is [temp.txt](../../ServerTerminalRun/temp.txt).
+
+Original run directories remain authoritative for complete `history.json`,
+exact `splits.json`, checkpoints and future evaluation artifacts:
+
+- [U-Net/ResNet-34](../../Segmentation/results/runs/unet-resnet34/lite-explore-ce-b8-seed42/)
+- [DeepLabV3+](../../Segmentation/results/runs/deeplabv3plus/lite-explore-ce-b8-seed42/)
+- [SegFormer-B0](../../Segmentation/results/runs/segformer-b0/lite-explore-ce-b8-seed42/)
+
+The existing checkpoints use Git LFS and are large. Preserve them in the
+original runs rather than duplicating them in the curated archive. For new
+runs, create a distinct archive directory, retain the original artifacts, and
+record source provenance, parameters, logs, graphs, metrics and any missing
+artifacts here and in the paper. Do not copy source snapshots as shared unless
+they have been verified identical. Review output for sensitive paths before
+sharing or committing it.
+
+## Next steps
+
+1. Evaluate the selected checkpoints on **validation** to produce per-class
+   reports, confusion matrices and prediction panels; inspect rare defects,
+   missing support and qualitative failures. The validation data has already
+   been used for checkpoint selection.
+2. Assess the training curves and select a development protocol, including
+   whether SegFormer needs a larger budget. Repeat final comparisons with
+   multiple training seeds; do not infer convergence from 50 epochs.
+3. Implement and test a MobileNet-based baseline before the intended
+   lightweight comparison. Measure latency, throughput and peak memory using a
+   consistent, separately specified benchmark; the existing epoch times do not
+   provide those measurements.
+4. Confirm whether the held-out test set influenced prior choices, freeze the
+   protocol, and only then plan final testing. Its missing corrosion support
+   precludes measuring corrosion recall; consider independent annotated data
+   or a separately designed grouped development-data study.
+
+Do not delete or overwrite prior results when cleaning or reorganizing. New
+experiments need distinct run names; interrupted runs require inspection of
+their status and checkpoints before resuming.

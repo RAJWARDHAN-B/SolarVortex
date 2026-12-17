@@ -27,12 +27,11 @@ obtain independent annotated corrosion data and verify provenance and compatible
 labels before using it for external evaluation. Do not pick a new test seed based
 on test results, and disclose any changes to the evaluation protocol.
 
-The dataset and split are ready **locally**, but the server's dataset, environment,
-and CUDA have not been verified from this workspace. Run the audit there before
-training and compare the saved manifest and content hashes with the local audit.
+The server audit and all three initial training-run audits match the saved
+audit's train, validation and test content hashes and report no module overlap.
 The [previous saved audit](../../Segmentation/results/runs/audits/20261025T175237247532Z/dataset_audit.json)
-has the same split counts and content hashes as the local audit.
-Also confirm whether this test split has previously influenced model or protocol
+has the same split counts and content hashes as the server audit. Confirm whether
+this test split has previously influenced model or protocol
 choices before treating it as an untouched final test.
 
 ## 2. Initial comparison
@@ -47,7 +46,7 @@ three models are supported by the shared runner:
 | SegFormer-B0 | `segformer-b0` | Compact transformer reference |
 | MobileNet-based segmenter | Not yet supported | Lightweight reference; add before the final comparison |
 
-The commands below are an initial, scratch-initialized exploration using the
+The completed initial, scratch-initialized exploration used the
 same grouped split, native 29-class targets, cross-entropy, batch size, and
 training budget. Learning rates differ by model as in the shared run guide and
 are recorded explicitly. Fifty epochs is an initial budget, not proof of
@@ -137,13 +136,13 @@ environment as the notebook kernel.
 
 ## 4. Train fresh exploratory baselines
 
-Run sequentially from `SolarVortex/Segmentation`:
-
-```bash
-python -m training.run train --model unet-resnet34 --init scratch --loss ce --split module_grouped --split-seed 42 --epochs 50 --batch-size 4 --learning-rate 0.0001 --seed 42 --device cuda --run-name lite-explore-ce-seed42
-python -m training.run train --model deeplabv3plus --init scratch --loss ce --split module_grouped --split-seed 42 --epochs 50 --batch-size 4 --learning-rate 0.0001 --seed 42 --device cuda --run-name lite-explore-ce-seed42
-python -m training.run train --model segformer-b0 --init scratch --loss ce --split module_grouped --split-seed 42 --epochs 50 --batch-size 4 --learning-rate 0.00005 --seed 42 --device cuda --run-name lite-explore-ce-seed42
-```
+The first three exploratory baselines have completed using batch size 8.
+See the [implementation history](implementation.md) for the recorded settings,
+results, source and next steps, and the [paper](../Paper.md#baseline-metrics)
+for selected-checkpoint validation metrics. The
+[server launcher](../../ServerTerminalRun/temp.txt) preserves the executed
+commands and refuses to overwrite these run names; do not rerun it to replace
+existing results.
 
 Each model has its own directory under `results/runs/<model>/<run-name>/`.
 Choose a new run name if it already exists or any setting changes. The runner
@@ -153,9 +152,9 @@ defect-only IoU. It does not evaluate the test set during training.
 ## 5. Review validation results
 
 ```bash
-python -m training.run evaluate --run-dir results/runs/unet-resnet34/lite-explore-ce-seed42 --eval-split val --figures 20
-python -m training.run evaluate --run-dir results/runs/deeplabv3plus/lite-explore-ce-seed42 --eval-split val --figures 20
-python -m training.run evaluate --run-dir results/runs/segformer-b0/lite-explore-ce-seed42 --eval-split val --figures 20
+python -m training.run evaluate --run-dir results/runs/unet-resnet34/lite-explore-ce-b8-seed42 --eval-split val --figures 20
+python -m training.run evaluate --run-dir results/runs/deeplabv3plus/lite-explore-ce-b8-seed42 --eval-split val --figures 20
+python -m training.run evaluate --run-dir results/runs/segformer-b0/lite-explore-ce-b8-seed42 --eval-split val --figures 20
 ```
 
 Compare defect-class IoU/Dice, confusion matrices, and prediction panels,
