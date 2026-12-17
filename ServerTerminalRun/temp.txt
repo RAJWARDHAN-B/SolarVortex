@@ -1,39 +1,39 @@
 #!/usr/bin/env bash
 
-# From a persistent server terminal: bash ServerTerminalRun/temp.txt
-# Checks batch size 8, then trains three exploratory baselines sequentially.
-# No packages are installed and the held-out test set is not evaluated.
+# From the repository root: bash ServerTerminalRun/temp.txt
+# Evaluate the selected checkpoints on validation only; no training or test run.
 
 set -u
 
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)" || exit 1
 repo_root="$(git -C "$script_dir" rev-parse --show-toplevel)" || exit 1
-lock_dir="$script_dir/.baseline-training.lock"
+lock_dir="$script_dir/.baseline-validation.lock"
 run_name="lite-explore-ce-b8-seed42"
 models=(unet-resnet34 deeplabv3plus segformer-b0)
 
 if ! mkdir "$lock_dir"; then
-    echo "ERROR: Another baseline script may be running: $lock_dir" >&2
+    echo "ERROR: Another validation script may be running: $lock_dir" >&2
     echo "If a previous process was killed, verify it is stopped before removing the empty lock directory." >&2
     exit 1
 fi
 trap 'rmdir "$lock_dir" || echo "ERROR: Could not remove $lock_dir" >&2' EXIT
 
-if ! log="$(mktemp "$script_dir/baseline-training.log.XXXXXXXX")"; then
-    echo "ERROR: Could not create the training log." >&2
+if ! log="$(mktemp "$script_dir/baseline-validation.log.XXXXXXXX")"; then
+    echo "ERROR: Could not create the validation log." >&2
     exit 1
 fi
-echo "Live output and results will be saved to: $log"
+echo "Live output and report locations will be saved to: $log"
 
-run_baselines() {
-    local conda_executable model rate status run_dir
+run_validation() {
+    local conda_executable model run_dir file status
 
-    echo "SolarVortex exploratory baselines"
+    echo "SolarVortex baseline validation"
     echo "Started: $(date -Iseconds)"
     echo "Repository commit: $(git -C "$repo_root" rev-parse HEAD)"
     echo "Conda environment: raj"
-    echo "Run name: $run_name; batch size: 8; epochs: 50; seeds: 42"
-    echo "These are exploratory runs, not final benchmark results."
+    echo "Run name: $run_name; checkpoint: best.pt; split: validation"
+    echo "Reports include 20 qualitative panels and predictions for the validation split."
+    echo "Validation informed checkpoint selection; these are not held-out test results."
 
     if conda_executable="$(command -v conda)"; then
         :
@@ -49,55 +49,37 @@ run_baselines() {
     cd "$repo_root/Segmentation" || return 1
     for model in "${models[@]}"; do
         run_dir="results/runs/$model/$run_name"
-        if [ -e "$run_dir" ]; then
-            echo "ERROR: $run_dir already exists. Nothing was started or overwritten."
-            echo "Inspect the existing runs and checkpoints before deciding how to continue."
-            return 1
-        fi
+        for file in config.json splits.json dataset_audit.json checkpoints/best.pt; do
+            if [ ! -s "$run_dir/$file" ]; then
+                echo "ERROR: Missing or empty required file: $run_dir/$file"
+                echo "No evaluations were started."
+                return 1
+            fi
+        done
     done
 
-    echo
-    echo "[Batch-size-8 GPU smoke tests]"
     for model in "${models[@]}"; do
+        run_dir="results/runs/$model/$run_name"
+        echo
         echo "--- $model ---"
         "$conda_executable" run --no-capture-output -n raj \
-            python -u -m training.run smoke --model "$model" --init scratch \
-            --split module_grouped --split-seed 42 --batch-size 8 --device cuda
+            python -u -m training.run evaluate --run-dir "$run_dir" \
+            --eval-split val --figures 20 --batch-size 8 --device cuda
         status=$?
-        echo "SMOKE_EXIT_STATUS $model=$status"
+        echo "VALIDATION_EXIT_STATUS $model=$status"
         if [ "$status" -ne 0 ]; then
-            echo "ERROR: Smoke test failed. No training was started."
+            echo "ERROR: Validation failed. Later models were not started; preserve any existing reports."
             return "$status"
         fi
     done
-
-    echo
-    echo "[Exploratory training]"
-    for model in "${models[@]}"; do
-        rate=0.0001
-        if [ "$model" = "segformer-b0" ]; then
-            rate=0.00005
-        fi
-        echo "--- $model ---"
-        "$conda_executable" run --no-capture-output -n raj \
-            python -u -m training.run train --model "$model" --init scratch --loss ce \
-            --split module_grouped --split-seed 42 --epochs 50 --batch-size 8 \
-            --learning-rate "$rate" --seed 42 --device cuda --run-name "$run_name"
-        status=$?
-        echo "TRAIN_EXIT_STATUS $model=$status"
-        if [ "$status" -ne 0 ]; then
-            echo "ERROR: Training stopped. Later models were not started; preserve the run and its checkpoints."
-            return "$status"
-        fi
-    done
-    echo "All exploratory training runs completed. No test-set evaluation was run."
+    echo "All validation evaluations completed. No test-set evaluation was run."
 }
 
-run_baselines 2>&1 | tee "$log"
+run_validation 2>&1 | tee "$log"
 statuses=("${PIPESTATUS[@]}")
-echo "Training log: $log"
+echo "Validation log: $log"
 if [ "${statuses[1]}" -ne 0 ]; then
-    echo "ERROR: Writing the training log failed (tee exit status ${statuses[1]})." >&2
+    echo "ERROR: Writing the validation log failed (tee exit status ${statuses[1]})." >&2
     exit 1
 fi
 exit "${statuses[0]}"

@@ -1,4 +1,5 @@
-**/epoch*.pt
+# New checkpoints (already tracked files remain tracked)
+**/*.pt
 
 # Python environments
 .venv/

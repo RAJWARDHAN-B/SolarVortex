@@ -32,8 +32,9 @@ validation details, model parameter counts, graphs, and a shared snapshot of
 the Python source used in these three runs. All three original source snapshots
 were identical when archived. The live shared runner is
 [training/run.py](../../Segmentation/training/run.py), with its model
-definitions in [training/models.py](../../Segmentation/training/models.py);
-the server launcher is [temp.txt](../../ServerTerminalRun/temp.txt).
+definitions in [training/models.py](../../Segmentation/training/models.py).
+The current [server launcher](../../ServerTerminalRun/temp.txt) runs validation;
+the original training commands are recorded in each run's environment record.
 
 Original run directories remain authoritative for complete `history.json`,
 exact `splits.json`, checkpoints and future evaluation artifacts:
@@ -55,7 +56,8 @@ sharing or committing it.
 1. Evaluate the selected checkpoints on **validation** to produce per-class
    reports, confusion matrices and prediction panels; inspect rare defects,
    missing support and qualitative failures. The validation data has already
-   been used for checkpoint selection.
+   been used for checkpoint selection. The server launcher requests 20 panels
+   per model and saves each report in a new timestamped evaluation directory.
 2. Assess the training curves and select a development protocol, including
    whether SegFormer needs a larger budget. Repeat final comparisons with
    multiple training seeds; do not infer convergence from 50 epochs.
