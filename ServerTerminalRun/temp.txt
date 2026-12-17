@@ -1,39 +1,47 @@
 #!/usr/bin/env bash
 
-# From the repository root: bash ServerTerminalRun/temp.txt
-# Evaluate the selected checkpoints on validation only; no training or test run.
+# From a persistent server terminal: bash ServerTerminalRun/temp.txt
+# Paired CE + Dice exploration: three 50-epoch runs and validation evaluations.
+# No packages are installed and no held-out test evaluation is run.
 
 set -u
 
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)" || exit 1
 repo_root="$(git -C "$script_dir" rev-parse --show-toplevel)" || exit 1
-lock_dir="$script_dir/.baseline-validation.lock"
-run_name="lite-explore-ce-b8-seed42"
+lock_dir="$script_dir/.baseline-cedice.lock"
+baseline_name="lite-explore-ce-b8-seed42"
+run_name="lite-explore-cedice-b8-seed42"
 models=(unet-resnet34 deeplabv3plus segformer-b0)
+source_files=(
+    training/run.py training/losses.py training/models.py training/data.py
+    datasets/data_loader.py datasets/module_split.py datasets/el_classes.py
+    evaluation/metrics.py evaluation/reporting.py
+)
 
 if ! mkdir "$lock_dir"; then
-    echo "ERROR: Another validation script may be running: $lock_dir" >&2
+    echo "ERROR: Another CE + Dice script may be running: $lock_dir" >&2
     echo "If a previous process was killed, verify it is stopped before removing the empty lock directory." >&2
     exit 1
 fi
 trap 'rmdir "$lock_dir" || echo "ERROR: Could not remove $lock_dir" >&2' EXIT
 
-if ! log="$(mktemp "$script_dir/baseline-validation.log.XXXXXXXX")"; then
-    echo "ERROR: Could not create the validation log." >&2
+if ! log="$(mktemp "$script_dir/ce-dice-training.log.XXXXXXXX")"; then
+    echo "ERROR: Could not create the experiment log." >&2
     exit 1
 fi
 echo "Live output and report locations will be saved to: $log"
 
-run_validation() {
-    local conda_executable model run_dir file status
+run_experiment() {
+    local conda_executable model rate status run_dir baseline_dir file
 
-    echo "SolarVortex baseline validation"
+    echo "SolarVortex CE + Dice exploratory ablation"
     echo "Started: $(date -Iseconds)"
     echo "Repository commit: $(git -C "$repo_root" rev-parse HEAD)"
     echo "Conda environment: raj"
-    echo "Run name: $run_name; checkpoint: best.pt; split: validation"
-    echo "Reports include 20 qualitative panels and predictions for the validation split."
-    echo "Validation informed checkpoint selection; these are not held-out test results."
+    echo "Baseline: $baseline_name; new run: $run_name"
+    echo "Three models, 50 epochs each; batch size 8; split and training seeds 42."
+    echo "Checkpoints are selected by minimum validation cross-entropy, as in the CE baseline."
+    echo "This can take hours. Validation has been used for development; no test evaluation is run."
 
     if conda_executable="$(command -v conda)"; then
         :
@@ -49,37 +57,117 @@ run_validation() {
     cd "$repo_root/Segmentation" || return 1
     for model in "${models[@]}"; do
         run_dir="results/runs/$model/$run_name"
-        for file in config.json splits.json dataset_audit.json checkpoints/best.pt; do
-            if [ ! -s "$run_dir/$file" ]; then
-                echo "ERROR: Missing or empty required file: $run_dir/$file"
-                echo "No evaluations were started."
+        baseline_dir="results/runs/$model/$baseline_name"
+        if [ -e "$run_dir" ]; then
+            echo "ERROR: $run_dir already exists. Nothing was started or overwritten."
+            echo "Inspect existing runs and checkpoints before deciding how to continue."
+            return 1
+        fi
+        for file in config.json splits.json dataset_audit.json; do
+            if [ ! -s "$baseline_dir/$file" ]; then
+                echo "ERROR: Missing baseline file: $baseline_dir/$file"
+                return 1
+            fi
+        done
+        for file in "${source_files[@]}"; do
+            if ! cmp -s "$file" "$baseline_dir/source/$file"; then
+                echo "ERROR: Current source differs from the $model baseline snapshot: $file"
+                echo "Review the difference before running a paired comparison."
                 return 1
             fi
         done
     done
 
+    echo
+    echo "[Baseline configuration and dataset verification]"
+    "$conda_executable" run --no-capture-output -n raj python -u - <<'PY'
+import json
+from pathlib import Path
+
+from training.data import audit_datasets, load_datasets, prepare_manifest
+
+root = Path("data/BenchmarkELimages/dataset_20221008")
+manifest = prepare_manifest(root, "module_grouped", 42)
+audit = audit_datasets(load_datasets(root, manifest))
+for model in ("unet-resnet34", "deeplabv3plus", "segformer-b0"):
+    baseline = Path("results/runs") / model / "lite-explore-ce-b8-seed42"
+    config = json.loads((baseline / "config.json").read_text())
+    old_audit = json.loads((baseline / "dataset_audit.json").read_text())
+    expected = {
+        "model": model, "initialization": "scratch", "loss": "ce",
+        "seed": 42, "split": "module_grouped", "split_seed": 42,
+        "epochs": 50, "batch_size": 8,
+        "learning_rate": 0.00005 if model == "segformer-b0" else 0.0001,
+        "split_sample_list_sha256": manifest["sample_list_sha256"],
+    }
+    for key, value in expected.items():
+        if config.get(key) != value:
+            raise SystemExit(f"ERROR: {model} baseline {key} differs: {config.get(key)!r} != {value!r}")
+    if audit["splits"] != old_audit["splits"] or any(audit["module_overlap"].values()):
+        raise SystemExit(f"ERROR: Dataset content, coverage, or module grouping differs from {model} baseline")
+    print(f"{model}: baseline settings, split and dataset content verified", flush=True)
+PY
+    status=$?
+    echo "BASELINE_VERIFICATION_EXIT_STATUS=$status"
+    if [ "$status" -ne 0 ]; then
+        echo "ERROR: Baseline verification failed. No smoke tests or training were started."
+        return "$status"
+    fi
+
+    echo
+    echo "[Batch-size-8 CE + Dice GPU smoke tests]"
     for model in "${models[@]}"; do
+        echo "--- $model ---"
+        "$conda_executable" run --no-capture-output -n raj \
+            python -u -m training.run smoke --model "$model" --init scratch --loss ce-dice \
+            --split module_grouped --split-seed 42 --batch-size 8 --device cuda
+        status=$?
+        echo "SMOKE_EXIT_STATUS $model=$status"
+        if [ "$status" -ne 0 ]; then
+            echo "ERROR: Smoke test failed. No training was started."
+            return "$status"
+        fi
+    done
+
+    for model in "${models[@]}"; do
+        rate=0.0001
+        if [ "$model" = "segformer-b0" ]; then
+            rate=0.00005
+        fi
         run_dir="results/runs/$model/$run_name"
         echo
-        echo "--- $model ---"
+        echo "[Training: $model]"
+        "$conda_executable" run --no-capture-output -n raj \
+            python -u -m training.run train --model "$model" --init scratch --loss ce-dice \
+            --split module_grouped --split-seed 42 --epochs 50 --batch-size 8 \
+            --learning-rate "$rate" --seed 42 --device cuda --run-name "$run_name"
+        status=$?
+        echo "TRAIN_EXIT_STATUS $model=$status"
+        if [ "$status" -ne 0 ]; then
+            echo "ERROR: Training stopped. Preserve the run and checkpoints; later models were not started."
+            return "$status"
+        fi
+
+        echo
+        echo "[Validation: $model]"
         "$conda_executable" run --no-capture-output -n raj \
             python -u -m training.run evaluate --run-dir "$run_dir" \
             --eval-split val --figures 20 --batch-size 8 --device cuda
         status=$?
         echo "VALIDATION_EXIT_STATUS $model=$status"
         if [ "$status" -ne 0 ]; then
-            echo "ERROR: Validation failed. Later models were not started; preserve any existing reports."
+            echo "ERROR: Validation failed. Preserve the run and reports; later models were not started."
             return "$status"
         fi
     done
-    echo "All validation evaluations completed. No test-set evaluation was run."
+    echo "All CE + Dice runs and validation evaluations completed. No test-set evaluation was run."
 }
 
-run_validation 2>&1 | tee "$log"
+run_experiment 2>&1 | tee "$log"
 statuses=("${PIPESTATUS[@]}")
-echo "Validation log: $log"
+echo "Experiment log: $log"
 if [ "${statuses[1]}" -ne 0 ]; then
-    echo "ERROR: Writing the validation log failed (tee exit status ${statuses[1]})." >&2
+    echo "ERROR: Writing the experiment log failed (tee exit status ${statuses[1]})." >&2
     exit 1
 fi
 exit "${statuses[0]}"

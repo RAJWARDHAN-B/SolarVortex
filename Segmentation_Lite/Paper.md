@@ -101,6 +101,10 @@ scratch initialization, native 29-class cross-entropy, AdamW (weight decay
 selected by minimum validation cross-entropy. This is one exploratory training
 seed; it is not a final benchmark or evidence of convergence.
 
+Planned ablation: repeat the three models with CE plus equally weighted soft
+Dice loss, retaining the same split, seed, batch size, learning rates, budget
+and minimum-validation-CE checkpoint selection. The result is not yet known.
+
 The [implementation history](baselines/implementation.md) and
 [artifact archive](baselines/results/lite-explore-ce-b8-seed42/) record the
 settings, source, full epoch CSVs, audits and graphs. Complete run artifacts
@@ -177,6 +181,42 @@ The 20 panels are not a complete qualitative review of the validation split.
 ### Latency, Throughput, Parameters and Memory
 
 ### Error and Failure Analysis
+
+**Validation-only review, one training seed:** the selected checkpoints were
+evaluated on 74 images. Their saved native-label prediction masks reproduce the
+reported EL-29 confusion matrices when compared with the local ground-truth
+masks, whose validation content hash matches the run audit.
+
+For derived EL-10 crack detection, pixel-level recall is the fraction of
+ground-truth crack pixels identified as cracks; precision is the fraction of
+predicted crack pixels that are ground-truth cracks:
+
+| Model | Crack recall | Crack precision | Ground-truth crack pixels classified as background |
+|---|---:|---:|---:|
+| U-Net/ResNet-34 | 9.13% | 32.64% | 79.22% |
+| DeepLabV3+ | 4.81% | 27.67% | 88.65% |
+| SegFormer-B0 | 11.86% | 29.30% | 76.68% |
+
+These are pixel-level results, not the percentage of cracked cells detected.
+All three frequently predict background for crack pixels. SegFormer has the
+highest crack recall in this single exploratory run, but its precision remains
+below 30%; this does not establish a general model ranking.
+
+The 20 saved qualitative panels are a limited, non-random subset. Ten contain
+native `crack` ground-truth pixels; across those ten panels, none of the three
+native prediction masks correctly labels any of their combined 5,498 native
+crack pixels as native `crack`. For example, in `ARTS_00097_r4_c5` all three
+miss all 927 native crack pixels; most are labeled background, with some
+assigned other labels. See the [U-Net example](../Segmentation/results/runs/unet-resnet34/lite-explore-ce-b8-seed42/evaluation/val-20261217T191818358056Z/qualitative/ARTS_00097_r4_c5.png),
+[DeepLabV3+ example](../Segmentation/results/runs/deeplabv3plus/lite-explore-ce-b8-seed42/evaluation/val-20261217T191833166773Z/qualitative/ARTS_00097_r4_c5.png),
+and [SegFormer-B0 example](../Segmentation/results/runs/segformer-b0/lite-explore-ce-b8-seed42/evaluation/val-20261217T191847760442Z/qualitative/ARTS_00097_r4_c5.png).
+The native-mask analysis is not the same as the derived EL-10 metric, which
+groups softmax probabilities before argmax.
+
+The models' EL-29 pixel accuracy is approximately 93.5-93.8%, despite poor
+crack recall, so overall pixel accuracy alone obscures this failure. This
+validation set was used for development and checkpoint selection; conclusions
+require multiple seeds and a separately frozen held-out evaluation.
 
 ## External Validation
 

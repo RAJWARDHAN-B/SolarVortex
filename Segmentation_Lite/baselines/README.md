@@ -140,9 +140,9 @@ The first three exploratory baselines have completed using batch size 8.
 See the [implementation history](implementation.md) for the recorded settings,
 results, source and next steps, and the [paper](../Paper.md#baseline-metrics)
 for selected-checkpoint validation metrics. The
-[server launcher](../../ServerTerminalRun/temp.txt) preserves the executed
-validation workflow; the executed training commands are recorded in each
-run's environment file. Do not overwrite existing results.
+[server launcher](../../ServerTerminalRun/temp.txt) is prepared for the
+planned CE + Dice ablation; the original training and validation commands are
+recorded in each run's environment file. Do not overwrite existing results.
 
 Each model has its own directory under `results/runs/<model>/<run-name>/`.
 Choose a new run name if it already exists or any setting changes. The runner

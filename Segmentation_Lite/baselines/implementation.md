@@ -31,6 +31,12 @@ when verified results or limitations change.
   The derived EL-10 crack IoU was below 0.10 for all three; all had zero
   native `belt_mark` IoU, a class absent from training. These are development
   observations, not held-out test results.
+- **Prediction review (2026-12-18):** checked all 74 native prediction masks
+  against the validation ground truth, independently reproducing each EL-29
+  confusion matrix. Derived EL-10 crack pixel recall was 9.13% / 4.81% /
+  11.86% for U-Net / DeepLabV3+ / SegFormer-B0. Examined matching qualitative
+  examples and quantified the 20-panel subset; see the paper's
+  [error analysis](../Paper.md#error-and-failure-analysis).
 
 ## Artifacts and source
 
@@ -41,8 +47,9 @@ the Python source used in these three runs. All three original source snapshots
 were identical when archived. The live shared runner is
 [training/run.py](../../Segmentation/training/run.py), with its model
 definitions in [training/models.py](../../Segmentation/training/models.py).
-The current [server launcher](../../ServerTerminalRun/temp.txt) runs validation;
-the original training commands are recorded in each run's environment record.
+The current [server launcher](../../ServerTerminalRun/temp.txt) prepares the
+planned CE + Dice ablation; the original training and validation commands are
+recorded in each run's environment record.
 
 Original run directories remain authoritative for complete `history.json`,
 exact `splits.json`, checkpoints, original prediction masks and qualitative
@@ -62,9 +69,11 @@ sharing or committing it.
 
 ## Next steps
 
-1. Inspect the validation confusion matrices and panels for rare defects and
-   qualitative failures, including the low crack scores and absent training
-   support. The validation data has already been used for checkpoint selection.
+1. Run the planned `ce-dice` ablation against the three cross-entropy
+   baselines using the same split, seed, batch size, learning rates and
+   50-epoch budgets. The launcher checks dataset and source consistency,
+   smoke-tests batch size 8 and evaluates on validation only. Record crack
+   precision and recall alongside other classes; improvement is not guaranteed.
 2. Assess the training curves and select a development protocol, including
    whether SegFormer needs a larger budget. Repeat final comparisons with
    multiple training seeds; do not infer convergence from 50 epochs.
