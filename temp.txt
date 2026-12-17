@@ -1,0 +1,63 @@
+# Server setup and repository diagnostics
+# Run these commands in your Tailscale SSH terminal.
+# Keep updating this file with command output and paste/save it as needed.
+
+whoami
+hostname
+pwd
+uname -a
+
+# ---------------------------------------------------------------------------
+# NVIDIA
+# ---------------------------------------------------------------------------
+nvidia-smi
+
+# ---------------------------------------------------------------------------
+# Repository
+# ---------------------------------------------------------------------------
+cd ~/SolarVortex
+pwd
+git status --short --branch
+git rev-parse --show-toplevel
+
+ls -la
+find Segmentation_Lite -maxdepth 3 -type f | sort | head -100
+find Segmentation -maxdepth 2 -type f | sort | head -100
+
+# ---------------------------------------------------------------------------
+# Dataset
+# ---------------------------------------------------------------------------
+find ~ -type d -name BenchmarkELimages 2>/dev/null
+find ~ -type d -name dataset_20221008 2>/dev/null
+
+ls -la Segmentation/data 2>/dev/null
+ls -la Segmentation/data/BenchmarkELimages/dataset_20221008 2>/dev/null
+
+# ---------------------------------------------------------------------------
+# Python, environments, storage, and memory
+# ---------------------------------------------------------------------------
+python --version
+python -m pip --version
+conda env list
+df -h
+free -h
+
+python -c "import sys, torch; print('Python:', sys.executable); print('PyTorch:', torch.__version__); print('CUDA available:', torch.cuda.is_available()); print('GPU:', torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'None')"
+
+# ---------------------------------------------------------------------------
+# Baseline audit and unit tests
+# Run this after confirming that the repository and dataset are present.
+# Replace <environment-name> with the actual environment shown by conda env list.
+# ---------------------------------------------------------------------------
+cd ~/SolarVortex/Segmentation
+conda activate <environment-name>
+
+python -m training.run audit --split module_grouped --split-seed 42
+python -m unittest evaluation.test_metrics training.test_run training.test_models -v
+
+# ---------------------------------------------------------------------------
+# GPU smoke tests
+# ---------------------------------------------------------------------------
+python -m training.run smoke --model unet-resnet34 --init scratch --batch-size 2 --device cuda
+python -m training.run smoke --model deeplabv3plus --init scratch --batch-size 2 --device cuda
+python -m training.run smoke --model segformer-b0 --init scratch --batch-size 2 --device cuda
