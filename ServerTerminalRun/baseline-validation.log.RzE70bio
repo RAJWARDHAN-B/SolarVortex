@@ -1,0 +1,23 @@
+SolarVortex baseline validation
+Started: 2026-12-18T00:48:12+05:30
+Repository commit: 4b9f928bee77769efac782c47370296052942b16
+Conda environment: raj
+Run name: lite-explore-ce-b8-seed42; checkpoint: best.pt; split: validation
+Reports include 20 qualitative panels and predictions for the validation split.
+Validation informed checkpoint selection; these are not held-out test results.
+
+--- unet-resnet34 ---
+val: EL-29 mIoU=0.36277017022972624 Dice=0.44191848098311154
+Saved report: /home/user/SolarVortex/Segmentation/results/runs/unet-resnet34/lite-explore-ce-b8-seed42/evaluation/val-20261217T191818358056Z
+VALIDATION_EXIT_STATUS unet-resnet34=0
+
+--- deeplabv3plus ---
+val: EL-29 mIoU=0.41403266578511705 Dice=0.506349327957543
+Saved report: /home/user/SolarVortex/Segmentation/results/runs/deeplabv3plus/lite-explore-ce-b8-seed42/evaluation/val-20261217T191833166773Z
+VALIDATION_EXIT_STATUS deeplabv3plus=0
+
+--- segformer-b0 ---
+val: EL-29 mIoU=0.35533276618709836 Dice=0.4414403419807462
+Saved report: /home/user/SolarVortex/Segmentation/results/runs/segformer-b0/lite-explore-ce-b8-seed42/evaluation/val-20261217T191847760442Z
+VALIDATION_EXIT_STATUS segformer-b0=0
+All validation evaluations completed. No test-set evaluation was run.
