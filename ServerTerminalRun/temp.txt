@@ -1,0 +1,121 @@
+#!/usr/bin/env bash
+
+# From the repository root: bash ServerTerminalRun/temp.txt
+# Optional environment name: bash ServerTerminalRun/temp.txt <conda-environment>
+# Overwrites ServerTerminalRun/raj_diagnostics.txt; no packages are installed.
+
+set -u
+
+script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)" || exit 1
+repo_root="$(git -C "$script_dir" rev-parse --show-toplevel)" || exit 1
+output="$script_dir/raj_diagnostics.txt"
+environment="${1:-raj}"
+
+run_diagnostics() {
+    local conda_executable status model
+
+    echo "SolarVortex baseline environment check"
+    echo "Started: $(date -Iseconds)"
+    echo "Repository commit: $(git -C "$repo_root" rev-parse HEAD)"
+    echo "Requested conda environment: $environment"
+
+    if conda_executable="$(command -v conda)"; then
+        :
+    elif [ -x "$HOME/anaconda3/bin/conda" ]; then
+        conda_executable="$HOME/anaconda3/bin/conda"
+    elif [ -x "$HOME/miniconda3/bin/conda" ]; then
+        conda_executable="$HOME/miniconda3/bin/conda"
+    else
+        echo "ERROR: conda was not found. No checks were run."
+        return 1
+    fi
+
+    echo
+    echo "[GPU status]"
+    if command -v nvidia-smi >/dev/null 2>&1; then
+        nvidia-smi --query-gpu=name,memory.total,memory.used,driver_version --format=csv
+    else
+        echo "nvidia-smi unavailable"
+    fi
+
+    cd "$repo_root/Segmentation" || return 1
+    echo
+    echo "[Environment, model imports, and CUDA operation]"
+    "$conda_executable" run --no-capture-output -n "$environment" python - <<'PY'
+import importlib
+import sys
+import traceback
+
+print("Python:", sys.executable, sys.version, flush=True)
+failed = False
+for name in ("torch", "torchvision", "timm", "segmentation_models_pytorch", "transformers"):
+    try:
+        module = importlib.import_module(name)
+        print(f"{name}: {getattr(module, '__version__', 'version unavailable')}", flush=True)
+    except Exception:
+        failed = True
+        print(f"ERROR importing {name}:", flush=True)
+        traceback.print_exc()
+
+try:
+    from transformers import SegformerConfig, SegformerForSemanticSegmentation
+    print("SegFormer imports: OK", flush=True)
+except Exception:
+    failed = True
+    print("ERROR importing SegFormer:", flush=True)
+    traceback.print_exc()
+
+try:
+    import torch
+    print("PyTorch CUDA build:", torch.version.cuda, flush=True)
+    if not torch.cuda.is_available():
+        raise RuntimeError("CUDA is unavailable in this environment")
+    print("GPU:", torch.cuda.get_device_name(0), flush=True)
+    print("CUDA operation:", (torch.ones(2, 2, device="cuda") @ torch.ones(2, 2, device="cuda")).cpu().tolist(), flush=True)
+except Exception:
+    failed = True
+    print("ERROR testing CUDA:", flush=True)
+    traceback.print_exc()
+
+sys.exit(1 if failed else 0)
+PY
+    status=$?
+    echo "ENVIRONMENT_CHECK_EXIT_STATUS=$status"
+    if [ "$status" -ne 0 ]; then
+        echo "Unit tests and GPU smoke tests skipped: resolve the environment check first."
+        return "$status"
+    fi
+
+    echo
+    echo "[Unit tests]"
+    "$conda_executable" run --no-capture-output -n "$environment" \
+        python -m unittest evaluation.test_metrics training.test_run training.test_models -v
+    status=$?
+    echo "UNIT_TEST_EXIT_STATUS=$status"
+    if [ "$status" -ne 0 ]; then
+        echo "GPU smoke tests skipped: unit tests failed."
+        return "$status"
+    fi
+
+    echo
+    echo "[GPU smoke tests]"
+    for model in unet-resnet34 deeplabv3plus segformer-b0; do
+        echo "--- $model ---"
+        "$conda_executable" run --no-capture-output -n "$environment" \
+            python -m training.run smoke --model "$model" --init scratch --batch-size 2 --device cuda
+        status=$?
+        echo "SMOKE_EXIT_STATUS $model=$status"
+        if [ "$status" -ne 0 ]; then
+            echo "Remaining smoke tests skipped after failure."
+            return "$status"
+        fi
+    done
+    echo "All checks passed."
+}
+
+run_diagnostics >"$output" 2>&1
+status=$?
+echo "Diagnostics saved to: $output"
+echo "Overall exit status: $status"
+echo "Review the output before committing it; it may contain local paths."
+exit "$status"
