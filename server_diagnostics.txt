@@ -1,0 +1,690 @@
+========================================
+SolarVortex server diagnostics
+Started: 2026-12-17T22:06:15+05:30
+========================================
+
+[System]
+user
+giant
+/home/user/SolarVortex
+Linux giant 6.17.0-40-generic #40~24.04.1-Ubuntu SMP PREEMPT_DYNAMIC Tue Jun 23 16:48:12 UTC 2 x86_64 x86_64 x86_64 GNU/Linux
+
+[Repository]
+Repository root: /home/user/SolarVortex
+## main...origin/main
+?? server_diagnostics.txt
+/home/user/SolarVortex
+
+[Top-level and baseline files]
+total 1716
+drwxrwxr-x 11 user user    4096 Dec 17 22:06 .
+drwxr-x--x 50 user user    4096 Dec 17 22:01 ..
+drwxrwxr-x  5 user user    4096 Aug 14 13:29 BinaryDetection
+drwxrwxr-x  3 user user    4096 Oct 25 23:18 CAFUNet
+drwxrwxr-x  5 user user    4096 Jul 22 23:52 CellExtraction
+-rw-rw-r--  1 user user   18701 Dec 16 23:39 DATASETS_GUIDE.md
+drwxrwxr-x  6 user user    4096 Aug 14 13:27 FFLUNet
+drwxrwxr-x  2 user user    4096 May 21  2026 frontend
+-rw-rw-r--  1 user user   46948 Dec 16 23:39 generate_presentation.py
+drwxrwxr-x  9 user user    4096 Dec 17 22:06 .git
+-rw-rw-r--  1 user user     133 Nov 15 11:14 .gitattributes
+-rw-rw-r--  1 user user     200 Nov 16 01:07 .gitignore
+-rw-rw-r--  1 user user 1572262 Dec 16 23:39 presentation.pptx
+drwxrwxr-x  3 user user    4096 Aug 14 13:27 Raj_Paper
+-rw-rw-r--  1 user user    4153 Oct 24 00:01 README.md
+-rw-rw-r--  1 user user   34054 Dec 16 23:39 RESEARCH_AND_PUBLISHING_ROADMAP.md
+drwxrwxr-x 11 user user    4096 Nov 16 01:07 Segmentation
+drwxrwxr-x  4 user user    4096 Dec 16 23:39 Segmentation_Lite
+-rw-rw-r--  1 user user     475 Dec 17 22:06 server_diagnostics.txt
+-rw-rw-r--  1 user user    7507 Dec 16 23:39 solarvortexideas.txt
+-rw-rw-r--  1 user user    2977 Dec 17 22:06 temp.txt
+Segmentation_Lite/baselines/README.md
+Segmentation_Lite/Paper.md
+Segmentation_Lite/README.md
+Segmentation_Lite/SolarVortex_Lite/README.md
+Segmentation/Baseline_seg_runs.ipynb
+Segmentation/configs/.gitkeep
+Segmentation/data/.gitkeep
+Segmentation/datasets/data_loader.py
+Segmentation/datasets/el_classes.py
+Segmentation/datasets/.gitkeep
+Segmentation/datasets/__init__.py
+Segmentation/datasets/module_split.py
+Segmentation/datasets/verify_dataset.py
+Segmentation/evaluation/.gitkeep
+Segmentation/evaluation/metrics.py
+Segmentation/evaluation/reporting.py
+Segmentation/evaluation/test_metrics.py
+Segmentation/how_to_run.md
+Segmentation/.ipynb_checkpoints/Baseline_seg_runs-checkpoint.ipynb
+Segmentation/.ipynb_checkpoints/README-checkpoint.md
+Segmentation/notebooks/.gitkeep
+Segmentation/README.md
+Segmentation/requirements.txt
+Segmentation/results/.gitkeep
+Segmentation/results/validation-analysis-20261115.md
+Segmentation/training/data.py
+Segmentation/training/.gitkeep
+Segmentation/training/losses.py
+Segmentation/training/models.py
+Segmentation/training/run.py
+Segmentation/training/test_models.py
+Segmentation/training/test_run.py
+
+[Dataset]
+/home/user/SolarVortex/Segmentation/data/BenchmarkELimages
+/home/user/jupyter-work/PVModulecv/manu_paper/dataset_20221008
+/home/user/jupyter-work/PVModulecv/segmentation/BenchmarkELimages-main/dataset_20221008
+/home/user/SolarVortex-v0/datasets/BenchmarkELimages-main/dataset_20221008
+/home/user/SolarVortex/Segmentation/data/BenchmarkELimages/dataset_20221008
+total 12
+drwxrwxr-x  3 user user 4096 Oct 24 00:10 .
+drwxrwxr-x 11 user user 4096 Nov 16 01:07 ..
+drwxrwxr-x  4 user user 4096 Oct 24 00:27 BenchmarkELimages
+-rw-rw-r--  1 user user    0 Oct 24 00:01 .gitkeep
+total 320
+drwxrwxr-x 9 user user   4096 Oct 24 00:27 .
+drwxrwxr-x 4 user user   4096 Oct 24 00:27 ..
+drwxrwxr-x 2 user user   4096 Oct 24 00:27 el_images_test
+drwxrwxr-x 2 user user 126976 Oct 24 00:27 el_images_train
+drwxrwxr-x 2 user user   4096 Oct 24 00:27 el_images_val
+drwxrwxr-x 2 user user  36864 Oct 24 00:27 el_masks_rgb
+drwxrwxr-x 2 user user   4096 Oct 24 00:27 el_masks_test
+drwxrwxr-x 2 user user 126976 Oct 24 00:27 el_masks_train
+drwxrwxr-x 2 user user   4096 Oct 24 00:27 el_masks_val
+-rw-rw-r-- 1 user user   1250 Oct 24 00:27 ListOfClassesAndColorCodes_20221008.csv
+
+[Storage and memory]
+Filesystem                   Size  Used Avail Use% Mounted on
+tmpfs                         16G  5.2M   16G   1% /run
+/dev/nvme0n1p4               1.6T  1.3T  136G  91% /
+tmpfs                         79G   44M   79G   1% /dev/shm
+tmpfs                        5.0M   16K  5.0M   1% /run/lock
+efivarfs                     128K   25K   99K  20% /sys/firmware/efi/efivars
+tmpfs                         79G     0   79G   0% /run/qemu
+/dev/nvme0n1p1               196M   38M  159M  20% /boot/efi
+tmpfs                         16G  136K   16G   1% /run/user/1003
+tmpfs                         16G  236K   16G   1% /run/user/1000
+10.42.0.253:/volume1/server  8.8T  889G  7.9T  10% /mnt/nas
+tmpfs                         16G  136K   16G   1% /run/user/0
+               total        used        free      shared  buff/cache   available
+Mem:           156Gi        13Gi        17Gi       135Mi       127Gi       143Gi
+Swap:          8.0Gi        32Ki       8.0Gi
+
+[NVIDIA]
+Thu Dec 17 22:06:30 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 590.48.01              Driver Version: 590.48.01      CUDA Version: 13.1     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA RTX PRO 4500 Blac...    Off |   00000000:81:00.0 Off |                  Off |
+| 30%   26C    P8             13W /  200W |    6453MiB /  32623MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|    0   N/A  N/A            2829      G   /usr/lib/xorg/Xorg                      211MiB |
+|    0   N/A  N/A            3130      G   /usr/bin/gnome-shell                    143MiB |
+|    0   N/A  N/A            3636      G   ...exec/xdg-desktop-portal-gnome         48MiB |
+|    0   N/A  N/A            5381      C   python3                                5876MiB |
+|    0   N/A  N/A          265892      G   /usr/bin/nautilus                        26MiB |
+|    0   N/A  N/A          267330      G   ...rack-uuid=3190708988185955192         56MiB |
++-----------------------------------------------------------------------------------------+
+
+[Python and environments]
+Python 3.12.7
+pip 24.2 from /home/user/anaconda3/lib/python3.12/site-packages/pip (python 3.12)
+
+# conda environments:
+#
+base                 * /home/user/anaconda3
+ai-shorts              /home/user/anaconda3/envs/ai-shorts
+ans                    /home/user/anaconda3/envs/ans
+manu                   /home/user/anaconda3/envs/manu
+pvmdrnet               /home/user/anaconda3/envs/pvmdrnet
+quant                  /home/user/anaconda3/envs/quant
+raj                    /home/user/anaconda3/envs/raj
+
+
+[Python/PyTorch/CUDA]
+Python: /home/user/anaconda3/bin/python
+PyTorch: 2.12.1+cu130
+CUDA available: True
+GPU: NVIDIA RTX PRO 4500 Blackwell
+GPU test: [[2.0, 2.0], [2.0, 2.0]]
+
+[Baseline audit]
+{
+  "splits": {
+    "train": {
+      "samples": 1863,
+      "original_cells": 549,
+      "modules": 363,
+      "mask_sizes": [
+        [
+          512,
+          512
+        ]
+      ],
+      "content_sha256": "39e614f3d6e598162449eacde7fb8411a31965ea7eec8430327c6b0552fe56bb",
+      "el29_pixel_counts": [
+        314574197,
+        10094017,
+        8017112,
+        100964,
+        21086858,
+        10407798,
+        35402,
+        107312318,
+        4952,
+        991983,
+        333,
+        1113049,
+        4816,
+        2306161,
+        1167502,
+        2743854,
+        147583,
+        120796,
+        498854,
+        0,
+        1491770,
+        4104692,
+        18196,
+        788,
+        159871,
+        278320,
+        627535,
+        938892,
+        25659
+      ],
+      "el29_image_counts": [
+        1863,
+        924,
+        715,
+        8,
+        1834,
+        1069,
+        48,
+        1093,
+        4,
+        231,
+        5,
+        203,
+        4,
+        361,
+        824,
+        1121,
+        163,
+        4,
+        48,
+        0,
+        103,
+        448,
+        21,
+        9,
+        13,
+        169,
+        22,
+        55,
+        84
+      ],
+      "el29_original_image_counts": [
+        549,
+        270,
+        211,
+        2,
+        541,
+        310,
+        15,
+        319,
+        1,
+        63,
+        2,
+        62,
+        1,
+        106,
+        248,
+        332,
+        46,
+        1,
+        15,
+        0,
+        31,
+        130,
+        6,
+        3,
+        4,
+        49,
+        7,
+        16,
+        27
+      ],
+      "el10_pixel_counts": [
+        314574197,
+        18371964,
+        22078841,
+        121883358,
+        1167835,
+        1233845,
+        2743854,
+        1126389,
+        3701431,
+        1491770
+      ],
+      "el29_absent": [
+        "belt_mark"
+      ],
+      "el10_absent": []
+    },
+    "val": {
+      "samples": 74,
+      "original_cells": 74,
+      "modules": 45,
+      "mask_sizes": [
+        [
+          512,
+          512
+        ]
+      ],
+      "content_sha256": "7722e7a1833ebb7ce212c9df8563b504d2b3d39c2980cefeae19d0f170b3b31e",
+      "el29_pixel_counts": [
+        13750750,
+        463693,
+        248992,
+        207475,
+        799418,
+        365005,
+        0,
+        2838282,
+        0,
+        22299,
+        64,
+        14953,
+        13006,
+        86848,
+        28188,
+        94126,
+        4570,
+        19605,
+        10059,
+        51582,
+        134649,
+        100985,
+        824,
+        0,
+        0,
+        1669,
+        95486,
+        44392,
+        1736
+      ],
+      "el29_image_counts": [
+        74,
+        38,
+        21,
+        10,
+        63,
+        34,
+        0,
+        36,
+        0,
+        4,
+        2,
+        8,
+        2,
+        10,
+        33,
+        43,
+        5,
+        1,
+        1,
+        3,
+        7,
+        11,
+        1,
+        0,
+        0,
+        2,
+        3,
+        4,
+        4
+      ],
+      "el29_original_image_counts": [
+        74,
+        38,
+        21,
+        10,
+        63,
+        34,
+        0,
+        36,
+        0,
+        4,
+        2,
+        8,
+        2,
+        10,
+        33,
+        43,
+        5,
+        1,
+        1,
+        3,
+        7,
+        11,
+        1,
+        0,
+        0,
+        2,
+        3,
+        4,
+        4
+      ],
+      "el10_pixel_counts": [
+        13750750,
+        920160,
+        821717,
+        3305096,
+        28252,
+        34558,
+        94126,
+        105545,
+        203803,
+        134649
+      ],
+      "el29_absent": [
+        "text",
+        "clamp",
+        "meas_artifact",
+        "sp_mono_halfcut"
+      ],
+      "el10_absent": []
+    },
+    "test": {
+      "samples": 72,
+      "original_cells": 72,
+      "modules": 45,
+      "mask_sizes": [
+        [
+          512,
+          512
+        ]
+      ],
+      "content_sha256": "351615c2d122a7a7f8ea0f46649d5db4a3684485cd6411e36df0af04e71264c2",
+      "el29_pixel_counts": [
+        12418790,
+        349884,
+        403994,
+        3426,
+        824324,
+        465672,
+        1212,
+        3658105,
+        0,
+        28288,
+        0,
+        3890,
+        0,
+        66273,
+        31836,
+        126230,
+        21557,
+        0,
+        0,
+        0,
+        152288,
+        314482,
+        1725,
+        0,
+        0,
+        1618,
+        0,
+        0,
+        774
+      ],
+      "el29_image_counts": [
+        72,
+        33,
+        33,
+        1,
+        70,
+        44,
+        1,
+        46,
+        0,
+        8,
+        0,
+        3,
+        0,
+        15,
+        26,
+        45,
+        13,
+        0,
+        0,
+        0,
+        8,
+        26,
+        2,
+        0,
+        0,
+        1,
+        0,
+        0,
+        2
+      ],
+      "el29_original_image_counts": [
+        72,
+        33,
+        33,
+        1,
+        70,
+        44,
+        1,
+        46,
+        0,
+        8,
+        0,
+        3,
+        0,
+        15,
+        26,
+        45,
+        13,
+        0,
+        0,
+        0,
+        8,
+        26,
+        2,
+        0,
+        0,
+        1,
+        0,
+        0,
+        2
+      ],
+      "el10_pixel_counts": [
+        12418790,
+        757304,
+        852612,
+        4441196,
+        31836,
+        3890,
+        126230,
+        0,
+        90222,
+        152288
+      ],
+      "el29_absent": [
+        "clamp",
+        "crack_rbn_edge",
+        "rings",
+        "dead_cell",
+        "corrosion_rbn",
+        "belt_mark",
+        "meas_artifact",
+        "sp_mono_halfcut",
+        "corrosion_cell",
+        "brightening"
+      ],
+      "el10_absent": [
+        "corrosion"
+      ]
+    }
+  },
+  "module_overlap": {
+    "train_val": [],
+    "train_test": [],
+    "val_test": []
+  },
+  "warnings": [
+    "train: EL-29 classes without ground-truth pixels: belt_mark",
+    "val: EL-29 classes without ground-truth pixels: text, clamp, meas_artifact, sp_mono_halfcut",
+    "test: EL-29 classes without ground-truth pixels: clamp, crack_rbn_edge, rings, dead_cell, corrosion_rbn, belt_mark, meas_artifact, sp_mono_halfcut, corrosion_cell, brightening",
+    "test: EL-10 groups without ground-truth pixels: corrosion"
+  ]
+}
+Audit saved to /home/user/SolarVortex/Segmentation/results/runs/audits/20261217T163636990170Z
+AUDIT_EXIT_STATUS=0
+
+[Unit tests]
+test_absent_gt_false_positive_is_penalized (evaluation.test_metrics.MetricTests.test_absent_gt_false_positive_is_penalized) ... ok
+test_all_ignored (evaluation.test_metrics.MetricTests.test_all_ignored) ... ok
+test_counts_accumulate_before_ratios (evaluation.test_metrics.MetricTests.test_counts_accumulate_before_ratios) ... ok
+test_dice_is_multiclass (evaluation.test_metrics.MetricTests.test_dice_is_multiclass) ... ok
+test_ignore_and_undefined_classes (evaluation.test_metrics.MetricTests.test_ignore_and_undefined_classes) ... ok
+test_ce_dice_background_and_all_ignored_cases (training.test_run.PipelineTests.test_ce_dice_background_and_all_ignored_cases) ... /home/user/SolarVortex/Segmentation/training/test_run.py:40: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:838.)
+  self.assertEqual(float(parts["soft_dice"]), 0)
+ok
+test_ce_dice_ignores_pixels_and_has_finite_gradients (training.test_run.PipelineTests.test_ce_dice_ignores_pixels_and_has_finite_gradients) ... ok
+test_coarse_probability_aggregation (training.test_run.PipelineTests.test_coarse_probability_aggregation) ... ok
+test_legacy_cleanup_preserves_weights (training.test_run.PipelineTests.test_legacy_cleanup_preserves_weights) ... ok
+test_manifest_checksum (training.test_run.PipelineTests.test_manifest_checksum) ... ok
+test_orphan_mask_is_rejected (training.test_run.PipelineTests.test_orphan_mask_is_rejected) ... ok
+test_smoke_is_separate_from_benchmark_runs (training.test_run.PipelineTests.test_smoke_is_separate_from_benchmark_runs) ... ok
+test_solar_recipe_preserves_source_loss_and_checkpoint_contract (training.test_run.PipelineTests.test_solar_recipe_preserves_source_loss_and_checkpoint_contract) ... Archived old artifacts without deleting checkpoints: /tmp/tmpx67s89td/results/legacy/20261217T163638558484Z
+SMOKE PASSED: unet, scratch, dynamic; /tmp/tmp_1v9_985/runs/smoke/unet/20261217T163639021225Z
+WARNING: train: EL-29 classes without ground-truth pixels: background, sp_multi, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, crack, gridline, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: train: EL-10 groups without ground-truth pixels: background, interconnect, module_furniture, crack, inactive, gridline, corrosion, surface_anomaly, edge_dark
+WARNING: val: EL-29 classes without ground-truth pixels: sp_multi, sp_mono, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, crack, gridline, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: val: EL-10 groups without ground-truth pixels: cell_substrate, interconnect, module_furniture, crack, inactive, gridline, corrosion, surface_anomaly, edge_dark
+WARNING: test: EL-29 classes without ground-truth pixels: background, sp_mono, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, crack, gridline, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: test: EL-10 groups without ground-truth pixels: background, interconnect, module_furniture, crack, inactive, gridline, corrosion, surface_anomaly, edge_dark
+Run directory: /tmp/tmp0fvf3g6m/runs/solar-unet/solar-recipe
+epoch=1/1 train_loss=5.62521 val_loss=4.35161 val_ce=4.35161 val_mIoU=0.00000 best_epoch=1
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/tmp/tmp0fvf3g6m/runs/solar-unet/solar-recipe' --eval-split test
+test: EL-29 mIoU=1.0 Dice=1.0
+Saved report: /tmp/tmp0fvf3g6m/runs/solar-unet/solar-recipe/evaluation/test-20261217T163639640323Z
+ok
+test_training_evaluation_resume_and_no_overwrite (training.test_run.PipelineTests.test_training_evaluation_resume_and_no_overwrite) ... WARNING: train: EL-29 classes without ground-truth pixels: background, sp_multi, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, crack, gridline, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: train: EL-10 groups without ground-truth pixels: background, interconnect, module_furniture, crack, inactive, gridline, corrosion, surface_anomaly, edge_dark
+WARNING: val: EL-29 classes without ground-truth pixels: sp_multi, sp_mono, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, crack, gridline, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: val: EL-10 groups without ground-truth pixels: cell_substrate, interconnect, module_furniture, crack, inactive, gridline, corrosion, surface_anomaly, edge_dark
+WARNING: test: EL-29 classes without ground-truth pixels: background, sp_mono, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, crack, gridline, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: test: EL-10 groups without ground-truth pixels: background, interconnect, module_furniture, crack, inactive, gridline, corrosion, surface_anomaly, edge_dark
+Run directory: /tmp/tmppwgl3h5r/runs/unet/integration
+epoch=1/1 train_loss=4.64426 val_loss=4.35161 val_ce=4.35161 val_mIoU=0.00000 best_epoch=1
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/tmp/tmppwgl3h5r/runs/unet/integration' --eval-split test
+test: EL-29 mIoU=1.0 Dice=1.0
+Saved report: /tmp/tmppwgl3h5r/runs/unet/integration/evaluation/test-20261217T163641019078Z
+WARNING: train: EL-29 classes without ground-truth pixels: background, sp_multi, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, crack, gridline, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: train: EL-10 groups without ground-truth pixels: background, interconnect, module_furniture, crack, inactive, gridline, corrosion, surface_anomaly, edge_dark
+WARNING: val: EL-29 classes without ground-truth pixels: sp_multi, sp_mono, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, crack, gridline, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: val: EL-10 groups without ground-truth pixels: cell_substrate, interconnect, module_furniture, crack, inactive, gridline, corrosion, surface_anomaly, edge_dark
+WARNING: test: EL-29 classes without ground-truth pixels: background, sp_mono, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, crack, gridline, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: test: EL-10 groups without ground-truth pixels: background, interconnect, module_furniture, crack, inactive, gridline, corrosion, surface_anomaly, edge_dark
+Run directory: /tmp/tmppwgl3h5r/runs/unet/integration
+epoch=2/2 train_loss=4.64397 val_loss=4.35161 val_ce=4.35161 val_mIoU=0.00000 best_epoch=1
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/tmp/tmppwgl3h5r/runs/unet/integration' --eval-split test
+WARNING: train: EL-29 classes without ground-truth pixels: background, sp_multi, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, crack, gridline, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: train: EL-10 groups without ground-truth pixels: background, interconnect, module_furniture, crack, inactive, gridline, corrosion, surface_anomaly, edge_dark
+WARNING: val: EL-29 classes without ground-truth pixels: sp_multi, sp_mono, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, crack, gridline, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: val: EL-10 groups without ground-truth pixels: cell_substrate, interconnect, module_furniture, crack, inactive, gridline, corrosion, surface_anomaly, edge_dark
+WARNING: test: EL-29 classes without ground-truth pixels: background, sp_mono, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, crack, gridline, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: test: EL-10 groups without ground-truth pixels: background, interconnect, module_furniture, crack, inactive, gridline, corrosion, surface_anomaly, edge_dark
+Run directory: /tmp/tmppwgl3h5r/runs/unet/uninterrupted
+epoch=1/2 train_loss=4.64426 val_loss=4.35161 val_ce=4.35161 val_mIoU=0.00000 best_epoch=1
+epoch=2/2 train_loss=4.64397 val_loss=4.35161 val_ce=4.35161 val_mIoU=0.00000 best_epoch=1
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/tmp/tmppwgl3h5r/runs/unet/uninterrupted' --eval-split test
+ok
+test_cafunet_contract_with_stub_encoder (training.test_models.ModelContractTests.test_cafunet_contract_with_stub_encoder) ... ok
+test_el_edges_preserve_flat_fields_and_respond_to_thin_lines (training.test_models.ModelContractTests.test_el_edges_preserve_flat_fields_and_respond_to_thin_lines) ... ok
+test_fusion_has_independent_class_and_pixel_weights (training.test_models.ModelContractTests.test_fusion_has_independent_class_and_pixel_weights) ... ok
+test_original_unet_forward_backward (training.test_models.ModelContractTests.test_original_unet_forward_backward) ... ok
+test_real_scratch_models_forward_backward (training.test_models.ModelContractTests.test_real_scratch_models_forward_backward) ... skipped 'Install the model requirements to run real-library contracts'
+test_smp_outputs_are_tensors (training.test_models.ModelContractTests.test_smp_outputs_are_tensors) ... ok
+test_solar_factory_reload_has_no_pretrained_download (training.test_models.ModelContractTests.test_solar_factory_reload_has_no_pretrained_download) ... /home/user/anaconda3/lib/python3.12/site-packages/torch/jit/_script.py:1640: DeprecationWarning: `torch.jit.interface` is deprecated. Please use `torch.compile` instead.
+  warnings.warn(
+ok
+test_solar_only_variants_are_not_silent_noops (training.test_models.ModelContractTests.test_solar_only_variants_are_not_silent_noops) ... ok
+test_solar_variants_forward_backward_and_odd_shapes (training.test_models.ModelContractTests.test_solar_variants_forward_backward_and_odd_shapes) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 7.685s
+
+OK (skipped=1)
+UNIT_TEST_EXIT_STATUS=0
+
+[GPU smoke tests]
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/user/SolarVortex/Segmentation/training/run.py", line 414, in <module>
+    main()
+  File "/home/user/SolarVortex/Segmentation/training/run.py", line 395, in main
+    return smoke(args)
+           ^^^^^^^^^^^
+  File "/home/user/SolarVortex/Segmentation/training/run.py", line 352, in smoke
+    model = build_model(args.model, args.initialization, args.variant).to(device)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/SolarVortex/Segmentation/training/models.py", line 75, in build_model
+    import segmentation_models_pytorch as smp
+ModuleNotFoundError: No module named 'segmentation_models_pytorch'
+UNet_SMOKE_EXIT_STATUS=1
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/user/SolarVortex/Segmentation/training/run.py", line 414, in <module>
+    main()
+  File "/home/user/SolarVortex/Segmentation/training/run.py", line 395, in main
+    return smoke(args)
+           ^^^^^^^^^^^
+  File "/home/user/SolarVortex/Segmentation/training/run.py", line 352, in smoke
+    model = build_model(args.model, args.initialization, args.variant).to(device)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/SolarVortex/Segmentation/training/models.py", line 75, in build_model
+    import segmentation_models_pytorch as smp
+ModuleNotFoundError: No module named 'segmentation_models_pytorch'
+DEEPLAB_SMOKE_EXIT_STATUS=1
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/user/SolarVortex/Segmentation/training/run.py", line 414, in <module>
+    main()
+  File "/home/user/SolarVortex/Segmentation/training/run.py", line 395, in main
+    return smoke(args)
+           ^^^^^^^^^^^
+  File "/home/user/SolarVortex/Segmentation/training/run.py", line 352, in smoke
+    model = build_model(args.model, args.initialization, args.variant).to(device)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/SolarVortex/Segmentation/training/models.py", line 66, in build_model
+    return SegFormerAdapter(pretrained)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/SolarVortex/Segmentation/training/models.py", line 19, in __init__
+    from transformers import SegformerConfig, SegformerForSemanticSegmentation
+ModuleNotFoundError: No module named 'transformers'
+SEGFORMER_SMOKE_EXIT_STATUS=1
+
+========================================
+Finished: 2026-12-17T22:06:50+05:30
+========================================
