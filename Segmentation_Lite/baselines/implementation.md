@@ -23,6 +23,14 @@ when verified results or limitations change.
 - **Recorded results:** best checkpoints were selected by minimum validation
   cross-entropy, not maximum IoU. The epoch-level validation measurements and
   their limitations are summarized in [the paper](../Paper.md#baseline-metrics).
+- **Validation (2026-12-18):** all three selected checkpoints evaluated
+  successfully on the 74-image validation split; IoU and Dice matched their
+  selected training epochs. Each evaluation saved 74 prediction masks and 20
+  qualitative panels, plus per-class metrics and confusion matrices.
+  [Validation log](../../ServerTerminalRun/baseline-validation.log.RzE70bio).
+  The derived EL-10 crack IoU was below 0.10 for all three; all had zero
+  native `belt_mark` IoU, a class absent from training. These are development
+  observations, not held-out test results.
 
 ## Artifacts and source
 
@@ -37,7 +45,8 @@ The current [server launcher](../../ServerTerminalRun/temp.txt) runs validation;
 the original training commands are recorded in each run's environment record.
 
 Original run directories remain authoritative for complete `history.json`,
-exact `splits.json`, checkpoints and future evaluation artifacts:
+exact `splits.json`, checkpoints, original prediction masks and qualitative
+panels. Curated validation metrics and graphs are in each model's archive:
 
 - [U-Net/ResNet-34](../../Segmentation/results/runs/unet-resnet34/lite-explore-ce-b8-seed42/)
 - [DeepLabV3+](../../Segmentation/results/runs/deeplabv3plus/lite-explore-ce-b8-seed42/)
@@ -53,11 +62,9 @@ sharing or committing it.
 
 ## Next steps
 
-1. Evaluate the selected checkpoints on **validation** to produce per-class
-   reports, confusion matrices and prediction panels; inspect rare defects,
-   missing support and qualitative failures. The validation data has already
-   been used for checkpoint selection. The server launcher requests 20 panels
-   per model and saves each report in a new timestamped evaluation directory.
+1. Inspect the validation confusion matrices and panels for rare defects and
+   qualitative failures, including the low crack scores and absent training
+   support. The validation data has already been used for checkpoint selection.
 2. Assess the training curves and select a development protocol, including
    whether SegFormer needs a larger budget. Repeat final comparisons with
    multiple training seeds; do not infer convergence from 50 epochs.

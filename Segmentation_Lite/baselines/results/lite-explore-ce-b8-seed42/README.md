@@ -10,9 +10,12 @@ All three models completed 50 epochs. See the
 - [U-Net/ResNet-34](unet-resnet34/), [DeepLabV3+](deeplabv3plus/) and
   [SegFormer-B0](segformer-b0/): copied configurations, environments, audits,
   epoch-level CSV histories, best-validation details, parameter counts, status
-  and training plots.
+  and training plots. Each contains a timestamped validation directory with
+  metrics, per-image reports, per-class scores and confusion matrices.
 
 These are archival copies, not live-synchronized outputs. Complete per-epoch
 JSON, split manifests and large Git LFS checkpoints remain in the original
-run directories linked from the implementation history. No prediction panels
-or separate evaluation reports were produced by this training script.
+run directories linked from the implementation history. The 74 prediction masks
+and 20 panels per model remain in the original validation directories, linked
+from the [paper](../../../Paper.md#baseline-graphs-and-predictions), rather than
+being duplicated here.

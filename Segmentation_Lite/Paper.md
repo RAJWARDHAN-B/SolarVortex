@@ -109,8 +109,9 @@ and checkpoints are linked from the implementation history.
 ### Baseline Metrics
 
 Validation metrics below are from the epoch selected by **minimum validation
-cross-entropy**, not from a separate evaluation or the held-out test set.
-Values are fractions; EL-10 is derived from EL-29 probabilities.
+cross-entropy**. A separate evaluation of each saved best checkpoint reproduced
+the recorded epoch's IoU and Dice. These are not held-out test results. Values
+are fractions; EL-10 is derived from EL-29 probabilities.
 
 | Model | Parameters | Selected epoch | Val. CE | EL-29 mIoU | EL-29 macro Dice | EL-10 defect mIoU | EL-10 defect Dice |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -125,6 +126,21 @@ results are for development, not evidence of held-out or external performance.
 SegFormer's lowest validation CE was at the final epoch, so its convergence
 is unresolved.
 
+Derived EL-10 per-defect IoU from the separate validation reports:
+
+| Defect group | Ground-truth pixels | U-Net | DeepLabV3+ | SegFormer-B0 |
+|---|---:|---:|---:|---:|
+| Crack | 28,252 | 0.0768 | 0.0427 | 0.0922 |
+| Inactive | 34,558 | 0.1213 | 0.1762 | 0.3189 |
+| Gridline | 94,126 | 0.2457 | 0.2080 | 0.1629 |
+| Corrosion | 105,545 | 0.4363 | 0.4796 | 0.5612 |
+| Surface anomaly | 203,803 | 0.3571 | 0.3997 | 0.3155 |
+| Edge dark | 134,649 | 0.5995 | 0.5844 | 0.6230 |
+
+Crack IoU is below 0.10 for all three models on this validation split. All
+three also have zero native `belt_mark` IoU there; that class has no training
+ground-truth pixels. These observations are not test-set estimates.
+
 ### Baseline Graphs and Predictions
 
 Training and validation curves:
@@ -132,8 +148,16 @@ Training and validation curves:
 [DeepLabV3+](baselines/results/lite-explore-ce-b8-seed42/deeplabv3plus/plots/training_curves.png),
 [SegFormer-B0](baselines/results/lite-explore-ce-b8-seed42/segformer-b0/plots/training_curves.png).
 The archive also contains EL-29 and EL-10 validation IoU histories and loss
-components. Separate validation prediction panels and evaluation reports are
-still pending.
+components, plus the separate validation metrics and confusion matrices:
+[U-Net report](baselines/results/lite-explore-ce-b8-seed42/unet-resnet34/validation-val-20261217T191818358056Z/),
+[DeepLabV3+ report](baselines/results/lite-explore-ce-b8-seed42/deeplabv3plus/validation-val-20261217T191833166773Z/),
+[SegFormer-B0 report](baselines/results/lite-explore-ce-b8-seed42/segformer-b0/validation-val-20261217T191847760442Z/).
+Each original report contains 74 prediction masks and 20 qualitative panels:
+[U-Net panels](../Segmentation/results/runs/unet-resnet34/lite-explore-ce-b8-seed42/evaluation/val-20261217T191818358056Z/qualitative/),
+[DeepLabV3+ panels](../Segmentation/results/runs/deeplabv3plus/lite-explore-ce-b8-seed42/evaluation/val-20261217T191833166773Z/qualitative/),
+[SegFormer-B0 panels](../Segmentation/results/runs/segformer-b0/lite-explore-ce-b8-seed42/evaluation/val-20261217T191847760442Z/qualitative/).
+The 20 panels are not a complete qualitative review of the validation split.
+
 ## SolarVortex Lite
 
 ### Model Architecture
