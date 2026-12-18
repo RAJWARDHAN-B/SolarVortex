@@ -101,9 +101,9 @@ scratch initialization, native 29-class cross-entropy, AdamW (weight decay
 selected by minimum validation cross-entropy. This is one exploratory training
 seed; it is not a final benchmark or evidence of convergence.
 
-Planned ablation: repeat the three models with CE plus equally weighted soft
-Dice loss, retaining the same split, seed, batch size, learning rates, budget
-and minimum-validation-CE checkpoint selection. The result is not yet known.
+The CE + Dice ablation repeated the three models with equally weighted
+cross-entropy and soft Dice losses, retaining the split, seed, batch size,
+learning rates, budget and minimum-validation-CE checkpoint selection.
 
 The [implementation history](baselines/implementation.md) and
 [artifact archive](baselines/results/lite-explore-ce-b8-seed42/) record the
@@ -111,6 +111,9 @@ settings, source, full epoch CSVs, audits and graphs. Complete run artifacts
 and checkpoints are linked from the implementation history.
 
 ### Baseline Metrics
+
+The table and per-class values in this section are for the CE-only baselines.
+The paired CE + Dice results are reported separately below.
 
 Validation metrics below are from the epoch selected by **minimum validation
 cross-entropy**. A separate evaluation of each saved best checkpoint reproduced
@@ -174,6 +177,44 @@ The 20 panels are not a complete qualitative review of the validation split.
 
 ### Ablation Studies
 
+### CE + Dice ablation
+
+All three runs completed 50 epochs and were evaluated on the same 74 validation
+images. The recorded configurations differ from their paired CE baselines only
+in loss; audited dataset contents, source snapshots, recorded package versions
+and GPU matched. This is a single-seed development comparison, not a held-out
+test or proof of generalization.
+
+| Model | CE + Dice selected epoch | Val. CE | EL-29 mIoU | Derived EL-10 defect mIoU |
+|---|---:|---:|---:|---:|
+| U-Net/ResNet-34 | 30 | 0.2654 | 0.3803 | 0.3496 |
+| DeepLabV3+ | 18 | 0.2326 | 0.4605 | 0.3964 |
+| SegFormer-B0 | 50 | 0.2489 | 0.3981 | 0.3445 |
+
+For derived EL-10 crack pixels, the selected-checkpoint comparison is:
+
+| Model | CE recall | CE + Dice recall | CE precision | CE + Dice precision |
+|---|---:|---:|---:|---:|
+| U-Net/ResNet-34 | 9.13% | 47.00% | 32.64% | 27.36% |
+| DeepLabV3+ | 4.81% | 26.29% | 27.67% | 29.32% |
+| SegFormer-B0 | 11.86% | 32.39% | 29.30% | 26.70% |
+
+Crack recall improved in each paired run, but U-Net and SegFormer precision
+decreased. U-Net's false-positive crack pixels rose from 5,324 to 35,263.
+Other classes also changed: SegFormer's inactive-group IoU fell from 0.3189
+to 0.1323. The selected CE + Dice checkpoints have higher validation CE
+than their CE-only counterparts. These trade-offs require further validation
+and repeated seeds before choosing a final protocol.
+
+The [CE + Dice archive](baselines/results/lite-explore-cedice-b8-seed42/)
+contains source, settings, histories, per-class results and graphs. Each
+original validation run contains 74 prediction masks and 20 panels:
+[U-Net](../Segmentation/results/runs/unet-resnet34/lite-explore-cedice-b8-seed42/evaluation/val-20261217T195626108942Z/qualitative/),
+[DeepLabV3+](../Segmentation/results/runs/deeplabv3plus/lite-explore-cedice-b8-seed42/evaluation/val-20261217T201332568647Z/qualitative/),
+[SegFormer-B0](../Segmentation/results/runs/segformer-b0/lite-explore-cedice-b8-seed42/evaluation/val-20261217T202950642094Z/qualitative/).
+The checkpoints were excluded from Git and were available on the server when
+these validation reports were produced; they are not in this checkout.
+
 ## Comparative Results
 
 ### Segmentation Accuracy
@@ -182,7 +223,7 @@ The 20 panels are not a complete qualitative review of the validation split.
 
 ### Error and Failure Analysis
 
-**Validation-only review, one training seed:** the selected checkpoints were
+**CE-only validation review, one training seed:** the selected checkpoints were
 evaluated on 74 images. Their saved native-label prediction masks reproduce the
 reported EL-29 confusion matrices when compared with the local ground-truth
 masks, whose validation content hash matches the run audit.

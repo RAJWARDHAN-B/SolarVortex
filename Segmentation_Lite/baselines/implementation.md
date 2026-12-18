@@ -37,6 +37,13 @@ when verified results or limitations change.
   11.86% for U-Net / DeepLabV3+ / SegFormer-B0. Examined matching qualitative
   examples and quantified the 20-panel subset; see the paper's
   [error analysis](../Paper.md#error-and-failure-analysis).
+- **CE + Dice ablation (2026-12-18):** all three 50-epoch runs and their
+  validation evaluations completed. Paired configurations differed only in
+  loss, and dataset audits, source snapshots, recorded package versions and
+  GPU matched. Crack recall increased for all three models, with precision
+  decreases for U-Net and SegFormer. These are single-seed validation results.
+  See the [comparison](../Paper.md#ce--dice-ablation) and
+  [server log](../../ServerTerminalRun/ce-dice-training.log.KDzxmyi0).
 
 ## Artifacts and source
 
@@ -47,9 +54,9 @@ the Python source used in these three runs. All three original source snapshots
 were identical when archived. The live shared runner is
 [training/run.py](../../Segmentation/training/run.py), with its model
 definitions in [training/models.py](../../Segmentation/training/models.py).
-The current [server launcher](../../ServerTerminalRun/temp.txt) prepares the
-planned CE + Dice ablation; the original training and validation commands are
-recorded in each run's environment record.
+The [server launcher](../../ServerTerminalRun/temp.txt) contains the completed
+CE + Dice ablation commands and refuses to overwrite their run names. The
+training and validation commands are also recorded in each run's environment.
 
 Original run directories remain authoritative for complete `history.json`,
 exact `splits.json`, checkpoints, original prediction masks and qualitative
@@ -58,6 +65,14 @@ panels. Curated validation metrics and graphs are in each model's archive:
 - [U-Net/ResNet-34](../../Segmentation/results/runs/unet-resnet34/lite-explore-ce-b8-seed42/)
 - [DeepLabV3+](../../Segmentation/results/runs/deeplabv3plus/lite-explore-ce-b8-seed42/)
 - [SegFormer-B0](../../Segmentation/results/runs/segformer-b0/lite-explore-ce-b8-seed42/)
+
+The [CE + Dice archive](results/lite-explore-cedice-b8-seed42/) contains its
+source, settings, histories and validation results. Original CE + Dice runs:
+[U-Net](../../Segmentation/results/runs/unet-resnet34/lite-explore-cedice-b8-seed42/),
+[DeepLabV3+](../../Segmentation/results/runs/deeplabv3plus/lite-explore-cedice-b8-seed42/)
+and [SegFormer-B0](../../Segmentation/results/runs/segformer-b0/lite-explore-cedice-b8-seed42/).
+Their ignored checkpoints are not in this checkout. The server loaded the best
+checkpoints during evaluation; preserve and back up those files there.
 
 The existing checkpoints use Git LFS and are large. Preserve them in the
 original runs rather than duplicating them in the curated archive. For new
@@ -69,11 +84,8 @@ sharing or committing it.
 
 ## Next steps
 
-1. Run the planned `ce-dice` ablation against the three cross-entropy
-   baselines using the same split, seed, batch size, learning rates and
-   50-epoch budgets. The launcher checks dataset and source consistency,
-   smoke-tests batch size 8 and evaluates on validation only. Record crack
-   precision and recall alongside other classes; improvement is not guaranteed.
+1. Review the CE + Dice validation panels and per-class trade-offs, especially
+   increased crack false positives and SegFormer's lower inactive-group IoU.
 2. Assess the training curves and select a development protocol, including
    whether SegFormer needs a larger budget. Repeat final comparisons with
    multiple training seeds; do not infer convergence from 50 epochs.
