@@ -1,0 +1,165 @@
+SolarVortex Lite v1 exploratory training
+Started: 2026-12-18T11:23:16+05:30
+Repository commit: 017186dad27f02527005fae76b0fb4966beedec9
+One run: scratch, CE + Dice, 50 epochs, batch size 8, training seed 42, split seed 42.
+Validation only; no held-out test evaluation or baseline retraining.
+An interrupted or existing run is never overwritten; retain its checkpoints and log.
+[Checking dataset, split, packages and GPU against the CE + Dice baseline]
+Baseline configuration, dataset, software and GPU verified.
+CUDA operation: tensor([[2., 2.],
+        [2., 2.]])
+[Running tests]
+test_absent_gt_false_positive_is_penalized (evaluation.test_metrics.MetricTests.test_absent_gt_false_positive_is_penalized) ... ok
+test_all_ignored (evaluation.test_metrics.MetricTests.test_all_ignored) ... ok
+test_counts_accumulate_before_ratios (evaluation.test_metrics.MetricTests.test_counts_accumulate_before_ratios) ... ok
+test_dice_is_multiclass (evaluation.test_metrics.MetricTests.test_dice_is_multiclass) ... ok
+test_ignore_and_undefined_classes (evaluation.test_metrics.MetricTests.test_ignore_and_undefined_classes) ... ok
+test_ce_dice_background_and_all_ignored_cases (training.test_run.PipelineTests.test_ce_dice_background_and_all_ignored_cases) ... /home/user/SolarVortex/Segmentation/training/test_run.py:40: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:838.)
+  self.assertEqual(float(parts["soft_dice"]), 0)
+ok
+test_ce_dice_ignores_pixels_and_has_finite_gradients (training.test_run.PipelineTests.test_ce_dice_ignores_pixels_and_has_finite_gradients) ... ok
+test_coarse_probability_aggregation (training.test_run.PipelineTests.test_coarse_probability_aggregation) ... ok
+test_legacy_cleanup_preserves_weights (training.test_run.PipelineTests.test_legacy_cleanup_preserves_weights) ... Archived old artifacts without deleting checkpoints: /tmp/tmpvt368bdw/results/legacy/20261218T055323485458Z
+ok
+test_lite_training_and_validation_reload (training.test_run.PipelineTests.test_lite_training_and_validation_reload) ... WARNING: train: EL-29 classes without ground-truth pixels: background, sp_multi, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, crack, gridline, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: train: EL-10 groups without ground-truth pixels: background, interconnect, module_furniture, crack, inactive, gridline, corrosion, surface_anomaly, edge_dark
+WARNING: val: EL-29 classes without ground-truth pixels: sp_multi, sp_mono, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, crack, gridline, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: val: EL-10 groups without ground-truth pixels: cell_substrate, interconnect, module_furniture, crack, inactive, gridline, corrosion, surface_anomaly, edge_dark
+WARNING: test: EL-29 classes without ground-truth pixels: background, sp_mono, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, crack, gridline, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: test: EL-10 groups without ground-truth pixels: background, interconnect, module_furniture, crack, inactive, gridline, corrosion, surface_anomaly, edge_dark
+Run directory: /tmp/tmpl1_jza4m/runs/solar-vortex-lite/lite-integration
+epoch=1/1 train_loss=4.37190 val_loss=3.37059 val_ce=3.37059 val_mIoU=0.00039 best_epoch=1
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/tmp/tmpl1_jza4m/runs/solar-vortex-lite/lite-integration' --eval-split val
+val: EL-29 mIoU=0.000390625 Dice=0.0007766990291262136
+Saved report: /tmp/tmpl1_jza4m/runs/solar-vortex-lite/lite-integration/evaluation/val-20261218T055324398971Z
+ok
+test_manifest_checksum (training.test_run.PipelineTests.test_manifest_checksum) ... ok
+test_orphan_mask_is_rejected (training.test_run.PipelineTests.test_orphan_mask_is_rejected) ... ok
+test_smoke_is_separate_from_benchmark_runs (training.test_run.PipelineTests.test_smoke_is_separate_from_benchmark_runs) ... SMOKE PASSED: unet, scratch, dynamic; /tmp/tmpgyrqf9pw/runs/smoke/unet/20261218T055325056308Z
+ok
+test_solar_recipe_preserves_source_loss_and_checkpoint_contract (training.test_run.PipelineTests.test_solar_recipe_preserves_source_loss_and_checkpoint_contract) ... WARNING: train: EL-29 classes without ground-truth pixels: background, sp_multi, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, crack, gridline, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: train: EL-10 groups without ground-truth pixels: background, interconnect, module_furniture, crack, inactive, gridline, corrosion, surface_anomaly, edge_dark
+WARNING: val: EL-29 classes without ground-truth pixels: sp_multi, sp_mono, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, crack, gridline, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: val: EL-10 groups without ground-truth pixels: cell_substrate, interconnect, module_furniture, crack, inactive, gridline, corrosion, surface_anomaly, edge_dark
+WARNING: test: EL-29 classes without ground-truth pixels: background, sp_mono, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, crack, gridline, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: test: EL-10 groups without ground-truth pixels: background, interconnect, module_furniture, crack, inactive, gridline, corrosion, surface_anomaly, edge_dark
+Run directory: /tmp/tmpdf6z6byp/runs/solar-unet/solar-recipe
+epoch=1/1 train_loss=5.62521 val_loss=4.35161 val_ce=4.35161 val_mIoU=0.00000 best_epoch=1
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/tmp/tmpdf6z6byp/runs/solar-unet/solar-recipe' --eval-split val
+test: EL-29 mIoU=1.0 Dice=1.0
+Saved report: /tmp/tmpdf6z6byp/runs/solar-unet/solar-recipe/evaluation/test-20261218T055325686507Z
+ok
+test_training_evaluation_resume_and_no_overwrite (training.test_run.PipelineTests.test_training_evaluation_resume_and_no_overwrite) ... WARNING: train: EL-29 classes without ground-truth pixels: background, sp_multi, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, crack, gridline, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: train: EL-10 groups without ground-truth pixels: background, interconnect, module_furniture, crack, inactive, gridline, corrosion, surface_anomaly, edge_dark
+WARNING: val: EL-29 classes without ground-truth pixels: sp_multi, sp_mono, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, crack, gridline, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: val: EL-10 groups without ground-truth pixels: cell_substrate, interconnect, module_furniture, crack, inactive, gridline, corrosion, surface_anomaly, edge_dark
+WARNING: test: EL-29 classes without ground-truth pixels: background, sp_mono, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, crack, gridline, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: test: EL-10 groups without ground-truth pixels: background, interconnect, module_furniture, crack, inactive, gridline, corrosion, surface_anomaly, edge_dark
+Run directory: /tmp/tmpa1mhfs47/runs/unet/integration
+epoch=1/1 train_loss=4.64426 val_loss=4.35161 val_ce=4.35161 val_mIoU=0.00000 best_epoch=1
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/tmp/tmpa1mhfs47/runs/unet/integration' --eval-split val
+test: EL-29 mIoU=1.0 Dice=1.0
+Saved report: /tmp/tmpa1mhfs47/runs/unet/integration/evaluation/test-20261218T055326873533Z
+WARNING: train: EL-29 classes without ground-truth pixels: background, sp_multi, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, crack, gridline, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: train: EL-10 groups without ground-truth pixels: background, interconnect, module_furniture, crack, inactive, gridline, corrosion, surface_anomaly, edge_dark
+WARNING: val: EL-29 classes without ground-truth pixels: sp_multi, sp_mono, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, crack, gridline, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: val: EL-10 groups without ground-truth pixels: cell_substrate, interconnect, module_furniture, crack, inactive, gridline, corrosion, surface_anomaly, edge_dark
+WARNING: test: EL-29 classes without ground-truth pixels: background, sp_mono, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, crack, gridline, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: test: EL-10 groups without ground-truth pixels: background, interconnect, module_furniture, crack, inactive, gridline, corrosion, surface_anomaly, edge_dark
+Run directory: /tmp/tmpa1mhfs47/runs/unet/integration
+epoch=2/2 train_loss=4.64397 val_loss=4.35161 val_ce=4.35161 val_mIoU=0.00000 best_epoch=1
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/tmp/tmpa1mhfs47/runs/unet/integration' --eval-split val
+WARNING: train: EL-29 classes without ground-truth pixels: background, sp_multi, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, crack, gridline, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: train: EL-10 groups without ground-truth pixels: background, interconnect, module_furniture, crack, inactive, gridline, corrosion, surface_anomaly, edge_dark
+WARNING: val: EL-29 classes without ground-truth pixels: sp_multi, sp_mono, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, crack, gridline, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: val: EL-10 groups without ground-truth pixels: cell_substrate, interconnect, module_furniture, crack, inactive, gridline, corrosion, surface_anomaly, edge_dark
+WARNING: test: EL-29 classes without ground-truth pixels: background, sp_mono, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, crack, gridline, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: test: EL-10 groups without ground-truth pixels: background, interconnect, module_furniture, crack, inactive, gridline, corrosion, surface_anomaly, edge_dark
+Run directory: /tmp/tmpa1mhfs47/runs/unet/uninterrupted
+epoch=1/2 train_loss=4.64426 val_loss=4.35161 val_ce=4.35161 val_mIoU=0.00000 best_epoch=1
+epoch=2/2 train_loss=4.64397 val_loss=4.35161 val_ce=4.35161 val_mIoU=0.00000 best_epoch=1
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/tmp/tmpa1mhfs47/runs/unet/uninterrupted' --eval-split val
+ok
+test_cafunet_contract_with_stub_encoder (training.test_models.ModelContractTests.test_cafunet_contract_with_stub_encoder) ... ok
+test_el_edges_preserve_flat_fields_and_respond_to_thin_lines (training.test_models.ModelContractTests.test_el_edges_preserve_flat_fields_and_respond_to_thin_lines) ... ok
+test_fusion_has_independent_class_and_pixel_weights (training.test_models.ModelContractTests.test_fusion_has_independent_class_and_pixel_weights) ... ok
+test_original_unet_forward_backward (training.test_models.ModelContractTests.test_original_unet_forward_backward) ... ok
+test_real_scratch_models_forward_backward (training.test_models.ModelContractTests.test_real_scratch_models_forward_backward) ... /home/user/anaconda3/envs/raj/lib/python3.12/site-packages/torch/jit/_script.py:1640: DeprecationWarning: `torch.jit.interface` is deprecated. Please use `torch.compile` instead.
+  warnings.warn(
+ok
+test_smp_outputs_are_tensors (training.test_models.ModelContractTests.test_smp_outputs_are_tensors) ... ok
+test_solar_factory_reload_has_no_pretrained_download (training.test_models.ModelContractTests.test_solar_factory_reload_has_no_pretrained_download) ... ok
+test_solar_only_variants_are_not_silent_noops (training.test_models.ModelContractTests.test_solar_only_variants_are_not_silent_noops) ... ok
+test_solar_variants_forward_backward_and_odd_shapes (training.test_models.ModelContractTests.test_solar_variants_forward_backward_and_odd_shapes) ... ok
+test_solar_vortex_lite_shapes_gradients_and_options (training.test_models.ModelContractTests.test_solar_vortex_lite_shapes_gradients_and_options) ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 10.629s
+
+OK
+[Batch-size-8 GPU smoke test]
+SMOKE PASSED: solar-vortex-lite, scratch, plain; /home/user/SolarVortex/Segmentation/results/runs/smoke/solar-vortex-lite/20261218T055338564170Z
+[Training the Lite candidate]
+WARNING: train: EL-29 classes without ground-truth pixels: belt_mark
+WARNING: val: EL-29 classes without ground-truth pixels: text, clamp, meas_artifact, sp_mono_halfcut
+WARNING: test: EL-29 classes without ground-truth pixels: clamp, crack_rbn_edge, rings, dead_cell, corrosion_rbn, belt_mark, meas_artifact, sp_mono_halfcut, corrosion_cell, brightening
+WARNING: test: EL-10 groups without ground-truth pixels: corrosion
+Run directory: /home/user/SolarVortex/Segmentation/results/runs/solar-vortex-lite/lite-v1-cedice-b8-seed42
+epoch=1/50 train_loss=3.22920 val_loss=2.80631 val_ce=1.84856 val_mIoU=0.05796 best_epoch=1
+epoch=2/50 train_loss=2.48227 val_loss=2.22895 val_ce=1.29601 val_mIoU=0.08077 best_epoch=2
+epoch=3/50 train_loss=2.01266 val_loss=1.87062 val_ce=0.96047 val_mIoU=0.09286 best_epoch=3
+epoch=4/50 train_loss=1.72794 val_loss=1.65968 val_ce=0.77772 val_mIoU=0.10036 best_epoch=4
+epoch=5/50 train_loss=1.54266 val_loss=1.51264 val_ce=0.66594 val_mIoU=0.11556 best_epoch=5
+epoch=6/50 train_loss=1.40205 val_loss=1.38887 val_ce=0.58225 val_mIoU=0.13785 best_epoch=6
+epoch=7/50 train_loss=1.28287 val_loss=1.29201 val_ce=0.52620 val_mIoU=0.15345 best_epoch=7
+epoch=8/50 train_loss=1.18965 val_loss=1.22812 val_ce=0.49704 val_mIoU=0.16770 best_epoch=8
+epoch=9/50 train_loss=1.11652 val_loss=1.17717 val_ce=0.46752 val_mIoU=0.18184 best_epoch=9
+epoch=10/50 train_loss=1.06580 val_loss=1.14792 val_ce=0.45328 val_mIoU=0.19242 best_epoch=10
+epoch=11/50 train_loss=1.01995 val_loss=1.12339 val_ce=0.44471 val_mIoU=0.20199 best_epoch=11
+epoch=12/50 train_loss=0.98360 val_loss=1.09672 val_ce=0.42973 val_mIoU=0.20849 best_epoch=12
+epoch=13/50 train_loss=0.94986 val_loss=1.08440 val_ce=0.43096 val_mIoU=0.21358 best_epoch=12
+epoch=14/50 train_loss=0.92179 val_loss=1.05740 val_ce=0.41332 val_mIoU=0.21478 best_epoch=14
+epoch=15/50 train_loss=0.89797 val_loss=1.05196 val_ce=0.41278 val_mIoU=0.21644 best_epoch=15
+epoch=16/50 train_loss=0.87601 val_loss=1.04999 val_ce=0.41711 val_mIoU=0.22027 best_epoch=15
+epoch=17/50 train_loss=0.86038 val_loss=1.02663 val_ce=0.40174 val_mIoU=0.22726 best_epoch=17
+epoch=18/50 train_loss=0.84002 val_loss=1.02192 val_ce=0.39908 val_mIoU=0.23483 best_epoch=18
+epoch=19/50 train_loss=0.81983 val_loss=1.01362 val_ce=0.39692 val_mIoU=0.24186 best_epoch=19
+epoch=20/50 train_loss=0.80389 val_loss=0.99504 val_ce=0.38450 val_mIoU=0.24439 best_epoch=20
+epoch=21/50 train_loss=0.79394 val_loss=0.98546 val_ce=0.38034 val_mIoU=0.25356 best_epoch=21
+epoch=22/50 train_loss=0.77452 val_loss=0.97826 val_ce=0.38035 val_mIoU=0.25652 best_epoch=21
+epoch=23/50 train_loss=0.75896 val_loss=0.97259 val_ce=0.37890 val_mIoU=0.26354 best_epoch=23
+epoch=24/50 train_loss=0.74861 val_loss=0.95941 val_ce=0.36652 val_mIoU=0.26083 best_epoch=24
+epoch=25/50 train_loss=0.73903 val_loss=0.95541 val_ce=0.37014 val_mIoU=0.27629 best_epoch=24
+epoch=26/50 train_loss=0.72675 val_loss=0.95293 val_ce=0.37080 val_mIoU=0.27902 best_epoch=24
+epoch=27/50 train_loss=0.71491 val_loss=0.94027 val_ce=0.36364 val_mIoU=0.28517 best_epoch=27
+epoch=28/50 train_loss=0.70840 val_loss=0.94642 val_ce=0.36822 val_mIoU=0.28434 best_epoch=27
+epoch=29/50 train_loss=0.69898 val_loss=0.93273 val_ce=0.35842 val_mIoU=0.29161 best_epoch=29
+epoch=30/50 train_loss=0.68970 val_loss=0.93104 val_ce=0.35710 val_mIoU=0.29288 best_epoch=30
+epoch=31/50 train_loss=0.68773 val_loss=0.92780 val_ce=0.35676 val_mIoU=0.30001 best_epoch=31
+epoch=32/50 train_loss=0.68159 val_loss=0.93018 val_ce=0.36128 val_mIoU=0.29940 best_epoch=31
+epoch=33/50 train_loss=0.67307 val_loss=0.92116 val_ce=0.35710 val_mIoU=0.29999 best_epoch=31
+epoch=34/50 train_loss=0.66732 val_loss=0.92608 val_ce=0.35970 val_mIoU=0.27951 best_epoch=31
+epoch=35/50 train_loss=0.66187 val_loss=0.91886 val_ce=0.35304 val_mIoU=0.27764 best_epoch=35
+epoch=36/50 train_loss=0.65137 val_loss=0.91064 val_ce=0.35012 val_mIoU=0.27874 best_epoch=36
+epoch=37/50 train_loss=0.64789 val_loss=0.92688 val_ce=0.36101 val_mIoU=0.27826 best_epoch=36
+epoch=38/50 train_loss=0.64071 val_loss=0.92525 val_ce=0.36327 val_mIoU=0.27767 best_epoch=36
+epoch=39/50 train_loss=0.63834 val_loss=0.93038 val_ce=0.37064 val_mIoU=0.28148 best_epoch=36
+epoch=40/50 train_loss=0.63052 val_loss=0.92154 val_ce=0.36524 val_mIoU=0.28547 best_epoch=36
+epoch=41/50 train_loss=0.62501 val_loss=0.92699 val_ce=0.36631 val_mIoU=0.28127 best_epoch=36
+epoch=42/50 train_loss=0.62415 val_loss=0.90990 val_ce=0.35372 val_mIoU=0.28504 best_epoch=36
+epoch=43/50 train_loss=0.61488 val_loss=0.90718 val_ce=0.35445 val_mIoU=0.28824 best_epoch=36
+epoch=44/50 train_loss=0.61293 val_loss=0.90138 val_ce=0.34950 val_mIoU=0.28341 best_epoch=44
+epoch=45/50 train_loss=0.60779 val_loss=0.89743 val_ce=0.35042 val_mIoU=0.30116 best_epoch=44
+epoch=46/50 train_loss=0.60853 val_loss=0.89990 val_ce=0.35724 val_mIoU=0.29863 best_epoch=44
+epoch=47/50 train_loss=0.60223 val_loss=0.88884 val_ce=0.35058 val_mIoU=0.32061 best_epoch=44
+epoch=48/50 train_loss=0.59613 val_loss=0.88988 val_ce=0.35263 val_mIoU=0.31745 best_epoch=44
+epoch=49/50 train_loss=0.59371 val_loss=0.88278 val_ce=0.34269 val_mIoU=0.31207 best_epoch=49
+epoch=50/50 train_loss=0.58989 val_loss=0.87852 val_ce=0.34383 val_mIoU=0.32106 best_epoch=49
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/home/user/SolarVortex/Segmentation/results/runs/solar-vortex-lite/lite-v1-cedice-b8-seed42' --eval-split val
+[Evaluating the selected checkpoint on validation]
+val: EL-29 mIoU=0.31206508394805293 Dice=0.3904499153388941
+Saved report: /home/user/SolarVortex/Segmentation/results/runs/solar-vortex-lite/lite-v1-cedice-b8-seed42/evaluation/val-20261218T060305666146Z
+COMPLETE: Training and validation finished; compact archive: /home/user/SolarVortex/Segmentation_Lite/SolarVortex_Lite/results/lite-v1-cedice-b8-seed42
+Back up the full server run, including ignored checkpoints and prediction masks: /home/user/SolarVortex/Segmentation/results/runs/solar-vortex-lite/lite-v1-cedice-b8-seed42
+Share the log and archive; do not rerun this script without inspecting the existing run.
