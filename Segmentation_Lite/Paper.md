@@ -206,6 +206,21 @@ to 0.1323. The selected CE + Dice checkpoints have higher validation CE
 than their CE-only counterparts. These trade-offs require further validation
 and repeated seeds before choosing a final protocol.
 
+For CE + Dice, the largest source of derived EL-10 false-positive crack pixels
+was ground-truth background: 29,404 of 35,263 for U-Net, 15,753 of 17,902
+for DeepLabV3+, and 19,214 of 25,127 for SegFormer-B0. This is pixel-level
+confusion against dataset labels, not proof that every annotation is correct.
+In one [U-Net validation panel](../Segmentation/results/runs/unet-resnet34/lite-explore-cedice-b8-seed42/evaluation/val-20261217T195626108942Z/qualitative/ARTS_00152_r9_c5.png),
+the native CE + Dice mask correctly identifies 243 of 664 native crack pixels
+but also predicts 236 background pixels as native cracks; the
+[CE-only mask](../Segmentation/results/runs/unet-resnet34/lite-explore-ce-b8-seed42/evaluation/val-20261217T191818358056Z/qualitative/ARTS_00152_r9_c5.png)
+predicts none of those crack pixels correctly and has no native crack false
+positives in that image. Native-mask counts are distinct from the derived
+EL-10 probability-aggregation metrics above.
+
+Planned repeats use training seeds 7 and 123 for each model and loss while
+keeping split seed 42 fixed. They will evaluate on validation, not test.
+
 The [CE + Dice archive](baselines/results/lite-explore-cedice-b8-seed42/)
 contains source, settings, histories, per-class results and graphs. Each
 original validation run contains 74 prediction masks and 20 panels:

@@ -1,17 +1,18 @@
 #!/usr/bin/env bash
 
 # From a persistent server terminal: bash ServerTerminalRun/temp.txt
-# Paired CE + Dice exploration: three 50-epoch runs and validation evaluations.
+# Twelve paired repeat runs: three models, two losses, two training seeds.
 # No packages are installed and no held-out test evaluation is run.
 
 set -u
 
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)" || exit 1
 repo_root="$(git -C "$script_dir" rev-parse --show-toplevel)" || exit 1
-lock_dir="$script_dir/.baseline-cedice.lock"
-baseline_name="lite-explore-ce-b8-seed42"
-run_name="lite-explore-cedice-b8-seed42"
+lock_dir="$script_dir/.baseline-repeat.lock"
+archive="$repo_root/Segmentation_Lite/baselines/results/lite-repeats-split42"
 models=(unet-resnet34 deeplabv3plus segformer-b0)
+losses=(ce ce-dice)
+seeds=(7 123)
 source_files=(
     training/run.py training/losses.py training/models.py training/data.py
     datasets/data_loader.py datasets/module_split.py datasets/el_classes.py
@@ -19,29 +20,30 @@ source_files=(
 )
 
 if ! mkdir "$lock_dir"; then
-    echo "ERROR: Another CE + Dice script may be running: $lock_dir" >&2
+    echo "ERROR: Another repeat script may be running: $lock_dir" >&2
     echo "If a previous process was killed, verify it is stopped before removing the empty lock directory." >&2
     exit 1
 fi
 trap 'rmdir "$lock_dir" || echo "ERROR: Could not remove $lock_dir" >&2' EXIT
 
-if ! log="$(mktemp "$script_dir/ce-dice-training.log.XXXXXXXX")"; then
+if ! log="$(mktemp "$script_dir/baseline-repeats.log.XXXXXXXX")"; then
     echo "ERROR: Could not create the experiment log." >&2
     exit 1
 fi
 echo "Live output and report locations will be saved to: $log"
 
-run_experiment() {
-    local conda_executable model rate status run_dir baseline_dir file
+run_repeats() {
+    local conda_executable model loss loss_slug seed run_name run_dir baseline_dir file status rate target report
+    local reports
 
-    echo "SolarVortex CE + Dice exploratory ablation"
+    echo "SolarVortex paired multi-seed exploratory comparison"
     echo "Started: $(date -Iseconds)"
     echo "Repository commit: $(git -C "$repo_root" rev-parse HEAD)"
     echo "Conda environment: raj"
-    echo "Baseline: $baseline_name; new run: $run_name"
-    echo "Three models, 50 epochs each; batch size 8; split and training seeds 42."
-    echo "Checkpoints are selected by minimum validation cross-entropy, as in the CE baseline."
-    echo "This can take hours. Validation has been used for development; no test evaluation is run."
+    echo "12 runs: 3 models x 2 losses x training seeds 7 and 123."
+    echo "Each run: 50 epochs, batch size 8, module-grouped split seed 42."
+    echo "Checkpoint selection: minimum validation cross-entropy, matching the seed-42 runs."
+    echo "This can take several hours. No held-out test evaluation is run."
 
     if conda_executable="$(command -v conda)"; then
         :
@@ -55,57 +57,78 @@ run_experiment() {
     fi
 
     cd "$repo_root/Segmentation" || return 1
+    if [ -e "$archive" ]; then
+        echo "ERROR: Archive already exists: $archive. Nothing was started or overwritten."
+        return 1
+    fi
     for model in "${models[@]}"; do
-        run_dir="results/runs/$model/$run_name"
-        baseline_dir="results/runs/$model/$baseline_name"
-        if [ -e "$run_dir" ]; then
-            echo "ERROR: $run_dir already exists. Nothing was started or overwritten."
-            echo "Inspect existing runs and checkpoints before deciding how to continue."
-            return 1
-        fi
-        for file in config.json splits.json dataset_audit.json; do
-            if [ ! -s "$baseline_dir/$file" ]; then
-                echo "ERROR: Missing baseline file: $baseline_dir/$file"
-                return 1
-            fi
-        done
-        for file in "${source_files[@]}"; do
-            if ! cmp -s "$file" "$baseline_dir/source/$file"; then
-                echo "ERROR: Current source differs from the $model baseline snapshot: $file"
-                echo "Review the difference before running a paired comparison."
-                return 1
-            fi
+        for loss in "${losses[@]}"; do
+            loss_slug="${loss//-/}"
+            baseline_dir="results/runs/$model/lite-explore-$loss_slug-b8-seed42"
+            for file in config.json splits.json dataset_audit.json environment.json; do
+                if [ ! -s "$baseline_dir/$file" ]; then
+                    echo "ERROR: Missing baseline file: $baseline_dir/$file"
+                    return 1
+                fi
+            done
+            for file in "${source_files[@]}"; do
+                if ! cmp -s "$file" "$baseline_dir/source/$file"; then
+                    echo "ERROR: Current source differs from the $model $loss baseline snapshot: $file"
+                    return 1
+                fi
+            done
+            for seed in "${seeds[@]}"; do
+                run_dir="results/runs/$model/lite-repeat-$loss_slug-b8-seed$seed"
+                if [ -e "$run_dir" ]; then
+                    echo "ERROR: $run_dir already exists. Nothing was started or overwritten."
+                    echo "Inspect existing runs and checkpoints before deciding how to continue."
+                    return 1
+                fi
+            done
         done
     done
 
     echo
-    echo "[Baseline configuration and dataset verification]"
+    echo "[Baseline configuration, environment and dataset verification]"
     "$conda_executable" run --no-capture-output -n raj python -u - <<'PY'
+import importlib.metadata
 import json
 from pathlib import Path
 
+import torch
 from training.data import audit_datasets, load_datasets, prepare_manifest
 
 root = Path("data/BenchmarkELimages/dataset_20221008")
 manifest = prepare_manifest(root, "module_grouped", 42)
 audit = audit_datasets(load_datasets(root, manifest))
+if not torch.cuda.is_available():
+    raise SystemExit("ERROR: CUDA is unavailable in the selected environment")
 for model in ("unet-resnet34", "deeplabv3plus", "segformer-b0"):
-    baseline = Path("results/runs") / model / "lite-explore-ce-b8-seed42"
-    config = json.loads((baseline / "config.json").read_text())
-    old_audit = json.loads((baseline / "dataset_audit.json").read_text())
-    expected = {
-        "model": model, "initialization": "scratch", "loss": "ce",
-        "seed": 42, "split": "module_grouped", "split_seed": 42,
-        "epochs": 50, "batch_size": 8,
-        "learning_rate": 0.00005 if model == "segformer-b0" else 0.0001,
-        "split_sample_list_sha256": manifest["sample_list_sha256"],
-    }
-    for key, value in expected.items():
-        if config.get(key) != value:
-            raise SystemExit(f"ERROR: {model} baseline {key} differs: {config.get(key)!r} != {value!r}")
-    if audit["splits"] != old_audit["splits"] or any(audit["module_overlap"].values()):
-        raise SystemExit(f"ERROR: Dataset content, coverage, or module grouping differs from {model} baseline")
-    print(f"{model}: baseline settings, split and dataset content verified", flush=True)
+    for loss, slug in (("ce", "ce"), ("ce-dice", "cedice")):
+        baseline = Path("results/runs") / model / f"lite-explore-{slug}-b8-seed42"
+        config = json.loads((baseline / "config.json").read_text())
+        old_audit = json.loads((baseline / "dataset_audit.json").read_text())
+        environment = json.loads((baseline / "environment.json").read_text())
+        expected = {
+            "model": model, "initialization": "scratch", "loss": loss,
+            "seed": 42, "split": "module_grouped", "split_seed": 42,
+            "epochs": 50, "batch_size": 8,
+            "learning_rate": 0.00005 if model == "segformer-b0" else 0.0001,
+            "split_sample_list_sha256": manifest["sample_list_sha256"],
+        }
+        for key, value in expected.items():
+            if config.get(key) != value:
+                raise SystemExit(f"ERROR: {model} {loss} baseline {key} differs: {config.get(key)!r} != {value!r}")
+        if audit["splits"] != old_audit["splits"] or any(audit["module_overlap"].values()):
+            raise SystemExit(f"ERROR: Dataset content or grouping differs from {model} {loss} baseline")
+        for package, recorded in environment["packages"].items():
+            if recorded is not None:
+                current = importlib.metadata.version(package)
+                if current != recorded:
+                    raise SystemExit(f"ERROR: {package} version changed: {recorded} -> {current}")
+        if environment["cuda_runtime"] != torch.version.cuda or environment["gpu"] != torch.cuda.get_device_name(0):
+            raise SystemExit(f"ERROR: CUDA runtime or GPU differs from {model} {loss} baseline")
+        print(f"{model} {loss}: baseline, environment, split and dataset verified", flush=True)
 PY
     status=$?
     echo "BASELINE_VERIFICATION_EXIT_STATUS=$status"
@@ -115,57 +138,95 @@ PY
     fi
 
     echo
-    echo "[Batch-size-8 CE + Dice GPU smoke tests]"
+    echo "[Batch-size-8 GPU smoke tests]"
     for model in "${models[@]}"; do
-        echo "--- $model ---"
-        "$conda_executable" run --no-capture-output -n raj \
-            python -u -m training.run smoke --model "$model" --init scratch --loss ce-dice \
-            --split module_grouped --split-seed 42 --batch-size 8 --device cuda
-        status=$?
-        echo "SMOKE_EXIT_STATUS $model=$status"
-        if [ "$status" -ne 0 ]; then
-            echo "ERROR: Smoke test failed. No training was started."
-            return "$status"
-        fi
+        for loss in "${losses[@]}"; do
+            echo "--- $model / $loss ---"
+            "$conda_executable" run --no-capture-output -n raj \
+                python -u -m training.run smoke --model "$model" --init scratch --loss "$loss" \
+                --split module_grouped --split-seed 42 --batch-size 8 --device cuda
+            status=$?
+            echo "SMOKE_EXIT_STATUS $model $loss=$status"
+            if [ "$status" -ne 0 ]; then
+                echo "ERROR: Smoke test failed. No training was started."
+                return "$status"
+            fi
+        done
     done
 
+    if ! mkdir "$archive"; then
+        echo "ERROR: Could not create the repeat archive: $archive"
+        return 1
+    fi
     for model in "${models[@]}"; do
         rate=0.0001
         if [ "$model" = "segformer-b0" ]; then
             rate=0.00005
         fi
-        run_dir="results/runs/$model/$run_name"
-        echo
-        echo "[Training: $model]"
-        "$conda_executable" run --no-capture-output -n raj \
-            python -u -m training.run train --model "$model" --init scratch --loss ce-dice \
-            --split module_grouped --split-seed 42 --epochs 50 --batch-size 8 \
-            --learning-rate "$rate" --seed 42 --device cuda --run-name "$run_name"
-        status=$?
-        echo "TRAIN_EXIT_STATUS $model=$status"
-        if [ "$status" -ne 0 ]; then
-            echo "ERROR: Training stopped. Preserve the run and checkpoints; later models were not started."
-            return "$status"
-        fi
+        for seed in "${seeds[@]}"; do
+            for loss in "${losses[@]}"; do
+                loss_slug="${loss//-/}"
+                run_name="lite-repeat-$loss_slug-b8-seed$seed"
+                run_dir="results/runs/$model/$run_name"
+                target="$archive/$model/$run_name"
+                echo
+                echo "[Training: $model / $loss / seed $seed]"
+                "$conda_executable" run --no-capture-output -n raj \
+                    python -u -m training.run train --model "$model" --init scratch --loss "$loss" \
+                    --split module_grouped --split-seed 42 --epochs 50 --batch-size 8 \
+                    --learning-rate "$rate" --seed "$seed" --device cuda --run-name "$run_name"
+                status=$?
+                echo "TRAIN_EXIT_STATUS $model $loss seed=$seed status=$status"
+                if [ "$status" -ne 0 ]; then
+                    echo "ERROR: Training stopped. Preserve the run and checkpoints; later runs were not started."
+                    return "$status"
+                fi
 
-        echo
-        echo "[Validation: $model]"
-        "$conda_executable" run --no-capture-output -n raj \
-            python -u -m training.run evaluate --run-dir "$run_dir" \
-            --eval-split val --figures 20 --batch-size 8 --device cuda
-        status=$?
-        echo "VALIDATION_EXIT_STATUS $model=$status"
-        if [ "$status" -ne 0 ]; then
-            echo "ERROR: Validation failed. Preserve the run and reports; later models were not started."
-            return "$status"
-        fi
+                echo "[Validation: $model / $loss / seed $seed]"
+                "$conda_executable" run --no-capture-output -n raj \
+                    python -u -m training.run evaluate --run-dir "$run_dir" \
+                    --eval-split val --figures 0 --batch-size 8 --device cuda
+                status=$?
+                echo "VALIDATION_EXIT_STATUS $model $loss seed=$seed status=$status"
+                if [ "$status" -ne 0 ]; then
+                    echo "ERROR: Validation failed. Preserve the run and reports; later runs were not started."
+                    return "$status"
+                fi
+
+                reports=("$run_dir"/evaluation/val-*)
+                if [ "${#reports[@]}" -ne 1 ] || [ ! -d "${reports[0]}" ]; then
+                    echo "ERROR: Expected exactly one validation report in $run_dir/evaluation"
+                    return 1
+                fi
+                report="${reports[0]}"
+                if ! mkdir -p "$target/validation"; then
+                    echo "ERROR: Could not create archive directory: $target"
+                    return 1
+                fi
+                if ! cp "$run_dir/config.json" "$run_dir/environment.json" "$run_dir/dataset_audit.json" \
+                    "$run_dir/splits.json" "$run_dir/history.csv" "$run_dir/best_validation.json" \
+                    "$run_dir/model_stats.json" "$run_dir/status.json" "$target/" ||
+                    ! cp -R "$run_dir/source" "$run_dir/plots" "$target/" ||
+                    ! cp "$report/metrics.json" "$report/environment.json" "$report/palette.json" \
+                    "$report/per_image.csv" "$report/per_image.json" "$report/el10_per_class.csv" \
+                    "$report/el29_per_class.csv" "$report/el10_confusion_counts.npy" "$report/el29_confusion_counts.npy" \
+                    "$report/el10_per_class.png" "$report/el29_per_class.png" \
+                    "$report/el10_confusion.png" "$report/el29_confusion.png" "$target/validation/"; then
+                    echo "ERROR: Could not archive all results for $model / $loss / seed $seed."
+                    return 1
+                fi
+                echo "Archived results: $target"
+                echo "Full history JSON, prediction masks and checkpoints remain in $run_dir."
+            done
+        done
     done
-    echo "All CE + Dice runs and validation evaluations completed. No test-set evaluation was run."
+    echo "All 12 paired training and validation runs completed. No test-set evaluation was run."
 }
 
-run_experiment 2>&1 | tee "$log"
+run_repeats 2>&1 | tee "$log"
 statuses=("${PIPESTATUS[@]}")
 echo "Experiment log: $log"
+echo "Compact archive: $archive"
 if [ "${statuses[1]}" -ne 0 ]; then
     echo "ERROR: Writing the experiment log failed (tee exit status ${statuses[1]})." >&2
     exit 1

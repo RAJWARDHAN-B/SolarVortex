@@ -44,6 +44,10 @@ when verified results or limitations change.
   decreases for U-Net and SegFormer. These are single-seed validation results.
   See the [comparison](../Paper.md#ce--dice-ablation) and
   [server log](../../ServerTerminalRun/ce-dice-training.log.KDzxmyi0).
+- **False-positive review:** in all three CE + Dice validation reports,
+  ground-truth background accounts for the largest share of derived EL-10
+  false-positive crack pixels. A paired native-mask example and its counts are
+  recorded in the [paper](../Paper.md#ce--dice-ablation).
 
 ## Artifacts and source
 
@@ -54,9 +58,9 @@ the Python source used in these three runs. All three original source snapshots
 were identical when archived. The live shared runner is
 [training/run.py](../../Segmentation/training/run.py), with its model
 definitions in [training/models.py](../../Segmentation/training/models.py).
-The [server launcher](../../ServerTerminalRun/temp.txt) contains the completed
-CE + Dice ablation commands and refuses to overwrite their run names. The
-training and validation commands are also recorded in each run's environment.
+The [server launcher](../../ServerTerminalRun/temp.txt) is prepared for the
+12 planned paired repeat runs. Earlier training and validation commands are
+recorded in each run's environment.
 
 Original run directories remain authoritative for complete `history.json`,
 exact `splits.json`, checkpoints, original prediction masks and qualitative
@@ -84,11 +88,14 @@ sharing or committing it.
 
 ## Next steps
 
-1. Review the CE + Dice validation panels and per-class trade-offs, especially
-   increased crack false positives and SegFormer's lower inactive-group IoU.
-2. Assess the training curves and select a development protocol, including
-   whether SegFormer needs a larger budget. Repeat final comparisons with
-   multiple training seeds; do not infer convergence from 50 epochs.
+1. Run paired CE and CE + Dice repeats for training seeds 7 and 123, with the
+   module-grouped split seed fixed at 42. Each of the 12 runs retains the
+   original model's batch size, learning rate, 50-epoch budget and
+   minimum-validation-CE checkpoint selection. The launcher checks prior
+   settings, software, GPU and data, then smoke-tests before training.
+2. Compare per-seed validation crack recall, precision and other defect
+   metrics, including SegFormer's inactive-group IoU. Assess training curves
+   and convergence before selecting a development protocol.
 3. Implement and test a MobileNet-based baseline before the intended
    lightweight comparison. Measure latency, throughput and peak memory using a
    consistent, separately specified benchmark; the existing epoch times do not
@@ -101,3 +108,9 @@ sharing or committing it.
 Do not delete or overwrite prior results when cleaning or reorganizing. New
 experiments need distinct run names; interrupted runs require inspection of
 their status and checkpoints before resuming.
+
+The repeat launcher writes compact per-run source, settings, histories,
+metrics and graphs under `baselines/results/lite-repeats-split42/` as runs
+complete. Full history JSON, prediction masks and ignored checkpoints stay in
+the original server run directories; back them up before cleanup. It saves no
+new qualitative panels and does not evaluate the held-out test set.
