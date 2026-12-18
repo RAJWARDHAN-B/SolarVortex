@@ -1,0 +1,218 @@
+SolarVortex CE + Dice exploratory ablation
+Started: 2026-12-18T01:03:53+05:30
+Repository commit: 0f8b38c8bb6d7df12b18df73cd888a7e1f5e15b7
+Conda environment: raj
+Baseline: lite-explore-ce-b8-seed42; new run: lite-explore-cedice-b8-seed42
+Three models, 50 epochs each; batch size 8; split and training seeds 42.
+Checkpoints are selected by minimum validation cross-entropy, as in the CE baseline.
+This can take hours. Validation has been used for development; no test evaluation is run.
+
+[Baseline configuration and dataset verification]
+unet-resnet34: baseline settings, split and dataset content verified
+deeplabv3plus: baseline settings, split and dataset content verified
+segformer-b0: baseline settings, split and dataset content verified
+BASELINE_VERIFICATION_EXIT_STATUS=0
+
+[Batch-size-8 CE + Dice GPU smoke tests]
+--- unet-resnet34 ---
+SMOKE PASSED: unet-resnet34, scratch, dynamic; /home/user/SolarVortex/Segmentation/results/runs/smoke/unet-resnet34/20261217T193402654505Z
+SMOKE_EXIT_STATUS unet-resnet34=0
+--- deeplabv3plus ---
+SMOKE PASSED: deeplabv3plus, scratch, dynamic; /home/user/SolarVortex/Segmentation/results/runs/smoke/deeplabv3plus/20261217T193407867805Z
+SMOKE_EXIT_STATUS deeplabv3plus=0
+--- segformer-b0 ---
+SMOKE PASSED: segformer-b0, scratch, dynamic; /home/user/SolarVortex/Segmentation/results/runs/smoke/segformer-b0/20261217T193413787539Z
+SMOKE_EXIT_STATUS segformer-b0=0
+
+[Training: unet-resnet34]
+WARNING: train: EL-29 classes without ground-truth pixels: belt_mark
+WARNING: val: EL-29 classes without ground-truth pixels: text, clamp, meas_artifact, sp_mono_halfcut
+WARNING: test: EL-29 classes without ground-truth pixels: clamp, crack_rbn_edge, rings, dead_cell, corrosion_rbn, belt_mark, meas_artifact, sp_mono_halfcut, corrosion_cell, brightening
+WARNING: test: EL-10 groups without ground-truth pixels: corrosion
+Run directory: /home/user/SolarVortex/Segmentation/results/runs/unet-resnet34/lite-explore-cedice-b8-seed42
+epoch=1/50 train_loss=2.62457 val_loss=1.77946 val_ce=0.91031 val_mIoU=0.07902 best_epoch=1
+epoch=2/50 train_loss=1.47403 val_loss=1.32746 val_ce=0.54466 val_mIoU=0.13674 best_epoch=2
+epoch=3/50 train_loss=1.17742 val_loss=1.25082 val_ce=0.49551 val_mIoU=0.14772 best_epoch=3
+epoch=4/50 train_loss=1.04553 val_loss=1.08743 val_ce=0.39733 val_mIoU=0.17173 best_epoch=4
+epoch=5/50 train_loss=0.96054 val_loss=0.99929 val_ce=0.35749 val_mIoU=0.21400 best_epoch=5
+epoch=6/50 train_loss=0.87672 val_loss=0.93615 val_ce=0.31819 val_mIoU=0.23611 best_epoch=6
+epoch=7/50 train_loss=0.81420 val_loss=0.89741 val_ce=0.30644 val_mIoU=0.26668 best_epoch=7
+epoch=8/50 train_loss=0.76408 val_loss=0.87784 val_ce=0.29684 val_mIoU=0.28490 best_epoch=8
+epoch=9/50 train_loss=0.72380 val_loss=0.88323 val_ce=0.31413 val_mIoU=0.28656 best_epoch=8
+epoch=10/50 train_loss=0.69484 val_loss=0.87859 val_ce=0.31616 val_mIoU=0.29909 best_epoch=8
+epoch=11/50 train_loss=0.67453 val_loss=0.88421 val_ce=0.33404 val_mIoU=0.32033 best_epoch=8
+epoch=12/50 train_loss=0.64070 val_loss=0.86097 val_ce=0.31355 val_mIoU=0.32678 best_epoch=8
+epoch=13/50 train_loss=0.61620 val_loss=0.83955 val_ce=0.30187 val_mIoU=0.32055 best_epoch=8
+epoch=14/50 train_loss=0.58964 val_loss=0.83443 val_ce=0.30284 val_mIoU=0.31536 best_epoch=8
+epoch=15/50 train_loss=0.58668 val_loss=0.85815 val_ce=0.32424 val_mIoU=0.33443 best_epoch=8
+epoch=16/50 train_loss=0.55552 val_loss=0.82967 val_ce=0.30939 val_mIoU=0.33781 best_epoch=8
+epoch=17/50 train_loss=0.53639 val_loss=0.82493 val_ce=0.30799 val_mIoU=0.32754 best_epoch=8
+epoch=18/50 train_loss=0.52947 val_loss=0.80622 val_ce=0.29691 val_mIoU=0.34410 best_epoch=8
+epoch=19/50 train_loss=0.50982 val_loss=0.79482 val_ce=0.29214 val_mIoU=0.34673 best_epoch=19
+epoch=20/50 train_loss=0.50201 val_loss=0.78283 val_ce=0.28535 val_mIoU=0.36448 best_epoch=20
+epoch=21/50 train_loss=0.49860 val_loss=0.79887 val_ce=0.29331 val_mIoU=0.34697 best_epoch=20
+epoch=22/50 train_loss=0.48421 val_loss=0.76728 val_ce=0.27841 val_mIoU=0.35476 best_epoch=22
+epoch=23/50 train_loss=0.47136 val_loss=0.80570 val_ce=0.30323 val_mIoU=0.35723 best_epoch=22
+epoch=24/50 train_loss=0.45370 val_loss=0.77489 val_ce=0.28270 val_mIoU=0.34090 best_epoch=22
+epoch=25/50 train_loss=0.45182 val_loss=0.75517 val_ce=0.28182 val_mIoU=0.36619 best_epoch=22
+epoch=26/50 train_loss=0.44140 val_loss=0.76209 val_ce=0.28224 val_mIoU=0.34752 best_epoch=22
+epoch=27/50 train_loss=0.43334 val_loss=0.75967 val_ce=0.28051 val_mIoU=0.34947 best_epoch=22
+epoch=28/50 train_loss=0.43305 val_loss=0.73798 val_ce=0.27064 val_mIoU=0.36572 best_epoch=28
+epoch=29/50 train_loss=0.43316 val_loss=0.76606 val_ce=0.28830 val_mIoU=0.35587 best_epoch=28
+epoch=30/50 train_loss=0.43066 val_loss=0.72015 val_ce=0.26542 val_mIoU=0.38028 best_epoch=30
+epoch=31/50 train_loss=0.41718 val_loss=0.71888 val_ce=0.27378 val_mIoU=0.41409 best_epoch=30
+epoch=32/50 train_loss=0.40497 val_loss=0.72920 val_ce=0.27658 val_mIoU=0.40621 best_epoch=30
+epoch=33/50 train_loss=0.39635 val_loss=0.73453 val_ce=0.28139 val_mIoU=0.40566 best_epoch=30
+epoch=34/50 train_loss=0.38866 val_loss=0.76638 val_ce=0.30445 val_mIoU=0.38836 best_epoch=30
+epoch=35/50 train_loss=0.38417 val_loss=0.74687 val_ce=0.29360 val_mIoU=0.40253 best_epoch=30
+epoch=36/50 train_loss=0.37633 val_loss=0.74934 val_ce=0.29830 val_mIoU=0.39770 best_epoch=30
+epoch=37/50 train_loss=0.36778 val_loss=0.73058 val_ce=0.28371 val_mIoU=0.43099 best_epoch=30
+epoch=38/50 train_loss=0.36610 val_loss=0.72690 val_ce=0.28434 val_mIoU=0.41893 best_epoch=30
+epoch=39/50 train_loss=0.36675 val_loss=0.77898 val_ce=0.31866 val_mIoU=0.39893 best_epoch=30
+epoch=40/50 train_loss=0.35929 val_loss=0.72809 val_ce=0.28747 val_mIoU=0.43142 best_epoch=30
+epoch=41/50 train_loss=0.35554 val_loss=0.73078 val_ce=0.28794 val_mIoU=0.41874 best_epoch=30
+epoch=42/50 train_loss=0.37061 val_loss=0.72555 val_ce=0.28652 val_mIoU=0.41704 best_epoch=30
+epoch=43/50 train_loss=0.35156 val_loss=0.72956 val_ce=0.29156 val_mIoU=0.41849 best_epoch=30
+epoch=44/50 train_loss=0.34365 val_loss=0.72756 val_ce=0.29041 val_mIoU=0.43238 best_epoch=30
+epoch=45/50 train_loss=0.33956 val_loss=0.76156 val_ce=0.31797 val_mIoU=0.40878 best_epoch=30
+epoch=46/50 train_loss=0.34592 val_loss=0.73697 val_ce=0.29970 val_mIoU=0.41974 best_epoch=30
+epoch=47/50 train_loss=0.37764 val_loss=0.73916 val_ce=0.29452 val_mIoU=0.41614 best_epoch=30
+epoch=48/50 train_loss=0.35062 val_loss=0.72632 val_ce=0.29295 val_mIoU=0.42659 best_epoch=30
+epoch=49/50 train_loss=0.32943 val_loss=0.72695 val_ce=0.29873 val_mIoU=0.42382 best_epoch=30
+epoch=50/50 train_loss=0.32495 val_loss=0.75517 val_ce=0.32418 val_mIoU=0.42739 best_epoch=30
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/home/user/SolarVortex/Segmentation/results/runs/unet-resnet34/lite-explore-cedice-b8-seed42' --eval-split test
+TRAIN_EXIT_STATUS unet-resnet34=0
+
+[Validation: unet-resnet34]
+val: EL-29 mIoU=0.38027806700010863 Dice=0.47183590495133326
+Saved report: /home/user/SolarVortex/Segmentation/results/runs/unet-resnet34/lite-explore-cedice-b8-seed42/evaluation/val-20261217T195626108942Z
+VALIDATION_EXIT_STATUS unet-resnet34=0
+
+[Training: deeplabv3plus]
+WARNING: train: EL-29 classes without ground-truth pixels: belt_mark
+WARNING: val: EL-29 classes without ground-truth pixels: text, clamp, meas_artifact, sp_mono_halfcut
+WARNING: test: EL-29 classes without ground-truth pixels: clamp, crack_rbn_edge, rings, dead_cell, corrosion_rbn, belt_mark, meas_artifact, sp_mono_halfcut, corrosion_cell, brightening
+WARNING: test: EL-10 groups without ground-truth pixels: corrosion
+Run directory: /home/user/SolarVortex/Segmentation/results/runs/deeplabv3plus/lite-explore-cedice-b8-seed42
+epoch=1/50 train_loss=1.93077 val_loss=1.28067 val_ce=0.53226 val_mIoU=0.15379 best_epoch=1
+epoch=2/50 train_loss=1.09545 val_loss=1.04892 val_ce=0.38471 val_mIoU=0.19857 best_epoch=2
+epoch=3/50 train_loss=0.93636 val_loss=0.97972 val_ce=0.35177 val_mIoU=0.25840 best_epoch=3
+epoch=4/50 train_loss=0.80264 val_loss=0.93370 val_ce=0.33095 val_mIoU=0.28808 best_epoch=4
+epoch=5/50 train_loss=0.75660 val_loss=0.92233 val_ce=0.33082 val_mIoU=0.29819 best_epoch=5
+epoch=6/50 train_loss=0.69312 val_loss=0.87724 val_ce=0.30581 val_mIoU=0.31341 best_epoch=6
+epoch=7/50 train_loss=0.65223 val_loss=0.84347 val_ce=0.29591 val_mIoU=0.36173 best_epoch=7
+epoch=8/50 train_loss=0.61365 val_loss=0.81115 val_ce=0.27519 val_mIoU=0.36970 best_epoch=8
+epoch=9/50 train_loss=0.59161 val_loss=0.80120 val_ce=0.26880 val_mIoU=0.36695 best_epoch=9
+epoch=10/50 train_loss=0.57038 val_loss=0.78671 val_ce=0.26067 val_mIoU=0.36389 best_epoch=10
+epoch=11/50 train_loss=0.55839 val_loss=0.79132 val_ce=0.27069 val_mIoU=0.34436 best_epoch=10
+epoch=12/50 train_loss=0.54147 val_loss=0.76028 val_ce=0.24465 val_mIoU=0.35912 best_epoch=12
+epoch=13/50 train_loss=0.51654 val_loss=0.73728 val_ce=0.24460 val_mIoU=0.37905 best_epoch=13
+epoch=14/50 train_loss=0.49727 val_loss=0.73104 val_ce=0.24292 val_mIoU=0.40422 best_epoch=14
+epoch=15/50 train_loss=0.51446 val_loss=0.73700 val_ce=0.25187 val_mIoU=0.39535 best_epoch=14
+epoch=16/50 train_loss=0.48500 val_loss=0.72762 val_ce=0.24637 val_mIoU=0.39547 best_epoch=14
+epoch=17/50 train_loss=0.47343 val_loss=0.71844 val_ce=0.24807 val_mIoU=0.40580 best_epoch=14
+epoch=18/50 train_loss=0.46433 val_loss=0.69509 val_ce=0.23264 val_mIoU=0.46053 best_epoch=18
+epoch=19/50 train_loss=0.45330 val_loss=0.69916 val_ce=0.23434 val_mIoU=0.41584 best_epoch=18
+epoch=20/50 train_loss=0.43839 val_loss=0.71222 val_ce=0.25029 val_mIoU=0.42180 best_epoch=18
+epoch=21/50 train_loss=0.44411 val_loss=0.72611 val_ce=0.25913 val_mIoU=0.40797 best_epoch=18
+epoch=22/50 train_loss=0.42449 val_loss=0.69915 val_ce=0.24059 val_mIoU=0.43620 best_epoch=18
+epoch=23/50 train_loss=0.41734 val_loss=0.71353 val_ce=0.24649 val_mIoU=0.41798 best_epoch=18
+epoch=24/50 train_loss=0.40904 val_loss=0.69871 val_ce=0.24344 val_mIoU=0.42524 best_epoch=18
+epoch=25/50 train_loss=0.40897 val_loss=0.70854 val_ce=0.24641 val_mIoU=0.42919 best_epoch=18
+epoch=26/50 train_loss=0.39800 val_loss=0.73790 val_ce=0.27287 val_mIoU=0.39946 best_epoch=18
+epoch=27/50 train_loss=0.38983 val_loss=0.72019 val_ce=0.25315 val_mIoU=0.42621 best_epoch=18
+epoch=28/50 train_loss=0.39273 val_loss=0.70564 val_ce=0.25144 val_mIoU=0.44469 best_epoch=18
+epoch=29/50 train_loss=0.40498 val_loss=0.71403 val_ce=0.25426 val_mIoU=0.42510 best_epoch=18
+epoch=30/50 train_loss=0.38885 val_loss=0.69899 val_ce=0.24923 val_mIoU=0.43991 best_epoch=18
+epoch=31/50 train_loss=0.37444 val_loss=0.71548 val_ce=0.26380 val_mIoU=0.43765 best_epoch=18
+epoch=32/50 train_loss=0.36616 val_loss=0.71589 val_ce=0.26286 val_mIoU=0.43417 best_epoch=18
+epoch=33/50 train_loss=0.36429 val_loss=0.72314 val_ce=0.26518 val_mIoU=0.41393 best_epoch=18
+epoch=34/50 train_loss=0.35341 val_loss=0.71963 val_ce=0.27141 val_mIoU=0.43887 best_epoch=18
+epoch=35/50 train_loss=0.34910 val_loss=0.71512 val_ce=0.26816 val_mIoU=0.42964 best_epoch=18
+epoch=36/50 train_loss=0.34805 val_loss=0.72408 val_ce=0.27091 val_mIoU=0.42156 best_epoch=18
+epoch=37/50 train_loss=0.34238 val_loss=0.71280 val_ce=0.27152 val_mIoU=0.43752 best_epoch=18
+epoch=38/50 train_loss=0.33630 val_loss=0.73702 val_ce=0.28396 val_mIoU=0.42642 best_epoch=18
+epoch=39/50 train_loss=0.34162 val_loss=0.71687 val_ce=0.27031 val_mIoU=0.42852 best_epoch=18
+epoch=40/50 train_loss=0.34522 val_loss=0.75466 val_ce=0.29406 val_mIoU=0.41003 best_epoch=18
+epoch=41/50 train_loss=0.35324 val_loss=0.73696 val_ce=0.28506 val_mIoU=0.42589 best_epoch=18
+epoch=42/50 train_loss=0.33832 val_loss=0.72881 val_ce=0.27586 val_mIoU=0.41656 best_epoch=18
+epoch=43/50 train_loss=0.32136 val_loss=0.76290 val_ce=0.30443 val_mIoU=0.39518 best_epoch=18
+epoch=44/50 train_loss=0.31644 val_loss=0.73036 val_ce=0.28407 val_mIoU=0.42449 best_epoch=18
+epoch=45/50 train_loss=0.31509 val_loss=0.72968 val_ce=0.28682 val_mIoU=0.44468 best_epoch=18
+epoch=46/50 train_loss=0.31638 val_loss=0.73939 val_ce=0.29109 val_mIoU=0.43141 best_epoch=18
+epoch=47/50 train_loss=0.32195 val_loss=0.73929 val_ce=0.29482 val_mIoU=0.41946 best_epoch=18
+epoch=48/50 train_loss=0.30790 val_loss=0.75745 val_ce=0.29998 val_mIoU=0.41620 best_epoch=18
+epoch=49/50 train_loss=0.30411 val_loss=0.74486 val_ce=0.29434 val_mIoU=0.42040 best_epoch=18
+epoch=50/50 train_loss=0.29652 val_loss=0.77426 val_ce=0.33069 val_mIoU=0.43712 best_epoch=18
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/home/user/SolarVortex/Segmentation/results/runs/deeplabv3plus/lite-explore-cedice-b8-seed42' --eval-split test
+TRAIN_EXIT_STATUS deeplabv3plus=0
+
+[Validation: deeplabv3plus]
+val: EL-29 mIoU=0.460527392276108 Dice=0.5601876520434517
+Saved report: /home/user/SolarVortex/Segmentation/results/runs/deeplabv3plus/lite-explore-cedice-b8-seed42/evaluation/val-20261217T201332568647Z
+VALIDATION_EXIT_STATUS deeplabv3plus=0
+
+[Training: segformer-b0]
+WARNING: train: EL-29 classes without ground-truth pixels: belt_mark
+WARNING: val: EL-29 classes without ground-truth pixels: text, clamp, meas_artifact, sp_mono_halfcut
+WARNING: test: EL-29 classes without ground-truth pixels: clamp, crack_rbn_edge, rings, dead_cell, corrosion_rbn, belt_mark, meas_artifact, sp_mono_halfcut, corrosion_cell, brightening
+WARNING: test: EL-10 groups without ground-truth pixels: corrosion
+Run directory: /home/user/SolarVortex/Segmentation/results/runs/segformer-b0/lite-explore-cedice-b8-seed42
+epoch=1/50 train_loss=2.67016 val_loss=1.96316 val_ce=1.09967 val_mIoU=0.11063 best_epoch=1
+epoch=2/50 train_loss=1.69893 val_loss=1.51760 val_ce=0.70094 val_mIoU=0.13033 best_epoch=2
+epoch=3/50 train_loss=1.35719 val_loss=1.28993 val_ce=0.52302 val_mIoU=0.15200 best_epoch=3
+epoch=4/50 train_loss=1.20640 val_loss=1.22305 val_ce=0.48234 val_mIoU=0.16636 best_epoch=4
+epoch=5/50 train_loss=1.12161 val_loss=1.14282 val_ce=0.43552 val_mIoU=0.17128 best_epoch=5
+epoch=6/50 train_loss=1.05773 val_loss=1.11536 val_ce=0.41890 val_mIoU=0.17278 best_epoch=6
+epoch=7/50 train_loss=1.00782 val_loss=1.05323 val_ce=0.38556 val_mIoU=0.18765 best_epoch=7
+epoch=8/50 train_loss=0.95880 val_loss=1.07803 val_ce=0.40834 val_mIoU=0.18362 best_epoch=7
+epoch=9/50 train_loss=0.91596 val_loss=1.00714 val_ce=0.36586 val_mIoU=0.23510 best_epoch=9
+epoch=10/50 train_loss=0.88174 val_loss=0.98961 val_ce=0.35238 val_mIoU=0.23891 best_epoch=10
+epoch=11/50 train_loss=0.86889 val_loss=0.98299 val_ce=0.35836 val_mIoU=0.25166 best_epoch=10
+epoch=12/50 train_loss=0.83295 val_loss=0.96860 val_ce=0.34836 val_mIoU=0.25861 best_epoch=12
+epoch=13/50 train_loss=0.81730 val_loss=0.96483 val_ce=0.34741 val_mIoU=0.24712 best_epoch=13
+epoch=14/50 train_loss=0.78511 val_loss=0.92987 val_ce=0.32519 val_mIoU=0.29839 best_epoch=14
+epoch=15/50 train_loss=0.76739 val_loss=0.91879 val_ce=0.32398 val_mIoU=0.29964 best_epoch=15
+epoch=16/50 train_loss=0.74792 val_loss=0.91982 val_ce=0.32695 val_mIoU=0.29740 best_epoch=15
+epoch=17/50 train_loss=0.73633 val_loss=0.91006 val_ce=0.32530 val_mIoU=0.31094 best_epoch=15
+epoch=18/50 train_loss=0.72326 val_loss=0.88533 val_ce=0.30567 val_mIoU=0.31970 best_epoch=18
+epoch=19/50 train_loss=0.70398 val_loss=0.87897 val_ce=0.30567 val_mIoU=0.32580 best_epoch=19
+epoch=20/50 train_loss=0.69273 val_loss=0.88000 val_ce=0.31192 val_mIoU=0.32442 best_epoch=19
+epoch=21/50 train_loss=0.68862 val_loss=0.86799 val_ce=0.30323 val_mIoU=0.34322 best_epoch=21
+epoch=22/50 train_loss=0.67026 val_loss=0.85965 val_ce=0.29635 val_mIoU=0.33207 best_epoch=22
+epoch=23/50 train_loss=0.66316 val_loss=0.85035 val_ce=0.29348 val_mIoU=0.33854 best_epoch=23
+epoch=24/50 train_loss=0.65219 val_loss=0.85928 val_ce=0.29800 val_mIoU=0.33041 best_epoch=23
+epoch=25/50 train_loss=0.64820 val_loss=0.82981 val_ce=0.28241 val_mIoU=0.34361 best_epoch=25
+epoch=26/50 train_loss=0.63507 val_loss=0.83439 val_ce=0.28664 val_mIoU=0.35572 best_epoch=25
+epoch=27/50 train_loss=0.62726 val_loss=0.83574 val_ce=0.29025 val_mIoU=0.34256 best_epoch=25
+epoch=28/50 train_loss=0.61936 val_loss=0.83130 val_ce=0.28276 val_mIoU=0.33714 best_epoch=25
+epoch=29/50 train_loss=0.61243 val_loss=0.83520 val_ce=0.29031 val_mIoU=0.31229 best_epoch=25
+epoch=30/50 train_loss=0.60619 val_loss=0.82232 val_ce=0.27853 val_mIoU=0.32231 best_epoch=30
+epoch=31/50 train_loss=0.61092 val_loss=0.81810 val_ce=0.27599 val_mIoU=0.31652 best_epoch=31
+epoch=32/50 train_loss=0.59266 val_loss=0.80669 val_ce=0.27444 val_mIoU=0.33914 best_epoch=32
+epoch=33/50 train_loss=0.58551 val_loss=0.80634 val_ce=0.27704 val_mIoU=0.33648 best_epoch=32
+epoch=34/50 train_loss=0.58361 val_loss=0.80086 val_ce=0.26998 val_mIoU=0.34915 best_epoch=34
+epoch=35/50 train_loss=0.58311 val_loss=0.80426 val_ce=0.27343 val_mIoU=0.33367 best_epoch=34
+epoch=36/50 train_loss=0.57112 val_loss=0.78946 val_ce=0.26683 val_mIoU=0.35062 best_epoch=36
+epoch=37/50 train_loss=0.57313 val_loss=0.78654 val_ce=0.26680 val_mIoU=0.37563 best_epoch=37
+epoch=38/50 train_loss=0.55989 val_loss=0.80516 val_ce=0.27630 val_mIoU=0.35221 best_epoch=37
+epoch=39/50 train_loss=0.56080 val_loss=0.77529 val_ce=0.26136 val_mIoU=0.37878 best_epoch=39
+epoch=40/50 train_loss=0.55492 val_loss=0.76625 val_ce=0.25972 val_mIoU=0.38123 best_epoch=40
+epoch=41/50 train_loss=0.55501 val_loss=0.75723 val_ce=0.25298 val_mIoU=0.38172 best_epoch=41
+epoch=42/50 train_loss=0.55756 val_loss=0.76037 val_ce=0.25730 val_mIoU=0.38326 best_epoch=41
+epoch=43/50 train_loss=0.53518 val_loss=0.76627 val_ce=0.26155 val_mIoU=0.38291 best_epoch=41
+epoch=44/50 train_loss=0.53652 val_loss=0.75755 val_ce=0.25642 val_mIoU=0.38360 best_epoch=41
+epoch=45/50 train_loss=0.53422 val_loss=0.76541 val_ce=0.26142 val_mIoU=0.37867 best_epoch=41
+epoch=46/50 train_loss=0.53382 val_loss=0.75717 val_ce=0.25999 val_mIoU=0.38047 best_epoch=41
+epoch=47/50 train_loss=0.52736 val_loss=0.74947 val_ce=0.25607 val_mIoU=0.38493 best_epoch=41
+epoch=48/50 train_loss=0.52089 val_loss=0.75369 val_ce=0.25959 val_mIoU=0.40305 best_epoch=41
+epoch=49/50 train_loss=0.52064 val_loss=0.75069 val_ce=0.25514 val_mIoU=0.40984 best_epoch=41
+epoch=50/50 train_loss=0.51946 val_loss=0.74048 val_ce=0.24889 val_mIoU=0.39805 best_epoch=50
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/home/user/SolarVortex/Segmentation/results/runs/segformer-b0/lite-explore-cedice-b8-seed42' --eval-split test
+TRAIN_EXIT_STATUS segformer-b0=0
+
+[Validation: segformer-b0]
+val: EL-29 mIoU=0.39805357649264395 Dice=0.4889011991908194
+Saved report: /home/user/SolarVortex/Segmentation/results/runs/segformer-b0/lite-explore-cedice-b8-seed42/evaluation/val-20261217T202950642094Z
+VALIDATION_EXIT_STATUS segformer-b0=0
+All CE + Dice runs and validation evaluations completed. No test-set evaluation was run.
