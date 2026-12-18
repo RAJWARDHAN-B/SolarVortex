@@ -117,6 +117,20 @@ class ModelContractTests(unittest.TestCase):
         finally:
             torch.set_num_threads(previous_threads)
 
+    def test_solar_vortex_lite_shapes_gradients_and_options(self):
+        model = build_model("solar-vortex-lite")
+        logits = model(torch.rand(1, 1, 65, 97))
+        self.assertEqual(tuple(logits.shape), (1, 29, 65, 97))
+        torch.nn.functional.cross_entropy(logits, torch.zeros(1, 65, 97, dtype=torch.long)).backward()
+        self.assertTrue(all(parameter.grad is not None and torch.isfinite(parameter.grad).all()
+                            for parameter in model.parameters()))
+        with self.assertRaisesRegex(ValueError, "grayscale"):
+            model(torch.rand(1, 3, 32, 32))
+        with self.assertRaisesRegex(ValueError, "scratch"):
+            build_model("solar-vortex-lite", initialization="pretrained", load_pretrained=False)
+        with self.assertRaisesRegex(ValueError, "plain variant"):
+            build_model("solar-vortex-lite", variant="dynamic")
+
     def test_cafunet_contract_with_stub_encoder(self):
         stub = types.ModuleType("timm")
         stub.create_model = lambda *args, **kwargs: StubEncoder()

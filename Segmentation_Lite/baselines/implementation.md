@@ -48,6 +48,17 @@ when verified results or limitations change.
   ground-truth background accounts for the largest share of derived EL-10
   false-positive crack pixels. A paired native-mask example and its counts are
   recorded in the [paper](../Paper.md#ce--dice-ablation).
+- **Paired repeats (2026-12-18):** all 12 runs for training seeds 7 and 123
+  completed and passed validation. Their configurations, data audits, source
+  snapshots, recorded package versions and GPU match the corresponding
+  seed-42 runs apart from training seed. CE + Dice improved crack recall in all
+  nine model/seed pairs, while mean crack precision decreased for each model.
+  See the [three-seed comparison](../Paper.md#three-seed-validation-comparison)
+  and [server log](../../ServerTerminalRun/baseline-repeats.log.SqG7NY5A).
+- **Lite candidate (2026-12-18):** implemented a separate compact
+  encoder-decoder and added it to the shared runner. Local model and
+  training/validation integration tests passed. The first server experiment
+  is prepared, not yet run; see the [Lite workspace](../SolarVortex_Lite/README.md).
 
 ## Artifacts and source
 
@@ -58,9 +69,9 @@ the Python source used in these three runs. All three original source snapshots
 were identical when archived. The live shared runner is
 [training/run.py](../../Segmentation/training/run.py), with its model
 definitions in [training/models.py](../../Segmentation/training/models.py).
-The [server launcher](../../ServerTerminalRun/temp.txt) is prepared for the
-12 planned paired repeat runs. Earlier training and validation commands are
-recorded in each run's environment.
+The [server launcher](../../ServerTerminalRun/temp.txt) now prepares the first
+Lite experiment. The completed repeat workflow is recorded in its server log;
+training and validation commands are recorded in each run's environment.
 
 Original run directories remain authoritative for complete `history.json`,
 exact `splits.json`, checkpoints, original prediction masks and qualitative
@@ -78,6 +89,10 @@ and [SegFormer-B0](../../Segmentation/results/runs/segformer-b0/lite-explore-ced
 Their ignored checkpoints are not in this checkout. The server loaded the best
 checkpoints during evaluation; preserve and back up those files there.
 
+The [repeat archive](results/lite-repeats-split42/) contains compact reports
+for all 12 runs. Their complete epoch JSON, prediction masks and ignored
+checkpoints remain in the original server run directories; preserve backups.
+
 The existing checkpoints use Git LFS and are large. Preserve them in the
 original runs rather than duplicating them in the curated archive. For new
 runs, create a distinct archive directory, retain the original artifacts, and
@@ -88,19 +103,14 @@ sharing or committing it.
 
 ## Next steps
 
-1. Run paired CE and CE + Dice repeats for training seeds 7 and 123, with the
-   module-grouped split seed fixed at 42. Each of the 12 runs retains the
-   original model's batch size, learning rate, 50-epoch budget and
-   minimum-validation-CE checkpoint selection. The launcher checks prior
-   settings, software, GPU and data, then smoke-tests before training.
-2. Compare per-seed validation crack recall, precision and other defect
-   metrics, including SegFormer's inactive-group IoU. Assess training curves
-   and convergence before selecting a development protocol.
-3. Implement and test a MobileNet-based baseline before the intended
-   lightweight comparison. Measure latency, throughput and peak memory using a
-   consistent, separately specified benchmark; the existing epoch times do not
-   provide those measurements.
-4. Confirm whether the held-out test set influenced prior choices, freeze the
+1. Run the first Lite experiment using the existing grouped split and
+   validation workflow. Compare its accuracy and efficiency with the saved
+   baselines.
+2. Measure latency, throughput and peak memory using a consistent, separately
+   specified benchmark; the existing epoch times do not provide those
+   measurements. A MobileNet-based baseline remains a later comparison and
+   does not block Lite development.
+3. Confirm whether the held-out test set influenced prior choices, freeze the
    protocol, and only then plan final testing. Its missing corrosion support
    precludes measuring corrosion recall; consider independent annotated data
    or a separately designed grouped development-data study.
@@ -109,8 +119,5 @@ Do not delete or overwrite prior results when cleaning or reorganizing. New
 experiments need distinct run names; interrupted runs require inspection of
 their status and checkpoints before resuming.
 
-The repeat launcher writes compact per-run source, settings, histories,
-metrics and graphs under `baselines/results/lite-repeats-split42/` as runs
-complete. Full history JSON, prediction masks and ignored checkpoints stay in
-the original server run directories; back them up before cleanup. It saves no
-new qualitative panels and does not evaluate the held-out test set.
+The repeat launcher saved no new qualitative panels and did not evaluate the
+held-out test set.

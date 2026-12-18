@@ -295,7 +295,7 @@ def train(args):
         write_json(run_dir / "status.json", {"state": "interrupted", "error": str(error), "last_completed_epoch": history[-1]["epoch"] if history else None})
         raise
     write_json(run_dir / "status.json", {"state": "completed", "completed_epoch": config["epochs"], "best_epoch": best_epoch})
-    print(f"Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '{run_dir}' --eval-split test", flush=True)
+    print(f"Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '{run_dir}' --eval-split val", flush=True)
     return run_dir
 
 
@@ -372,7 +372,7 @@ def main(argv=None, default_model=None):
     parser.add_argument("--run-dir")
     parser.add_argument("--resume", help="Trusted local checkpoints/last.pt only")
     parser.add_argument("--init", dest="initialization", choices=("scratch", "pretrained"), default="scratch")
-    parser.add_argument("--variant", choices=("plain", "detail", "context", "fixed", "dynamic"), default="dynamic")
+    parser.add_argument("--variant", choices=("plain", "detail", "context", "fixed", "dynamic"))
     parser.add_argument("--epochs", type=int)
     parser.add_argument("--batch-size", type=int)
     parser.add_argument("--learning-rate", type=float)
@@ -385,8 +385,13 @@ def main(argv=None, default_model=None):
     parser.add_argument("--eval-split", choices=("val", "test"), default="test")
     parser.add_argument("--figures", type=int, default=12, help="Number of qualitative image panels; all indexed predictions are saved")
     args = parser.parse_args(argv)
+    if args.variant is None:
+        args.variant = "plain" if args.model == "solar-vortex-lite" else "dynamic"
     if args.workers < 0 or args.figures < 0 or (args.batch_size is not None and args.batch_size <= 0) or (args.epochs is not None and args.epochs <= 0):
         parser.error("Workers/figures must be nonnegative; batch size and epochs must be positive")
+    if args.action in ("train", "smoke") and not args.resume and args.model == "solar-vortex-lite":
+        if args.initialization != "scratch" or args.variant != "plain":
+            parser.error("solar-vortex-lite supports scratch initialization and the plain variant only")
     if args.action in ("train", "smoke") and not args.resume and args.model != "solar-unet" and args.variant in ("detail", "context"):
         parser.error("detail/context variants require --model solar-unet")
     if args.action == "cleanup":

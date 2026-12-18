@@ -136,6 +136,24 @@ class PipelineTests(unittest.TestCase):
         report = json.loads((evaluation / "metrics.json").read_text())
         self.assertEqual(report["objective"], "ce-dice")
 
+    def test_lite_training_and_validation_reload(self):
+        arguments = self.arguments("lite-integration")
+        arguments[arguments.index("--model") + 1] = "solar-vortex-lite"
+        previous_threads = torch.get_num_threads()
+        torch.set_num_threads(2)
+        try:
+            run_dir = main([*arguments, "--loss", "ce-dice"])
+            config = json.loads((run_dir / "config.json").read_text())
+            self.assertEqual(config["variant"], "plain")
+            self.assertTrue((run_dir / "source/models/custom/solar_vortex_lite.py").is_file())
+            evaluation = main(["evaluate", "--run-dir", str(run_dir), "--eval-split", "val", "--workers", "0", "--device", "cpu", "--figures", "0"])
+            metrics = json.loads((evaluation / "metrics.json").read_text())
+            self.assertEqual(metrics["split"], "val")
+            self.assertEqual(metrics["objective"], "ce-dice")
+            self.assertEqual(metrics["epoch"], 1)
+        finally:
+            torch.set_num_threads(previous_threads)
+
     def test_legacy_cleanup_preserves_weights(self):
         legacy = self.root / "results/U-Net"
         legacy.mkdir(parents=True)

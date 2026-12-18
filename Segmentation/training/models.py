@@ -9,7 +9,7 @@ import torch.nn.functional as functional
 
 from datasets.el_classes import CLASS_NAMES, NUM_CLASSES
 
-MODEL_NAMES = ("unet", "unet-resnet34", "unetpp", "deeplabv3plus", "segformer-b0", "cafunet", "solar-unet")
+MODEL_NAMES = ("unet", "unet-resnet34", "unetpp", "deeplabv3plus", "segformer-b0", "cafunet", "solar-unet", "solar-vortex-lite")
 SEGFORMER_CHECKPOINT = "nvidia/segformer-b0-finetuned-ade-512-512"
 
 
@@ -47,8 +47,17 @@ class GrayscaleNormalizedModel(nn.Module):
         return self.network((images - 0.449) / 0.226)
 
 
-def build_model(name, initialization="scratch", variant="dynamic", load_pretrained=True):
+def build_model(name, initialization="scratch", variant=None, load_pretrained=True):
+    if variant is None:
+        variant = "plain" if name == "solar-vortex-lite" else "dynamic"
     pretrained = initialization == "pretrained" and load_pretrained
+    if name == "solar-vortex-lite":
+        if initialization != "scratch":
+            raise ValueError("solar-vortex-lite supports scratch initialization only")
+        if variant != "plain":
+            raise ValueError("solar-vortex-lite supports the plain variant only")
+        from models.custom.solar_vortex_lite import SolarVortexLite
+        return SolarVortexLite(classes=NUM_CLASSES)
     if name == "solar-unet":
         from models.custom.solar_unet import SolarUNet
         return SolarUNet(

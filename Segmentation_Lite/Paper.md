@@ -169,7 +169,21 @@ The 20 panels are not a complete qualitative review of the validation split.
 
 ### Model Architecture
 
+**Candidate v1, not yet benchmarked:** a scratch-initialized grayscale
+encoder-decoder with depthwise-separable convolutions, four downsampling
+stages, three skip-connected decoder stages and 29 output logits. It has
+100,902 parameters for the native classes, compared with 3,721,597 for the
+recorded SegFormer-B0 baseline. Parameter count alone does not establish
+latency, memory usage or predictive quality. Details and source are linked
+from the [Lite workspace](SolarVortex_Lite/README.md).
+
 ### Run Details
+
+Planned initial run: CE + Dice, seed 42, grouped split seed 42, batch size 8,
+50 epochs, learning rate 0.0001 and minimum-validation-CE checkpoint
+selection. This matches the corresponding U-Net baseline's training settings.
+The script evaluates validation only; the candidate has not yet been trained
+on the server.
 
 ### Model Metrics
 
@@ -182,8 +196,9 @@ The 20 panels are not a complete qualitative review of the validation split.
 All three runs completed 50 epochs and were evaluated on the same 74 validation
 images. The recorded configurations differ from their paired CE baselines only
 in loss; audited dataset contents, source snapshots, recorded package versions
-and GPU matched. This is a single-seed development comparison, not a held-out
-test or proof of generalization.
+and GPU matched. The first tables below show seed 42; the later three-seed
+comparison remains a development result, not a held-out test or proof of
+generalization.
 
 | Model | CE + Dice selected epoch | Val. CE | EL-29 mIoU | Derived EL-10 defect mIoU |
 |---|---:|---:|---:|---:|
@@ -218,8 +233,8 @@ predicts none of those crack pixels correctly and has no native crack false
 positives in that image. Native-mask counts are distinct from the derived
 EL-10 probability-aggregation metrics above.
 
-Planned repeats use training seeds 7 and 123 for each model and loss while
-keeping split seed 42 fixed. They will evaluate on validation, not test.
+Repeats using training seeds 7 and 123 completed on the same split seed 42;
+their validation comparison follows below.
 
 The [CE + Dice archive](baselines/results/lite-explore-cedice-b8-seed42/)
 contains source, settings, histories, per-class results and graphs. Each
@@ -229,6 +244,35 @@ original validation run contains 74 prediction masks and 20 panels:
 [SegFormer-B0](../Segmentation/results/runs/segformer-b0/lite-explore-cedice-b8-seed42/evaluation/val-20261217T202950642094Z/qualitative/).
 The checkpoints were excluded from Git and were available on the server when
 these validation reports were produced; they are not in this checkout.
+
+### Three-seed validation comparison
+
+All 12 repeats completed: training seeds 7 and 123 for each model and loss.
+Together with the original seed 42, each row summarizes three runs on the
+same module-grouped validation split. All use batch size 8, 50 epochs and
+minimum-validation-CE checkpoint selection. Configurations, dataset audits,
+source snapshots, recorded package versions and GPU match the corresponding
+seed-42 baseline apart from training seed.
+
+| Model | Loss | Crack recall: mean (range) | Crack precision: mean (range) | Mean EL-10 defect mIoU |
+|---|---|---:|---:|---:|
+| U-Net/ResNet-34 | CE | 9.54% (2.21-17.29%) | 34.61% (32.50-38.68%) | 0.3116 |
+| U-Net/ResNet-34 | CE + Dice | 43.13% (37.39-47.00%) | 32.93% (27.36-37.84%) | 0.3504 |
+| DeepLabV3+ | CE | 9.75% (4.81-14.81%) | 29.19% (27.67-30.59%) | 0.3465 |
+| DeepLabV3+ | CE + Dice | 28.39% (26.15-32.72%) | 28.91% (27.95-29.44%) | 0.3880 |
+| SegFormer-B0 | CE | 10.30% (8.91-11.86%) | 28.21% (26.26-29.30%) | 0.3086 |
+| SegFormer-B0 | CE + Dice | 29.25% (26.10-32.39%) | 25.44% (23.53-26.70%) | 0.3434 |
+
+CE + Dice increased crack recall in all nine paired model/seed comparisons;
+average crack precision was lower for each model. These are pixel-level
+metrics and the ranges reflect only three training seeds on one validation
+split, not confidence intervals or independent test performance. In
+particular, CE + Dice did not eliminate false positives.
+
+The [repeat archive](baselines/results/lite-repeats-split42/) contains per-run
+settings, source, histories, graphs and validation metrics. Checkpoints and
+full prediction masks remain on the server. No held-out test evaluation was
+run.
 
 ## Comparative Results
 
