@@ -43,17 +43,36 @@ preserving fine spatial detail helps; it might instead amplify texture and
 false positives. The variant has 103,091 parameters. The original `plain`
 variant remains compatible with its saved checkpoint.
 
-The [server launcher](../../ServerTerminalRun/temp.txt) is prepared for one
-new detail-variant run, with the same loss, seed, split, learning rate, batch
-size, epoch budget and checkpoint-selection rule as v1. After committing and
-pushing the changes, pull them on the server and run from the repository root:
+The detail-variant run completed with the same loss, seed, split, learning
+rate, batch size, epoch budget and checkpoint-selection rule as v1. At its
+selected epoch 50, validation defect mIoU improved from 0.1910 to 0.2253,
+crack recall from 18.92% to 25.69%, and crack precision from 16.28% to
+20.18%. Total false-positive crack pixels increased from 27,495 to 28,713,
+and surface-anomaly IoU declined. These are single-seed validation results.
 
-```bash
-bash ServerTerminalRun/temp.txt
-```
+The [server log](../../ServerTerminalRun/solar-vortex-lite-detail.log.vdRPX3sP)
+records 27 passing tests, the batch-size-8 CUDA smoke test, training and
+validation. No held-out test evaluation was run.
 
-The launcher verifies the original run and dataset, runs tests and a
-batch-size-8 CUDA smoke test before training, and evaluates validation only.
-It stops on errors and refuses to overwrite either new run or archive. Its
-results are not yet available; share the log if anything fails. Latency,
-memory and a MobileNet comparison remain future work.
+The [archive](results/lite-detail-cedice-b8-seed42/) contains source,
+settings, plots, validation metrics and 20 qualitative panels. All 74 native
+prediction masks are in the
+[original run](../../Segmentation/results/runs/solar-vortex-lite/lite-detail-cedice-b8-seed42/).
+Ignored checkpoints were not pulled here; preserve and back them up on the
+server. Latency, memory and a MobileNet comparison remain future work.
+
+## Detail + context candidate
+
+The `detail-context` variant adds a small local, dilated and row/column
+context module to the detail model's stride-16 bottleneck. This tests whether
+broader context helps distinguish defects from background and cell
+structures. It has 135,155 parameters. It is an unverified hypothesis, not a
+proven accuracy improvement; both existing variants and their saved
+checkpoints remain compatible.
+
+The [server launcher](../../ServerTerminalRun/temp.txt) prepares one run with
+the detail run's loss, split, seed, batch size, learning rate, 50-epoch budget
+and validation-CE checkpoint selection. It checks prior source and dataset,
+runs tests and a batch-size-8 CUDA smoke test before training, and evaluates
+only validation. It uses a new run directory and will not overwrite an
+existing run or archive. No server result is available yet.

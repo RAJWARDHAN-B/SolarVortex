@@ -372,7 +372,7 @@ def main(argv=None, default_model=None):
     parser.add_argument("--run-dir")
     parser.add_argument("--resume", help="Trusted local checkpoints/last.pt only")
     parser.add_argument("--init", dest="initialization", choices=("scratch", "pretrained"), default="scratch")
-    parser.add_argument("--variant", choices=("plain", "detail", "context", "fixed", "dynamic"))
+    parser.add_argument("--variant", choices=("plain", "detail", "context", "detail-context", "fixed", "dynamic"))
     parser.add_argument("--epochs", type=int)
     parser.add_argument("--batch-size", type=int)
     parser.add_argument("--learning-rate", type=float)
@@ -390,8 +390,10 @@ def main(argv=None, default_model=None):
     if args.workers < 0 or args.figures < 0 or (args.batch_size is not None and args.batch_size <= 0) or (args.epochs is not None and args.epochs <= 0):
         parser.error("Workers/figures must be nonnegative; batch size and epochs must be positive")
     if args.action in ("train", "smoke") and not args.resume and args.model == "solar-vortex-lite":
-        if args.initialization != "scratch" or args.variant not in ("plain", "detail"):
-            parser.error("solar-vortex-lite supports scratch initialization and plain/detail variants only")
+        if args.initialization != "scratch" or args.variant not in ("plain", "detail", "detail-context"):
+            parser.error("solar-vortex-lite supports scratch initialization and plain/detail/detail-context variants only")
+    if args.action in ("train", "smoke") and not args.resume and args.variant == "detail-context" and args.model != "solar-vortex-lite":
+        parser.error("detail-context requires --model solar-vortex-lite")
     if args.action in ("train", "smoke") and not args.resume and args.model not in ("solar-unet", "solar-vortex-lite") and args.variant in ("detail", "context"):
         parser.error("detail/context variants require --model solar-unet or solar-vortex-lite")
     if args.action == "cleanup":

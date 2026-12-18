@@ -177,13 +177,20 @@ recorded SegFormer-B0 baseline. Parameter count alone does not establish
 latency, memory usage or predictive quality. Details and source are linked
 from the [Lite workspace](SolarVortex_Lite/README.md).
 
-**Detail-branch candidate, planned:** the `detail` variant adds a
+**Detail-branch candidate:** the `detail` variant adds a
 full-resolution intensity/Sobel/Laplacian path conditioned on the original
 semantic decoder, with a fixed 0.5 residual-logit coefficient. It has 103,091
 parameters. This tests fine-detail preservation, not the global two-weight
 fusion mechanism in CAFUNet; the branch may also amplify normal texture. No
-validation result or efficiency measurement is yet available. The original
+controlled latency or memory measurement is yet available. The original
 `plain` variant and its checkpoint format remain unchanged.
+
+**Detail + context candidate, planned:** the `detail-context` variant keeps
+the detail model and adds SolarUNet's local, dilated and row/column pooled
+context module at the stride-16 bottleneck, with 32 hidden channels. It has
+135,155 parameters. The hypothesis is that broader context may reduce
+confusion between defects and surrounding structures; validation is required
+and no improvement or efficiency claim is established.
 
 ### Run Details
 
@@ -194,8 +201,14 @@ minimum-validation-CE checkpoint selection. It selected epoch 49 and evaluated
 package versions and GPU match the U-Net CE + Dice baseline; settings match
 apart from model and variant. The separately evaluated checkpoint's EL-29
 and EL-10 metrics exactly match its recorded training-epoch validation metrics.
-The planned detail-variant run retains the v1 training settings and uses a new
-run directory; it has not yet been run on the server.
+The detail-variant run also completed 50 epochs using the v1 settings and a
+new run directory. The saved configurations differ only in variant; dataset
+audits, recorded package versions and GPU match. Epoch 50 was selected by
+minimum validation CE and evaluated on validation only. The separately
+evaluated EL-29 and EL-10 metrics match the selected training epoch.
+One detail-context run is prepared with the same loss, seed, split, learning
+rate, batch size, epoch budget and checkpoint-selection rule; it has not yet
+been run on the server.
 
 ### Model Metrics
 
@@ -206,13 +219,15 @@ learning rate 0.00005; the other models used 0.0001.
 | Model | Parameters | EL-29 mIoU | EL-10 defect mIoU | Crack recall | Crack precision |
 |---|---:|---:|---:|---:|---:|
 | SolarVortex Lite v1 | 100,902 | 0.3121 | 0.1910 | 18.92% | 16.28% |
+| SolarVortex Lite detail | 103,091 | 0.3199 | 0.2253 | 25.69% | 20.18% |
 | U-Net/ResNet-34 | 24,434,157 | 0.3803 | 0.3496 | 47.00% | 27.36% |
 | DeepLabV3+ | 22,438,381 | 0.4605 | 0.3964 | 26.29% | 29.32% |
 | SegFormer-B0 | 3,721,597 | 0.3981 | 0.3445 | 32.39% | 26.70% |
 
 These are exploratory, single-seed validation results, not held-out test
-estimates. Lite v1 has fewer parameters but lower defect mIoU, crack recall
-and crack precision than each baseline in this comparison. Its derived EL-10
+estimates. Both Lite variants have fewer parameters but lower defect mIoU,
+crack recall and crack precision than each baseline in this comparison. Lite
+v1's derived EL-10
 crack counts are 5,346 true positives, 27,495 false positives and 22,906
 false negatives; 17,643 of the false positives are labeled background.
 These are pixel counts, not counts of individual defects.
@@ -221,6 +236,24 @@ The Lite selected-checkpoint derived EL-10 defect IoUs are: crack 0.0959,
 inactive 0.0700, gridline 0.0913, corrosion 0.1419, surface anomaly 0.2395
 and edge dark 0.5074. Probability groups are summed before EL-10 argmax;
 native argmax prediction masks cannot reproduce these derived metrics.
+
+For the detail variant, derived crack counts are 7,259 true positives,
+28,713 false positives and 20,993 false negatives, with 16,247 false
+positives labeled background. Crack precision and recall both improved over
+v1, although total false-positive crack pixels increased by 1,218.
+
+| Derived EL-10 defect | v1 IoU | Detail IoU |
+|---|---:|---:|
+| Crack | 0.0959 | 0.1274 |
+| Inactive | 0.0700 | 0.0813 |
+| Gridline | 0.0913 | 0.1551 |
+| Corrosion | 0.1419 | 0.1630 |
+| Surface anomaly | 0.2395 | 0.2192 |
+| Edge dark | 0.5074 | 0.6059 |
+
+Despite the higher inactive IoU, inactive recall fell from 13.34% to
+11.62%; surface-anomaly recall fell from 28.74% to 24.88%. The detail
+run selected its final epoch, so convergence is not established.
 
 ### Graphs and Predictions
 
@@ -239,6 +272,36 @@ Lite predicts none of 664 native crack pixels correctly, whereas the seed-42
 CE + Dice U-Net predicts 243; this is one example, not an aggregate result.
 The original run contains the masks; ignored checkpoints were not included in
 this checkout and must be preserved on the server.
+
+The [detail run archive](SolarVortex_Lite/results/lite-detail-cedice-b8-seed42/)
+contains source, settings, histories, graphs, 20 qualitative panels and
+validation metrics. Its 74 saved native masks also reproduce the reported
+EL-29 confusion matrix against hash-matched validation labels. In the same
+example above, neither Lite variant correctly predicted any of the 664 native
+crack pixels. Ignored detail checkpoints remain on the server.
+
+#### Detail-model error review
+
+The derived EL-10 confusion matrix shows that 16,804 of 28,252
+ground-truth crack pixels were predicted as background. Of 28,713
+false-positive crack pixels, 16,247 came from labeled background and 6,519
+from labeled corrosion. For inactive pixels, 19,086 of 34,558 were predicted
+as module furniture; 144,092 of 203,803 surface-anomaly pixels were predicted
+as background. These are pixel-level comparisons against dataset labels, not
+proof that individual annotations are correct.
+
+The saved **native** argmax masks provide a separate image-level view. Of 33
+validation images containing native crack pixels, the detail variant correctly
+classified more such pixels than v1 in 13 images, fewer in three and the same
+number in 17. Across all 74 images, 9,026 of the detail variant's 16,269
+native crack predictions on labeled background came from one image,
+`CFVS_00132_r7_c4.png`. These native counts are not derived EL-10 counts;
+they highlight concentration in this split, not performance on other data.
+Inspect more examples before attributing these errors to a particular cause.
+
+The sums of recorded training and validation epoch times were approximately
+522 seconds for v1 and 857 seconds for the detail run. These are run-level
+observations, not controlled latency, throughput or peak-memory benchmarks.
 
 ### Ablation Studies
 

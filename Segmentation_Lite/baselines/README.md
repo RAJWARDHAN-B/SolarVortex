@@ -141,7 +141,7 @@ See the [implementation history](implementation.md) for the recorded settings,
 results, source and next steps, and the [paper](../Paper.md#baseline-metrics)
 for selected-checkpoint validation metrics. The
 [server launcher](../../ServerTerminalRun/temp.txt) prepares the Lite
-detail-variant run; baseline training and validation commands are
+detail-context run; baseline training and validation commands are
 recorded in each run's environment file. Do not overwrite existing results.
 
 Each model has its own directory under `results/runs/<model>/<run-name>/`.

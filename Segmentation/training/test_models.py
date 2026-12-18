@@ -128,7 +128,7 @@ class ModelContractTests(unittest.TestCase):
             model(torch.rand(1, 3, 32, 32))
         with self.assertRaisesRegex(ValueError, "scratch"):
             build_model("solar-vortex-lite", initialization="pretrained", load_pretrained=False)
-        with self.assertRaisesRegex(ValueError, "plain and detail"):
+        with self.assertRaisesRegex(ValueError, "plain, detail and detail-context"):
             build_model("solar-vortex-lite", variant="dynamic")
 
     def test_solar_vortex_lite_detail_forward_backward(self):
@@ -140,6 +140,18 @@ class ModelContractTests(unittest.TestCase):
             self.assertIsNotNone(layer.weight.grad)
             self.assertTrue(bool(torch.isfinite(layer.weight.grad).all()))
             self.assertGreater(float(layer.weight.grad.abs().sum()), 0)
+
+    def test_solar_vortex_lite_detail_context_forward_backward(self):
+        model = build_model("solar-vortex-lite", variant="detail-context")
+        logits = model(torch.rand(1, 1, 65, 97))
+        self.assertEqual(tuple(logits.shape), (1, 29, 65, 97))
+        torch.nn.functional.cross_entropy(logits, torch.zeros(1, 65, 97, dtype=torch.long)).backward()
+        for layer in (model.detail_head, model.context.row, model.context.column):
+            self.assertIsNotNone(layer.weight.grad)
+            self.assertTrue(bool(torch.isfinite(layer.weight.grad).all()))
+            self.assertGreater(float(layer.weight.grad.abs().sum()), 0)
+        with self.assertRaises(ValueError):
+            build_model("unet", variant="detail-context")
 
     def test_cafunet_contract_with_stub_encoder(self):
         stub = types.ModuleType("timm")

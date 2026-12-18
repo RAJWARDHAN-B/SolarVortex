@@ -6,7 +6,7 @@ import torch
 from torch import nn
 import torch.nn.functional as functional
 
-from models.custom.solar_unet import ELEdgeFeatures, normalization
+from models.custom.solar_unet import AxisContext, ELEdgeFeatures, normalization
 
 
 class SeparableBlock(nn.Module):
@@ -28,7 +28,7 @@ class SolarVortexLite(nn.Module):
 
     def __init__(self, classes: int = 29, variant: str = "plain"):
         super().__init__()
-        if variant not in ("plain", "detail"):
+        if variant not in ("plain", "detail", "detail-context"):
             raise ValueError(f"Unknown SolarVortexLite variant: {variant}")
         self.variant = variant
         self.encoder = nn.ModuleList([
@@ -43,7 +43,7 @@ class SolarVortexLite(nn.Module):
             SeparableBlock(64 + 32, 32),
         ])
         self.head = nn.Conv2d(32, classes, 1)
-        if variant == "detail":
+        if variant in ("detail", "detail-context"):
             self.edge_features = ELEdgeFeatures()
             self.detail_stem = nn.Sequential(
                 nn.Conv2d(3, 16, 3, padding=1, bias=False),
@@ -52,6 +52,8 @@ class SolarVortexLite(nn.Module):
             )
             self.detail_fusion = SeparableBlock(32 + 16, 16)
             self.detail_head = nn.Conv2d(16, classes, 1)
+        if variant == "detail-context":
+            self.context = AxisContext(192, hidden_channels=32)
 
     def forward(self, images: torch.Tensor) -> torch.Tensor:
         if images.ndim != 4 or images.shape[1] != 1 or min(images.shape[-2:]) < 1:
@@ -61,6 +63,8 @@ class SolarVortexLite(nn.Module):
         for block in self.encoder:
             decoded = block(decoded)
             features.append(decoded)
+        if self.variant == "detail-context":
+            decoded = self.context(decoded)
         for block, skip in zip(self.decoder, reversed(features[:-1])):
             decoded = functional.interpolate(decoded, size=skip.shape[-2:], mode="bilinear", align_corners=False)
             decoded = block(torch.cat((decoded, skip), dim=1))

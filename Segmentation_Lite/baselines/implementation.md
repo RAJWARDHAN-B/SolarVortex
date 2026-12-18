@@ -68,8 +68,25 @@ when verified results or limitations change.
   [server log](../../ServerTerminalRun/solar-vortex-lite.log.vFQ48HRc).
 - **Lite detail revision (2026-12-18):** added an optional full-resolution
   detail path while preserving the original `plain` variant. Local tests and
-  a strict v1 source-snapshot compatibility check passed. The server
-  comparison is prepared but not yet run.
+  a strict v1 source-snapshot compatibility check passed.
+- **Lite detail run (2026-12-18):** 27 server tests, the batch-size-8 CUDA
+  smoke test, all 50 epochs and validation completed. Saved configuration
+  differs from Lite v1 only in variant; audits, package versions and GPU
+  match. Validation defect mIoU and crack precision/recall improved, but
+  crack false positives increased and surface-anomaly IoU declined. All 74
+  saved native masks reproduce the EL-29 confusion matrix against hash-matched
+  validation labels. See the [paper](../Paper.md#model-metrics) and
+  [server log](../../ServerTerminalRun/solar-vortex-lite-detail.log.vdRPX3sP).
+- **Lite error review (2026-12-18):** the derived validation confusion matrix
+  shows many crack and surface-anomaly pixels predicted as background, and
+  many inactive pixels predicted as module furniture. Native-mask errors are
+  concentrated in some images; see the
+  [review](../Paper.md#detail-model-error-review). The results do not prove
+  the cause or generalize beyond this split.
+- **Lite detail + context revision (2026-12-18):** added an optional
+  stride-16 context module to the detail variant. Local tests, a real-data CPU
+  smoke test and strict compatibility checks against both prior source
+  snapshots passed. The server comparison is prepared, not yet run.
 
 ## Artifacts and source
 
@@ -80,8 +97,8 @@ the Python source used in these three runs. All three original source snapshots
 were identical when archived. The live shared runner is
 [training/run.py](../../Segmentation/training/run.py), with its model
 definitions in [training/models.py](../../Segmentation/training/models.py).
-The [server launcher](../../ServerTerminalRun/temp.txt) prepares the new
-Lite detail experiment in its own run directory. The completed repeat
+The [server launcher](../../ServerTerminalRun/temp.txt) prepares the new Lite
+detail-context experiment in a separate run directory. The completed repeat
 workflow is recorded in its server log; training and validation commands are
 recorded in each run's environment.
 
@@ -115,9 +132,9 @@ sharing or committing it.
 
 ## Next steps
 
-1. Run the new detail variant once and compare validation crack recall,
-   precision and other defect metrics with the saved Lite v1 and baselines.
-   Do not modify or repeat the completed baselines.
+1. Run the new detail-context candidate once, then compare validation recall,
+   precision and other defect metrics with the saved Lite detail run. Do not
+   modify or repeat the completed baselines.
 2. Measure latency, throughput and peak memory using a consistent, separately
    specified benchmark; the existing epoch times do not provide those
    measurements. A MobileNet-based baseline remains a later comparison and

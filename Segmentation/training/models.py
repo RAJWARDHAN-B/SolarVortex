@@ -54,8 +54,8 @@ def build_model(name, initialization="scratch", variant=None, load_pretrained=Tr
     if name == "solar-vortex-lite":
         if initialization != "scratch":
             raise ValueError("solar-vortex-lite supports scratch initialization only")
-        if variant not in ("plain", "detail"):
-            raise ValueError("solar-vortex-lite supports only plain and detail variants")
+        if variant not in ("plain", "detail", "detail-context"):
+            raise ValueError("solar-vortex-lite supports only plain, detail and detail-context variants")
         from models.custom.solar_vortex_lite import SolarVortexLite
         return SolarVortexLite(classes=NUM_CLASSES, variant=variant)
     if name == "solar-unet":
