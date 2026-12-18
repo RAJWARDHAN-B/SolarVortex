@@ -54,10 +54,10 @@ def build_model(name, initialization="scratch", variant=None, load_pretrained=Tr
     if name == "solar-vortex-lite":
         if initialization != "scratch":
             raise ValueError("solar-vortex-lite supports scratch initialization only")
-        if variant != "plain":
-            raise ValueError("solar-vortex-lite supports the plain variant only")
+        if variant not in ("plain", "detail"):
+            raise ValueError("solar-vortex-lite supports only plain and detail variants")
         from models.custom.solar_vortex_lite import SolarVortexLite
-        return SolarVortexLite(classes=NUM_CLASSES)
+        return SolarVortexLite(classes=NUM_CLASSES, variant=variant)
     if name == "solar-unet":
         from models.custom.solar_unet import SolarUNet
         return SolarUNet(
@@ -65,7 +65,7 @@ def build_model(name, initialization="scratch", variant=None, load_pretrained=Tr
             normalize_encoder=initialization == "pretrained",
         )
     if variant not in ("plain", "fixed", "dynamic"):
-        raise ValueError("detail/context variants are specific to solar-unet")
+        raise ValueError("detail/context variants are specific to solar-unet or solar-vortex-lite")
     if name == "unet":
         if initialization != "scratch":
             raise ValueError("The original U-Net has no pretrained encoder; use unet-resnet34 instead")

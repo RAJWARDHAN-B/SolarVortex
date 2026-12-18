@@ -169,7 +169,7 @@ The 20 panels are not a complete qualitative review of the validation split.
 
 ### Model Architecture
 
-**Candidate v1, not yet benchmarked:** a scratch-initialized grayscale
+**Candidate v1:** a scratch-initialized grayscale
 encoder-decoder with depthwise-separable convolutions, four downsampling
 stages, three skip-connected decoder stages and 29 output logits. It has
 100,902 parameters for the native classes, compared with 3,721,597 for the
@@ -177,17 +177,68 @@ recorded SegFormer-B0 baseline. Parameter count alone does not establish
 latency, memory usage or predictive quality. Details and source are linked
 from the [Lite workspace](SolarVortex_Lite/README.md).
 
+**Detail-branch candidate, planned:** the `detail` variant adds a
+full-resolution intensity/Sobel/Laplacian path conditioned on the original
+semantic decoder, with a fixed 0.5 residual-logit coefficient. It has 103,091
+parameters. This tests fine-detail preservation, not the global two-weight
+fusion mechanism in CAFUNet; the branch may also amplify normal texture. No
+validation result or efficiency measurement is yet available. The original
+`plain` variant and its checkpoint format remain unchanged.
+
 ### Run Details
 
-Planned initial run: CE + Dice, seed 42, grouped split seed 42, batch size 8,
-50 epochs, learning rate 0.0001 and minimum-validation-CE checkpoint
-selection. This matches the corresponding U-Net baseline's training settings.
-The script evaluates validation only; the candidate has not yet been trained
-on the server.
+The first server run completed 50 epochs with CE + Dice, training seed 42,
+grouped split seed 42, batch size 8, learning rate 0.0001 and
+minimum-validation-CE checkpoint selection. It selected epoch 49 and evaluated
+74 validation images, not the held-out test set. The dataset audit, recorded
+package versions and GPU match the U-Net CE + Dice baseline; settings match
+apart from model and variant. The separately evaluated checkpoint's EL-29
+and EL-10 metrics exactly match its recorded training-epoch validation metrics.
+The planned detail-variant run retains the v1 training settings and uses a new
+run directory; it has not yet been run on the server.
 
 ### Model Metrics
 
+The following comparisons use the same validation split, training seed,
+scratch initialization, loss, batch size and epoch budget. SegFormer used
+learning rate 0.00005; the other models used 0.0001.
+
+| Model | Parameters | EL-29 mIoU | EL-10 defect mIoU | Crack recall | Crack precision |
+|---|---:|---:|---:|---:|---:|
+| SolarVortex Lite v1 | 100,902 | 0.3121 | 0.1910 | 18.92% | 16.28% |
+| U-Net/ResNet-34 | 24,434,157 | 0.3803 | 0.3496 | 47.00% | 27.36% |
+| DeepLabV3+ | 22,438,381 | 0.4605 | 0.3964 | 26.29% | 29.32% |
+| SegFormer-B0 | 3,721,597 | 0.3981 | 0.3445 | 32.39% | 26.70% |
+
+These are exploratory, single-seed validation results, not held-out test
+estimates. Lite v1 has fewer parameters but lower defect mIoU, crack recall
+and crack precision than each baseline in this comparison. Its derived EL-10
+crack counts are 5,346 true positives, 27,495 false positives and 22,906
+false negatives; 17,643 of the false positives are labeled background.
+These are pixel counts, not counts of individual defects.
+
+The Lite selected-checkpoint derived EL-10 defect IoUs are: crack 0.0959,
+inactive 0.0700, gridline 0.0913, corrosion 0.1419, surface anomaly 0.2395
+and edge dark 0.5074. Probability groups are summed before EL-10 argmax;
+native argmax prediction masks cannot reproduce these derived metrics.
+
 ### Graphs and Predictions
+
+[Training curves](SolarVortex_Lite/results/lite-v1-cedice-b8-seed42/plots/training_curves.png),
+[per-class EL-10 history](SolarVortex_Lite/results/lite-v1-cedice-b8-seed42/plots/validation_el10_iou_history.png),
+and [validation report](SolarVortex_Lite/results/lite-v1-cedice-b8-seed42/validation/)
+are saved with the run. Validation CE was lowest at epoch 49, near the
+50-epoch budget; this does not establish convergence. The growing train/val
+gap and fluctuating validation scores also warrant caution when changing the
+budget or architecture.
+
+All 74 saved native prediction masks reproduce the reported EL-29 confusion
+matrix against hash-verified local validation masks. In
+[one validation example](SolarVortex_Lite/results/lite-v1-cedice-b8-seed42/validation/qualitative/ARTS_00152_r9_c5.png),
+Lite predicts none of 664 native crack pixels correctly, whereas the seed-42
+CE + Dice U-Net predicts 243; this is one example, not an aggregate result.
+The original run contains the masks; ignored checkpoints were not included in
+this checkout and must be preserved on the server.
 
 ### Ablation Studies
 

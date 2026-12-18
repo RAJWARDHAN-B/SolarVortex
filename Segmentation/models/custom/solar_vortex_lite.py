@@ -6,6 +6,8 @@ import torch
 from torch import nn
 import torch.nn.functional as functional
 
+from models.custom.solar_unet import ELEdgeFeatures, normalization
+
 
 class SeparableBlock(nn.Module):
     def __init__(self, in_channels: int, out_channels: int, stride: int = 1):
@@ -24,8 +26,11 @@ class SeparableBlock(nn.Module):
 class SolarVortexLite(nn.Module):
     """Scratch-initialized lightweight encoder-decoder for grayscale EL images."""
 
-    def __init__(self, classes: int = 29):
+    def __init__(self, classes: int = 29, variant: str = "plain"):
         super().__init__()
+        if variant not in ("plain", "detail"):
+            raise ValueError(f"Unknown SolarVortexLite variant: {variant}")
+        self.variant = variant
         self.encoder = nn.ModuleList([
             SeparableBlock(1, 32, stride=2),
             SeparableBlock(32, 64, stride=2),
@@ -38,6 +43,15 @@ class SolarVortexLite(nn.Module):
             SeparableBlock(64 + 32, 32),
         ])
         self.head = nn.Conv2d(32, classes, 1)
+        if variant == "detail":
+            self.edge_features = ELEdgeFeatures()
+            self.detail_stem = nn.Sequential(
+                nn.Conv2d(3, 16, 3, padding=1, bias=False),
+                normalization(16),
+                nn.SiLU(inplace=True),
+            )
+            self.detail_fusion = SeparableBlock(32 + 16, 16)
+            self.detail_head = nn.Conv2d(16, classes, 1)
 
     def forward(self, images: torch.Tensor) -> torch.Tensor:
         if images.ndim != 4 or images.shape[1] != 1 or min(images.shape[-2:]) < 1:
@@ -51,4 +65,10 @@ class SolarVortexLite(nn.Module):
             decoded = functional.interpolate(decoded, size=skip.shape[-2:], mode="bilinear", align_corners=False)
             decoded = block(torch.cat((decoded, skip), dim=1))
         logits = self.head(decoded)
-        return functional.interpolate(logits, size=images.shape[-2:], mode="bilinear", align_corners=False)
+        logits = functional.interpolate(logits, size=images.shape[-2:], mode="bilinear", align_corners=False)
+        if self.variant == "plain":
+            return logits
+        semantic = functional.interpolate(decoded, size=images.shape[-2:], mode="bilinear", align_corners=False)
+        detail = self.detail_stem(self.edge_features(images))
+        residual = self.detail_head(self.detail_fusion(torch.cat((semantic, detail), dim=1)))
+        return logits + 0.5 * residual

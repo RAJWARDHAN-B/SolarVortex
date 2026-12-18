@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 
 # From a persistent server terminal: bash ServerTerminalRun/temp.txt
-# One exploratory Lite run and validation; no baseline retraining or test evaluation.
+# One exploratory Lite detail run and validation; no baseline retraining or test evaluation.
 set -Eeuo pipefail
 
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 repo_root="$(git -C "$script_dir" rev-parse --show-toplevel)"
 lock_dir="$script_dir/.solar-vortex-lite.lock"
-run_name="lite-v1-cedice-b8-seed42"
+run_name="lite-detail-cedice-b8-seed42"
 run_dir="$repo_root/Segmentation/results/runs/solar-vortex-lite/$run_name"
 archive="$repo_root/Segmentation_Lite/SolarVortex_Lite/results/$run_name"
 
@@ -17,16 +17,16 @@ if ! mkdir "$lock_dir"; then
     exit 1
 fi
 trap 'rmdir "$lock_dir" || echo "ERROR: Could not remove $lock_dir" >&2' EXIT
-log="$(mktemp "$script_dir/solar-vortex-lite.log.XXXXXXXX")"
+log="$(mktemp "$script_dir/solar-vortex-lite-detail.log.XXXXXXXX")"
 echo "Live output will also be saved to: $log"
 
 run_lite() {
     local conda_executable file report
     local reports=()
-    echo "SolarVortex Lite v1 exploratory training"
+    echo "SolarVortex Lite detail-branch exploratory training"
     echo "Started: $(date -Iseconds)"
     echo "Repository commit: $(git -C "$repo_root" rev-parse HEAD)"
-    echo "One run: scratch, CE + Dice, 50 epochs, batch size 8, training seed 42, split seed 42."
+    echo "One run: detail variant, scratch, CE + Dice, 50 epochs, batch size 8, training seed 42, split seed 42."
     echo "Validation only; no held-out test evaluation or baseline retraining."
     echo "An interrupted or existing run is never overwritten; retain its checkpoints and log."
 
@@ -48,37 +48,43 @@ run_lite() {
     fi
 
     for file in training/losses.py training/data.py datasets/data_loader.py \
-        datasets/module_split.py datasets/el_classes.py evaluation/metrics.py evaluation/reporting.py; do
-        if ! cmp -s "$file" "results/runs/unet-resnet34/lite-explore-cedice-b8-seed42/source/$file"; then
-            echo "ERROR: Shared source differs from the seed-42 baseline: $file" >&2
+        datasets/module_split.py datasets/el_classes.py evaluation/metrics.py evaluation/reporting.py \
+        models/custom/solar_unet.py; do
+        if ! cmp -s "$file" "results/runs/solar-vortex-lite/lite-v1-cedice-b8-seed42/source/$file"; then
+            echo "ERROR: Shared source differs from the Lite v1 run: $file" >&2
             return 1
         fi
     done
-    echo "[Checking dataset, split, packages and GPU against the CE + Dice baseline]"
+    echo "[Checking Lite v1 compatibility, dataset, split, packages and GPU]"
     "$conda_executable" run --no-capture-output -n raj python -u - <<'PY'
+import importlib.util
 import importlib.metadata
 import json
 from pathlib import Path
 
 import torch
 from training.data import audit_datasets, load_datasets, prepare_manifest
+from training.models import build_model
 
-baseline = Path("results/runs/unet-resnet34/lite-explore-cedice-b8-seed42")
+baseline = Path("results/runs/solar-vortex-lite/lite-v1-cedice-b8-seed42")
 config = json.loads((baseline / "config.json").read_text())
 old_audit = json.loads((baseline / "dataset_audit.json").read_text())
 environment = json.loads((baseline / "environment.json").read_text())
+status = json.loads((baseline / "status.json").read_text())
 root = Path("data/BenchmarkELimages/dataset_20221008")
 manifest = prepare_manifest(root, "module_grouped", 42)
 audit = audit_datasets(load_datasets(root, manifest))
 expected = {
-    "model": "unet-resnet34", "initialization": "scratch", "loss": "ce-dice",
+    "model": "solar-vortex-lite", "variant": "plain", "initialization": "scratch", "loss": "ce-dice",
     "seed": 42, "split": "module_grouped", "split_seed": 42, "epochs": 50,
     "batch_size": 8, "learning_rate": 0.0001,
     "split_sample_list_sha256": manifest["sample_list_sha256"],
 }
 for key, value in expected.items():
     if config.get(key) != value:
-        raise SystemExit(f"ERROR: Baseline {key} differs: {config.get(key)!r} != {value!r}")
+        raise SystemExit(f"ERROR: Lite v1 {key} differs: {config.get(key)!r} != {value!r}")
+if status["state"] != "completed" or status["completed_epoch"] != 50:
+    raise SystemExit("ERROR: The Lite v1 run is not recorded as complete")
 if audit["splits"] != old_audit["splits"] or any(audit["module_overlap"].values()):
     raise SystemExit("ERROR: Dataset content or module grouping differs from the baseline")
 if not torch.cuda.is_available():
@@ -88,7 +94,17 @@ for package, recorded in environment["packages"].items():
         raise SystemExit(f"ERROR: {package} differs from the recorded baseline version")
 if environment["cuda_runtime"] != torch.version.cuda or environment["gpu"] != torch.cuda.get_device_name(0):
     raise SystemExit("ERROR: CUDA runtime or GPU differs from the baseline")
-print("Baseline configuration, dataset, software and GPU verified.", flush=True)
+spec = importlib.util.spec_from_file_location("lite_v1_snapshot", baseline / "source/models/custom/solar_vortex_lite.py")
+if spec is None or spec.loader is None:
+    raise SystemExit("ERROR: Cannot load the saved Lite v1 source")
+old_model = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(old_model)
+original = old_model.SolarVortexLite()
+current = build_model("solar-vortex-lite", variant="plain")
+current.load_state_dict(original.state_dict(), strict=True)
+images = torch.rand(1, 1, 65, 97)
+torch.testing.assert_close(current(images), original(images), rtol=0, atol=0)
+print("Lite v1 compatibility, configuration, dataset, software and GPU verified.", flush=True)
 print("CUDA operation:", (torch.ones(2, 2, device="cuda") @ torch.ones(2, 2, device="cuda")).cpu(), flush=True)
 PY
 
@@ -97,12 +113,12 @@ PY
         python -u -m unittest evaluation.test_metrics training.test_run training.test_models -v
     echo "[Batch-size-8 GPU smoke test]"
     "$conda_executable" run --no-capture-output -n raj \
-        python -u -m training.run smoke --model solar-vortex-lite --init scratch --loss ce-dice \
+        python -u -m training.run smoke --model solar-vortex-lite --variant detail --init scratch --loss ce-dice \
         --split module_grouped --split-seed 42 --seed 42 --batch-size 8 --device cuda
 
     echo "[Training the Lite candidate]"
     "$conda_executable" run --no-capture-output -n raj \
-        python -u -m training.run train --model solar-vortex-lite --init scratch --loss ce-dice \
+        python -u -m training.run train --model solar-vortex-lite --variant detail --init scratch --loss ce-dice \
         --split module_grouped --split-seed 42 --seed 42 --epochs 50 --batch-size 8 \
         --learning-rate 0.0001 --device cuda --run-name "$run_name"
     echo "[Evaluating the selected checkpoint on validation]"

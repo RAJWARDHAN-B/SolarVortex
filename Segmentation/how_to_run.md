@@ -262,7 +262,10 @@ python -m training.run train --model solar-unet --variant dynamic --init scratch
 
 These two CE runs compare the internal control and full architecture without changing
 the baseline objective. Test `--variant detail`, `context`, and `fixed` to isolate
-individual additions. Only `solar-unet` accepts `detail` and `context` variants.
+individual additions. `solar-unet` accepts `detail` and `context`; the separate
+`solar-vortex-lite` model accepts `plain` and `detail`. See the
+[Lite workspace](../Segmentation_Lite/SolarVortex_Lite/README.md) for its
+controlled detail-branch experiment.
 
 Optional `--loss ce-dice` is supported for every model. It adds CE and batch soft
 foreground Dice loss over GT-present classes; target 255 is masked in both. It is

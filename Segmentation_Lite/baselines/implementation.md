@@ -57,8 +57,19 @@ when verified results or limitations change.
   and [server log](../../ServerTerminalRun/baseline-repeats.log.SqG7NY5A).
 - **Lite candidate (2026-12-18):** implemented a separate compact
   encoder-decoder and added it to the shared runner. Local model and
-  training/validation integration tests passed. The first server experiment
-  is prepared, not yet run; see the [Lite workspace](../SolarVortex_Lite/README.md).
+  training/validation integration tests passed.
+- **First Lite run (2026-12-18):** the 25 server tests, batch-size-8 CUDA
+  smoke test, 50 training epochs and validation completed. The selected
+  epoch-49 report and all 74 native prediction masks were verified against
+  the recorded metrics and hash-matched validation labels. The candidate had
+  lower defect mIoU, crack recall and crack precision than the three
+  seed-42 CE + Dice baselines; see the
+  [results](../Paper.md#model-metrics) and
+  [server log](../../ServerTerminalRun/solar-vortex-lite.log.vFQ48HRc).
+- **Lite detail revision (2026-12-18):** added an optional full-resolution
+  detail path while preserving the original `plain` variant. Local tests and
+  a strict v1 source-snapshot compatibility check passed. The server
+  comparison is prepared but not yet run.
 
 ## Artifacts and source
 
@@ -69,9 +80,10 @@ the Python source used in these three runs. All three original source snapshots
 were identical when archived. The live shared runner is
 [training/run.py](../../Segmentation/training/run.py), with its model
 definitions in [training/models.py](../../Segmentation/training/models.py).
-The [server launcher](../../ServerTerminalRun/temp.txt) now prepares the first
-Lite experiment. The completed repeat workflow is recorded in its server log;
-training and validation commands are recorded in each run's environment.
+The [server launcher](../../ServerTerminalRun/temp.txt) prepares the new
+Lite detail experiment in its own run directory. The completed repeat
+workflow is recorded in its server log; training and validation commands are
+recorded in each run's environment.
 
 Original run directories remain authoritative for complete `history.json`,
 exact `splits.json`, checkpoints, original prediction masks and qualitative
@@ -103,9 +115,9 @@ sharing or committing it.
 
 ## Next steps
 
-1. Run the first Lite experiment using the existing grouped split and
-   validation workflow. Compare its accuracy and efficiency with the saved
-   baselines.
+1. Run the new detail variant once and compare validation crack recall,
+   precision and other defect metrics with the saved Lite v1 and baselines.
+   Do not modify or repeat the completed baselines.
 2. Measure latency, throughput and peak memory using a consistent, separately
    specified benchmark; the existing epoch times do not provide those
    measurements. A MobileNet-based baseline remains a later comparison and
