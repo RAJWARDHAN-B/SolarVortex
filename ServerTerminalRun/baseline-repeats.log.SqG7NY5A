@@ -1,0 +1,818 @@
+SolarVortex paired multi-seed exploratory comparison
+Started: 2026-12-18T07:00:34+05:30
+Repository commit: 886140f5f92215c7a2c1f93743b3891038877b6f
+Conda environment: raj
+12 runs: 3 models x 2 losses x training seeds 7 and 123.
+Each run: 50 epochs, batch size 8, module-grouped split seed 42.
+Checkpoint selection: minimum validation cross-entropy, matching the seed-42 runs.
+This can take several hours. No held-out test evaluation is run.
+
+[Baseline configuration, environment and dataset verification]
+unet-resnet34 ce: baseline, environment, split and dataset verified
+unet-resnet34 ce-dice: baseline, environment, split and dataset verified
+deeplabv3plus ce: baseline, environment, split and dataset verified
+deeplabv3plus ce-dice: baseline, environment, split and dataset verified
+segformer-b0 ce: baseline, environment, split and dataset verified
+segformer-b0 ce-dice: baseline, environment, split and dataset verified
+BASELINE_VERIFICATION_EXIT_STATUS=0
+
+[Batch-size-8 GPU smoke tests]
+--- unet-resnet34 / ce ---
+SMOKE PASSED: unet-resnet34, scratch, dynamic; /home/user/SolarVortex/Segmentation/results/runs/smoke/unet-resnet34/20261218T013043620273Z
+SMOKE_EXIT_STATUS unet-resnet34 ce=0
+--- unet-resnet34 / ce-dice ---
+SMOKE PASSED: unet-resnet34, scratch, dynamic; /home/user/SolarVortex/Segmentation/results/runs/smoke/unet-resnet34/20261218T013048926494Z
+SMOKE_EXIT_STATUS unet-resnet34 ce-dice=0
+--- deeplabv3plus / ce ---
+SMOKE PASSED: deeplabv3plus, scratch, dynamic; /home/user/SolarVortex/Segmentation/results/runs/smoke/deeplabv3plus/20261218T013054008123Z
+SMOKE_EXIT_STATUS deeplabv3plus ce=0
+--- deeplabv3plus / ce-dice ---
+SMOKE PASSED: deeplabv3plus, scratch, dynamic; /home/user/SolarVortex/Segmentation/results/runs/smoke/deeplabv3plus/20261218T013059210334Z
+SMOKE_EXIT_STATUS deeplabv3plus ce-dice=0
+--- segformer-b0 / ce ---
+SMOKE PASSED: segformer-b0, scratch, dynamic; /home/user/SolarVortex/Segmentation/results/runs/smoke/segformer-b0/20261218T013104970222Z
+SMOKE_EXIT_STATUS segformer-b0 ce=0
+--- segformer-b0 / ce-dice ---
+SMOKE PASSED: segformer-b0, scratch, dynamic; /home/user/SolarVortex/Segmentation/results/runs/smoke/segformer-b0/20261218T013110999959Z
+SMOKE_EXIT_STATUS segformer-b0 ce-dice=0
+
+[Training: unet-resnet34 / ce / seed 7]
+WARNING: train: EL-29 classes without ground-truth pixels: belt_mark
+WARNING: val: EL-29 classes without ground-truth pixels: text, clamp, meas_artifact, sp_mono_halfcut
+WARNING: test: EL-29 classes without ground-truth pixels: clamp, crack_rbn_edge, rings, dead_cell, corrosion_rbn, belt_mark, meas_artifact, sp_mono_halfcut, corrosion_cell, brightening
+WARNING: test: EL-10 groups without ground-truth pixels: corrosion
+Run directory: /home/user/SolarVortex/Segmentation/results/runs/unet-resnet34/lite-repeat-ce-b8-seed7
+epoch=1/50 train_loss=1.92015 val_loss=1.02934 val_ce=1.02934 val_mIoU=0.09494 best_epoch=1
+epoch=2/50 train_loss=0.71377 val_loss=0.55569 val_ce=0.55569 val_mIoU=0.12977 best_epoch=2
+epoch=3/50 train_loss=0.43171 val_loss=0.44050 val_ce=0.44050 val_mIoU=0.15546 best_epoch=3
+epoch=4/50 train_loss=0.33779 val_loss=0.39411 val_ce=0.39411 val_mIoU=0.16919 best_epoch=4
+epoch=5/50 train_loss=0.30856 val_loss=0.85481 val_ce=0.85481 val_mIoU=0.12296 best_epoch=4
+epoch=6/50 train_loss=0.27167 val_loss=0.33281 val_ce=0.33281 val_mIoU=0.20948 best_epoch=6
+epoch=7/50 train_loss=0.24265 val_loss=0.32104 val_ce=0.32104 val_mIoU=0.21402 best_epoch=7
+epoch=8/50 train_loss=0.22078 val_loss=0.30910 val_ce=0.30910 val_mIoU=0.22140 best_epoch=8
+epoch=9/50 train_loss=0.20790 val_loss=0.33793 val_ce=0.33793 val_mIoU=0.21493 best_epoch=8
+epoch=10/50 train_loss=0.20745 val_loss=0.30472 val_ce=0.30472 val_mIoU=0.23911 best_epoch=10
+epoch=11/50 train_loss=0.18140 val_loss=0.29036 val_ce=0.29036 val_mIoU=0.26758 best_epoch=11
+epoch=12/50 train_loss=0.17098 val_loss=0.27090 val_ce=0.27090 val_mIoU=0.30599 best_epoch=12
+epoch=13/50 train_loss=0.17537 val_loss=0.28046 val_ce=0.28046 val_mIoU=0.30209 best_epoch=12
+epoch=14/50 train_loss=0.16160 val_loss=0.27390 val_ce=0.27390 val_mIoU=0.31662 best_epoch=12
+epoch=15/50 train_loss=0.16137 val_loss=0.27224 val_ce=0.27224 val_mIoU=0.31192 best_epoch=12
+epoch=16/50 train_loss=0.15038 val_loss=0.26896 val_ce=0.26896 val_mIoU=0.32443 best_epoch=16
+epoch=17/50 train_loss=0.14328 val_loss=0.27055 val_ce=0.27055 val_mIoU=0.32523 best_epoch=16
+epoch=18/50 train_loss=0.13846 val_loss=0.26958 val_ce=0.26958 val_mIoU=0.33801 best_epoch=16
+epoch=19/50 train_loss=0.13610 val_loss=0.25692 val_ce=0.25692 val_mIoU=0.33630 best_epoch=19
+epoch=20/50 train_loss=0.13176 val_loss=0.26547 val_ce=0.26547 val_mIoU=0.35041 best_epoch=19
+epoch=21/50 train_loss=0.12840 val_loss=0.27248 val_ce=0.27248 val_mIoU=0.34927 best_epoch=19
+epoch=22/50 train_loss=0.12856 val_loss=0.26364 val_ce=0.26364 val_mIoU=0.34342 best_epoch=19
+epoch=23/50 train_loss=0.12090 val_loss=0.27154 val_ce=0.27154 val_mIoU=0.33407 best_epoch=19
+epoch=24/50 train_loss=0.12376 val_loss=0.26409 val_ce=0.26409 val_mIoU=0.35067 best_epoch=19
+epoch=25/50 train_loss=0.11813 val_loss=0.26732 val_ce=0.26732 val_mIoU=0.36498 best_epoch=19
+epoch=26/50 train_loss=0.12340 val_loss=0.26928 val_ce=0.26928 val_mIoU=0.35497 best_epoch=19
+epoch=27/50 train_loss=0.14874 val_loss=0.25110 val_ce=0.25110 val_mIoU=0.34985 best_epoch=27
+epoch=28/50 train_loss=0.12206 val_loss=0.26653 val_ce=0.26653 val_mIoU=0.36344 best_epoch=27
+epoch=29/50 train_loss=0.11240 val_loss=0.25542 val_ce=0.25542 val_mIoU=0.36666 best_epoch=27
+epoch=30/50 train_loss=0.10743 val_loss=0.25920 val_ce=0.25920 val_mIoU=0.36206 best_epoch=27
+epoch=31/50 train_loss=0.10394 val_loss=0.26084 val_ce=0.26084 val_mIoU=0.36271 best_epoch=27
+epoch=32/50 train_loss=0.10303 val_loss=0.25822 val_ce=0.25822 val_mIoU=0.35944 best_epoch=27
+epoch=33/50 train_loss=0.10042 val_loss=0.26419 val_ce=0.26419 val_mIoU=0.36038 best_epoch=27
+epoch=34/50 train_loss=0.09889 val_loss=0.25743 val_ce=0.25743 val_mIoU=0.36777 best_epoch=27
+epoch=35/50 train_loss=0.09831 val_loss=0.26727 val_ce=0.26727 val_mIoU=0.36916 best_epoch=27
+epoch=36/50 train_loss=0.09768 val_loss=0.27692 val_ce=0.27692 val_mIoU=0.35437 best_epoch=27
+epoch=37/50 train_loss=0.09805 val_loss=0.27006 val_ce=0.27006 val_mIoU=0.36422 best_epoch=27
+epoch=38/50 train_loss=0.09395 val_loss=0.26192 val_ce=0.26192 val_mIoU=0.36744 best_epoch=27
+epoch=39/50 train_loss=0.09424 val_loss=0.25222 val_ce=0.25222 val_mIoU=0.38269 best_epoch=27
+epoch=40/50 train_loss=0.10346 val_loss=0.27659 val_ce=0.27659 val_mIoU=0.33926 best_epoch=27
+epoch=41/50 train_loss=0.09682 val_loss=0.26336 val_ce=0.26336 val_mIoU=0.36806 best_epoch=27
+epoch=42/50 train_loss=0.08907 val_loss=0.26159 val_ce=0.26159 val_mIoU=0.38318 best_epoch=27
+epoch=43/50 train_loss=0.08426 val_loss=0.26866 val_ce=0.26866 val_mIoU=0.38135 best_epoch=27
+epoch=44/50 train_loss=0.08370 val_loss=0.27000 val_ce=0.27000 val_mIoU=0.38634 best_epoch=27
+epoch=45/50 train_loss=0.08162 val_loss=0.28523 val_ce=0.28523 val_mIoU=0.37703 best_epoch=27
+epoch=46/50 train_loss=0.08382 val_loss=0.27937 val_ce=0.27937 val_mIoU=0.38270 best_epoch=27
+epoch=47/50 train_loss=0.08291 val_loss=0.28286 val_ce=0.28286 val_mIoU=0.38454 best_epoch=27
+epoch=48/50 train_loss=0.08014 val_loss=0.27068 val_ce=0.27068 val_mIoU=0.37425 best_epoch=27
+epoch=49/50 train_loss=0.07673 val_loss=0.28044 val_ce=0.28044 val_mIoU=0.36948 best_epoch=27
+epoch=50/50 train_loss=0.07843 val_loss=0.26943 val_ce=0.26943 val_mIoU=0.39505 best_epoch=27
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/home/user/SolarVortex/Segmentation/results/runs/unet-resnet34/lite-repeat-ce-b8-seed7' --eval-split test
+TRAIN_EXIT_STATUS unet-resnet34 ce seed=7 status=0
+[Validation: unet-resnet34 / ce / seed 7]
+val: EL-29 mIoU=0.34984819861077265 Dice=0.42279386929466684
+Saved report: /home/user/SolarVortex/Segmentation/results/runs/unet-resnet34/lite-repeat-ce-b8-seed7/evaluation/val-20261218T015049521373Z
+VALIDATION_EXIT_STATUS unet-resnet34 ce seed=7 status=0
+Archived results: /home/user/SolarVortex/Segmentation_Lite/baselines/results/lite-repeats-split42/unet-resnet34/lite-repeat-ce-b8-seed7
+Full history JSON, prediction masks and checkpoints remain in results/runs/unet-resnet34/lite-repeat-ce-b8-seed7.
+
+[Training: unet-resnet34 / ce-dice / seed 7]
+WARNING: train: EL-29 classes without ground-truth pixels: belt_mark
+WARNING: val: EL-29 classes without ground-truth pixels: text, clamp, meas_artifact, sp_mono_halfcut
+WARNING: test: EL-29 classes without ground-truth pixels: clamp, crack_rbn_edge, rings, dead_cell, corrosion_rbn, belt_mark, meas_artifact, sp_mono_halfcut, corrosion_cell, brightening
+WARNING: test: EL-10 groups without ground-truth pixels: corrosion
+Run directory: /home/user/SolarVortex/Segmentation/results/runs/unet-resnet34/lite-repeat-cedice-b8-seed7
+epoch=1/50 train_loss=2.83961 val_loss=1.86235 val_ce=1.01309 val_mIoU=0.10086 best_epoch=1
+epoch=2/50 train_loss=1.52302 val_loss=1.27811 val_ce=0.51784 val_mIoU=0.13868 best_epoch=2
+epoch=3/50 train_loss=1.15916 val_loss=1.11155 val_ce=0.41848 val_mIoU=0.19110 best_epoch=3
+epoch=4/50 train_loss=0.99228 val_loss=1.02211 val_ce=0.37867 val_mIoU=0.20299 best_epoch=4
+epoch=5/50 train_loss=0.91552 val_loss=1.37929 val_ce=0.68304 val_mIoU=0.17297 best_epoch=4
+epoch=6/50 train_loss=0.83519 val_loss=0.94573 val_ce=0.33944 val_mIoU=0.21896 best_epoch=6
+epoch=7/50 train_loss=0.80550 val_loss=0.94844 val_ce=0.33767 val_mIoU=0.22711 best_epoch=7
+epoch=8/50 train_loss=0.76250 val_loss=0.89587 val_ce=0.31217 val_mIoU=0.24703 best_epoch=8
+epoch=9/50 train_loss=0.74028 val_loss=0.94364 val_ce=0.35617 val_mIoU=0.25184 best_epoch=8
+epoch=10/50 train_loss=0.70575 val_loss=0.87128 val_ce=0.30772 val_mIoU=0.30618 best_epoch=10
+epoch=11/50 train_loss=0.65501 val_loss=0.88525 val_ce=0.32510 val_mIoU=0.31638 best_epoch=10
+epoch=12/50 train_loss=0.62084 val_loss=0.85835 val_ce=0.31987 val_mIoU=0.32701 best_epoch=10
+epoch=13/50 train_loss=0.61413 val_loss=0.83451 val_ce=0.30044 val_mIoU=0.33834 best_epoch=13
+epoch=14/50 train_loss=0.58660 val_loss=0.82945 val_ce=0.29865 val_mIoU=0.33833 best_epoch=14
+epoch=15/50 train_loss=0.57039 val_loss=0.81089 val_ce=0.29016 val_mIoU=0.34724 best_epoch=15
+epoch=16/50 train_loss=0.54352 val_loss=0.81281 val_ce=0.30205 val_mIoU=0.35228 best_epoch=15
+epoch=17/50 train_loss=0.53050 val_loss=0.82313 val_ce=0.30946 val_mIoU=0.34265 best_epoch=15
+epoch=18/50 train_loss=0.50875 val_loss=0.84180 val_ce=0.31163 val_mIoU=0.34079 best_epoch=15
+epoch=19/50 train_loss=0.50421 val_loss=0.77330 val_ce=0.27765 val_mIoU=0.35201 best_epoch=19
+epoch=20/50 train_loss=0.48712 val_loss=0.77834 val_ce=0.28320 val_mIoU=0.36497 best_epoch=19
+epoch=21/50 train_loss=0.48492 val_loss=0.77813 val_ce=0.28897 val_mIoU=0.36805 best_epoch=19
+epoch=22/50 train_loss=0.47280 val_loss=0.78235 val_ce=0.28840 val_mIoU=0.36871 best_epoch=19
+epoch=23/50 train_loss=0.46084 val_loss=0.77392 val_ce=0.28726 val_mIoU=0.36065 best_epoch=19
+epoch=24/50 train_loss=0.46150 val_loss=0.76183 val_ce=0.28498 val_mIoU=0.38903 best_epoch=19
+epoch=25/50 train_loss=0.45187 val_loss=0.76962 val_ce=0.28912 val_mIoU=0.38096 best_epoch=19
+epoch=26/50 train_loss=0.46945 val_loss=0.76245 val_ce=0.28942 val_mIoU=0.38662 best_epoch=19
+epoch=27/50 train_loss=0.44715 val_loss=0.75252 val_ce=0.28685 val_mIoU=0.39805 best_epoch=19
+epoch=28/50 train_loss=0.43247 val_loss=0.75951 val_ce=0.29016 val_mIoU=0.40529 best_epoch=19
+epoch=29/50 train_loss=0.42439 val_loss=0.75997 val_ce=0.28715 val_mIoU=0.39615 best_epoch=19
+epoch=30/50 train_loss=0.41467 val_loss=0.73916 val_ce=0.27560 val_mIoU=0.41339 best_epoch=30
+epoch=31/50 train_loss=0.40999 val_loss=0.82379 val_ce=0.33549 val_mIoU=0.38956 best_epoch=30
+epoch=32/50 train_loss=0.41468 val_loss=0.72767 val_ce=0.27001 val_mIoU=0.42862 best_epoch=32
+epoch=33/50 train_loss=0.39738 val_loss=0.74247 val_ce=0.28764 val_mIoU=0.41936 best_epoch=32
+epoch=34/50 train_loss=0.39249 val_loss=0.73843 val_ce=0.28365 val_mIoU=0.43237 best_epoch=32
+epoch=35/50 train_loss=0.39325 val_loss=0.75679 val_ce=0.30355 val_mIoU=0.42912 best_epoch=32
+epoch=36/50 train_loss=0.38980 val_loss=0.71659 val_ce=0.27407 val_mIoU=0.43871 best_epoch=32
+epoch=37/50 train_loss=0.38357 val_loss=0.73082 val_ce=0.28629 val_mIoU=0.42886 best_epoch=32
+epoch=38/50 train_loss=0.37621 val_loss=0.73946 val_ce=0.29177 val_mIoU=0.42366 best_epoch=32
+epoch=39/50 train_loss=0.37285 val_loss=0.73687 val_ce=0.28819 val_mIoU=0.42215 best_epoch=32
+epoch=40/50 train_loss=0.37847 val_loss=0.80672 val_ce=0.32947 val_mIoU=0.39360 best_epoch=32
+epoch=41/50 train_loss=0.36925 val_loss=0.73383 val_ce=0.28888 val_mIoU=0.42314 best_epoch=32
+epoch=42/50 train_loss=0.36233 val_loss=0.74877 val_ce=0.30115 val_mIoU=0.41793 best_epoch=32
+epoch=43/50 train_loss=0.35475 val_loss=0.74287 val_ce=0.30532 val_mIoU=0.42021 best_epoch=32
+epoch=44/50 train_loss=0.35140 val_loss=0.74477 val_ce=0.30195 val_mIoU=0.41990 best_epoch=32
+epoch=45/50 train_loss=0.35632 val_loss=0.75901 val_ce=0.31677 val_mIoU=0.42447 best_epoch=32
+epoch=46/50 train_loss=0.34620 val_loss=0.75604 val_ce=0.31261 val_mIoU=0.41395 best_epoch=32
+epoch=47/50 train_loss=0.34714 val_loss=0.72583 val_ce=0.28874 val_mIoU=0.43867 best_epoch=32
+epoch=48/50 train_loss=0.33564 val_loss=0.74238 val_ce=0.30589 val_mIoU=0.42060 best_epoch=32
+epoch=49/50 train_loss=0.33096 val_loss=0.74734 val_ce=0.30269 val_mIoU=0.41171 best_epoch=32
+epoch=50/50 train_loss=0.33042 val_loss=0.73516 val_ce=0.29908 val_mIoU=0.42523 best_epoch=32
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/home/user/SolarVortex/Segmentation/results/runs/unet-resnet34/lite-repeat-cedice-b8-seed7' --eval-split test
+TRAIN_EXIT_STATUS unet-resnet34 ce-dice seed=7 status=0
+[Validation: unet-resnet34 / ce-dice / seed 7]
+val: EL-29 mIoU=0.4286192200110645 Dice=0.523453160835359
+Saved report: /home/user/SolarVortex/Segmentation/results/runs/unet-resnet34/lite-repeat-cedice-b8-seed7/evaluation/val-20261218T021307123809Z
+VALIDATION_EXIT_STATUS unet-resnet34 ce-dice seed=7 status=0
+Archived results: /home/user/SolarVortex/Segmentation_Lite/baselines/results/lite-repeats-split42/unet-resnet34/lite-repeat-cedice-b8-seed7
+Full history JSON, prediction masks and checkpoints remain in results/runs/unet-resnet34/lite-repeat-cedice-b8-seed7.
+
+[Training: unet-resnet34 / ce / seed 123]
+WARNING: train: EL-29 classes without ground-truth pixels: belt_mark
+WARNING: val: EL-29 classes without ground-truth pixels: text, clamp, meas_artifact, sp_mono_halfcut
+WARNING: test: EL-29 classes without ground-truth pixels: clamp, crack_rbn_edge, rings, dead_cell, corrosion_rbn, belt_mark, meas_artifact, sp_mono_halfcut, corrosion_cell, brightening
+WARNING: test: EL-10 groups without ground-truth pixels: corrosion
+Run directory: /home/user/SolarVortex/Segmentation/results/runs/unet-resnet34/lite-repeat-ce-b8-seed123
+epoch=1/50 train_loss=1.95088 val_loss=1.12327 val_ce=1.12327 val_mIoU=0.09562 best_epoch=1
+epoch=2/50 train_loss=0.75464 val_loss=0.60393 val_ce=0.60393 val_mIoU=0.11029 best_epoch=2
+epoch=3/50 train_loss=0.45125 val_loss=0.45784 val_ce=0.45784 val_mIoU=0.14348 best_epoch=3
+epoch=4/50 train_loss=0.35702 val_loss=0.39994 val_ce=0.39994 val_mIoU=0.16499 best_epoch=4
+epoch=5/50 train_loss=0.30636 val_loss=0.37474 val_ce=0.37474 val_mIoU=0.19232 best_epoch=5
+epoch=6/50 train_loss=0.26677 val_loss=0.33567 val_ce=0.33567 val_mIoU=0.20384 best_epoch=6
+epoch=7/50 train_loss=0.24962 val_loss=0.35697 val_ce=0.35697 val_mIoU=0.19569 best_epoch=6
+epoch=8/50 train_loss=0.22865 val_loss=0.32077 val_ce=0.32077 val_mIoU=0.20181 best_epoch=8
+epoch=9/50 train_loss=0.20793 val_loss=0.32012 val_ce=0.32012 val_mIoU=0.22426 best_epoch=9
+epoch=10/50 train_loss=0.19444 val_loss=0.31180 val_ce=0.31180 val_mIoU=0.23029 best_epoch=10
+epoch=11/50 train_loss=0.18995 val_loss=0.30273 val_ce=0.30273 val_mIoU=0.25220 best_epoch=11
+epoch=12/50 train_loss=0.17593 val_loss=0.28255 val_ce=0.28255 val_mIoU=0.27211 best_epoch=12
+epoch=13/50 train_loss=0.16735 val_loss=0.28211 val_ce=0.28211 val_mIoU=0.28361 best_epoch=13
+epoch=14/50 train_loss=0.16447 val_loss=1.25998 val_ce=1.25998 val_mIoU=0.18971 best_epoch=13
+epoch=15/50 train_loss=0.15569 val_loss=0.27797 val_ce=0.27797 val_mIoU=0.30301 best_epoch=15
+epoch=16/50 train_loss=0.14820 val_loss=0.27528 val_ce=0.27528 val_mIoU=0.31058 best_epoch=16
+epoch=17/50 train_loss=0.14298 val_loss=0.26333 val_ce=0.26333 val_mIoU=0.31959 best_epoch=17
+epoch=18/50 train_loss=0.13820 val_loss=0.26822 val_ce=0.26822 val_mIoU=0.33122 best_epoch=17
+epoch=19/50 train_loss=0.13465 val_loss=0.26598 val_ce=0.26598 val_mIoU=0.31599 best_epoch=17
+epoch=20/50 train_loss=0.13204 val_loss=0.27531 val_ce=0.27531 val_mIoU=0.32729 best_epoch=17
+epoch=21/50 train_loss=0.12787 val_loss=0.26170 val_ce=0.26170 val_mIoU=0.34109 best_epoch=21
+epoch=22/50 train_loss=0.12350 val_loss=0.26670 val_ce=0.26670 val_mIoU=0.34245 best_epoch=21
+epoch=23/50 train_loss=0.12737 val_loss=2.61100 val_ce=2.61100 val_mIoU=0.16420 best_epoch=21
+epoch=24/50 train_loss=0.14757 val_loss=0.25651 val_ce=0.25651 val_mIoU=0.34753 best_epoch=24
+epoch=25/50 train_loss=0.11900 val_loss=0.25687 val_ce=0.25687 val_mIoU=0.35119 best_epoch=24
+epoch=26/50 train_loss=0.11350 val_loss=0.25918 val_ce=0.25918 val_mIoU=0.35306 best_epoch=24
+epoch=27/50 train_loss=0.13130 val_loss=0.27153 val_ce=0.27153 val_mIoU=0.34118 best_epoch=24
+epoch=28/50 train_loss=0.11198 val_loss=0.25806 val_ce=0.25806 val_mIoU=0.35788 best_epoch=24
+epoch=29/50 train_loss=0.10648 val_loss=0.26215 val_ce=0.26215 val_mIoU=0.35126 best_epoch=24
+epoch=30/50 train_loss=0.10712 val_loss=0.26499 val_ce=0.26499 val_mIoU=0.35591 best_epoch=24
+epoch=31/50 train_loss=0.10936 val_loss=0.27029 val_ce=0.27029 val_mIoU=0.35767 best_epoch=24
+epoch=32/50 train_loss=0.10582 val_loss=0.25796 val_ce=0.25796 val_mIoU=0.35769 best_epoch=24
+epoch=33/50 train_loss=0.10223 val_loss=0.26528 val_ce=0.26528 val_mIoU=0.34347 best_epoch=24
+epoch=34/50 train_loss=0.09844 val_loss=0.26056 val_ce=0.26056 val_mIoU=0.34870 best_epoch=24
+epoch=35/50 train_loss=0.09634 val_loss=0.26725 val_ce=0.26725 val_mIoU=0.35827 best_epoch=24
+epoch=36/50 train_loss=0.09612 val_loss=0.25597 val_ce=0.25597 val_mIoU=0.35196 best_epoch=36
+epoch=37/50 train_loss=0.09618 val_loss=0.25650 val_ce=0.25650 val_mIoU=0.34922 best_epoch=36
+epoch=38/50 train_loss=0.09398 val_loss=0.25855 val_ce=0.25855 val_mIoU=0.36000 best_epoch=36
+epoch=39/50 train_loss=0.09000 val_loss=0.25708 val_ce=0.25708 val_mIoU=0.37356 best_epoch=36
+epoch=40/50 train_loss=0.08934 val_loss=0.25148 val_ce=0.25148 val_mIoU=0.37202 best_epoch=40
+epoch=41/50 train_loss=0.08794 val_loss=0.26825 val_ce=0.26825 val_mIoU=0.37393 best_epoch=40
+epoch=42/50 train_loss=0.08794 val_loss=0.26067 val_ce=0.26067 val_mIoU=0.36089 best_epoch=40
+epoch=43/50 train_loss=0.08358 val_loss=0.26134 val_ce=0.26134 val_mIoU=0.36887 best_epoch=40
+epoch=44/50 train_loss=0.08101 val_loss=0.29059 val_ce=0.29059 val_mIoU=0.35387 best_epoch=40
+epoch=45/50 train_loss=0.09618 val_loss=0.28580 val_ce=0.28580 val_mIoU=0.35972 best_epoch=40
+epoch=46/50 train_loss=0.11255 val_loss=0.24763 val_ce=0.24763 val_mIoU=0.36824 best_epoch=46
+epoch=47/50 train_loss=0.08905 val_loss=0.25586 val_ce=0.25586 val_mIoU=0.38138 best_epoch=46
+epoch=48/50 train_loss=0.08083 val_loss=0.27937 val_ce=0.27937 val_mIoU=0.36739 best_epoch=46
+epoch=49/50 train_loss=0.07607 val_loss=0.25848 val_ce=0.25848 val_mIoU=0.39638 best_epoch=46
+epoch=50/50 train_loss=0.07355 val_loss=0.26881 val_ce=0.26881 val_mIoU=0.37786 best_epoch=46
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/home/user/SolarVortex/Segmentation/results/runs/unet-resnet34/lite-repeat-ce-b8-seed123' --eval-split test
+TRAIN_EXIT_STATUS unet-resnet34 ce seed=123 status=0
+[Validation: unet-resnet34 / ce / seed 123]
+val: EL-29 mIoU=0.3682358546477601 Dice=0.44785779813101906
+Saved report: /home/user/SolarVortex/Segmentation/results/runs/unet-resnet34/lite-repeat-ce-b8-seed123/evaluation/val-20261218T023252043130Z
+VALIDATION_EXIT_STATUS unet-resnet34 ce seed=123 status=0
+Archived results: /home/user/SolarVortex/Segmentation_Lite/baselines/results/lite-repeats-split42/unet-resnet34/lite-repeat-ce-b8-seed123
+Full history JSON, prediction masks and checkpoints remain in results/runs/unet-resnet34/lite-repeat-ce-b8-seed123.
+
+[Training: unet-resnet34 / ce-dice / seed 123]
+WARNING: train: EL-29 classes without ground-truth pixels: belt_mark
+WARNING: val: EL-29 classes without ground-truth pixels: text, clamp, meas_artifact, sp_mono_halfcut
+WARNING: test: EL-29 classes without ground-truth pixels: clamp, crack_rbn_edge, rings, dead_cell, corrosion_rbn, belt_mark, meas_artifact, sp_mono_halfcut, corrosion_cell, brightening
+WARNING: test: EL-10 groups without ground-truth pixels: corrosion
+Run directory: /home/user/SolarVortex/Segmentation/results/runs/unet-resnet34/lite-repeat-cedice-b8-seed123
+epoch=1/50 train_loss=2.87838 val_loss=1.95164 val_ce=1.08824 val_mIoU=0.10301 best_epoch=1
+epoch=2/50 train_loss=1.60039 val_loss=1.39273 val_ce=0.59163 val_mIoU=0.11527 best_epoch=2
+epoch=3/50 train_loss=1.22426 val_loss=1.61584 val_ce=0.81267 val_mIoU=0.11363 best_epoch=2
+epoch=4/50 train_loss=1.06181 val_loss=1.07309 val_ce=0.39457 val_mIoU=0.20491 best_epoch=4
+epoch=5/50 train_loss=0.93298 val_loss=0.97840 val_ce=0.34821 val_mIoU=0.21563 best_epoch=5
+epoch=6/50 train_loss=0.84042 val_loss=0.95597 val_ce=0.34300 val_mIoU=0.22607 best_epoch=6
+epoch=7/50 train_loss=0.81274 val_loss=0.94683 val_ce=0.34237 val_mIoU=0.23300 best_epoch=7
+epoch=8/50 train_loss=0.75754 val_loss=0.93034 val_ce=0.34381 val_mIoU=0.25940 best_epoch=7
+epoch=9/50 train_loss=0.71382 val_loss=0.90690 val_ce=0.32517 val_mIoU=0.26487 best_epoch=9
+epoch=10/50 train_loss=0.68748 val_loss=0.87550 val_ce=0.30795 val_mIoU=0.28145 best_epoch=10
+epoch=11/50 train_loss=0.66248 val_loss=0.86478 val_ce=0.30979 val_mIoU=0.28404 best_epoch=10
+epoch=12/50 train_loss=0.63848 val_loss=0.85897 val_ce=0.30872 val_mIoU=0.29207 best_epoch=10
+epoch=13/50 train_loss=0.61864 val_loss=0.85858 val_ce=0.31728 val_mIoU=0.30703 best_epoch=10
+epoch=14/50 train_loss=0.59912 val_loss=2.26516 val_ce=1.52116 val_mIoU=0.18653 best_epoch=10
+epoch=15/50 train_loss=0.58455 val_loss=0.83037 val_ce=0.30778 val_mIoU=0.31905 best_epoch=15
+epoch=16/50 train_loss=0.56610 val_loss=0.84868 val_ce=0.33197 val_mIoU=0.34207 best_epoch=15
+epoch=17/50 train_loss=0.53264 val_loss=0.82405 val_ce=0.31678 val_mIoU=0.35170 best_epoch=15
+epoch=18/50 train_loss=0.51883 val_loss=0.82091 val_ce=0.30941 val_mIoU=0.33755 best_epoch=15
+epoch=19/50 train_loss=0.50344 val_loss=0.81580 val_ce=0.31251 val_mIoU=0.33707 best_epoch=15
+epoch=20/50 train_loss=0.49595 val_loss=0.80408 val_ce=0.30375 val_mIoU=0.33937 best_epoch=20
+epoch=21/50 train_loss=0.49269 val_loss=0.80962 val_ce=0.31719 val_mIoU=0.34194 best_epoch=20
+epoch=22/50 train_loss=0.47184 val_loss=0.77534 val_ce=0.28749 val_mIoU=0.34870 best_epoch=22
+epoch=23/50 train_loss=0.46844 val_loss=0.79157 val_ce=0.31417 val_mIoU=0.34970 best_epoch=22
+epoch=24/50 train_loss=0.46755 val_loss=0.78653 val_ce=0.29872 val_mIoU=0.34509 best_epoch=22
+epoch=25/50 train_loss=0.44183 val_loss=0.78450 val_ce=0.30605 val_mIoU=0.34189 best_epoch=22
+epoch=26/50 train_loss=0.43915 val_loss=1.48660 val_ce=0.93682 val_mIoU=0.32084 best_epoch=22
+epoch=27/50 train_loss=0.43628 val_loss=0.78244 val_ce=0.30947 val_mIoU=0.37404 best_epoch=22
+epoch=28/50 train_loss=0.41718 val_loss=0.76578 val_ce=0.29197 val_mIoU=0.38289 best_epoch=22
+epoch=29/50 train_loss=0.42228 val_loss=0.80838 val_ce=0.32082 val_mIoU=0.36733 best_epoch=22
+epoch=30/50 train_loss=0.42147 val_loss=0.75466 val_ce=0.28920 val_mIoU=0.38999 best_epoch=22
+epoch=31/50 train_loss=0.41358 val_loss=0.76842 val_ce=0.29795 val_mIoU=0.38745 best_epoch=22
+epoch=32/50 train_loss=0.40893 val_loss=0.73337 val_ce=0.27590 val_mIoU=0.39203 best_epoch=32
+epoch=33/50 train_loss=0.39361 val_loss=0.75899 val_ce=0.30125 val_mIoU=0.40877 best_epoch=32
+epoch=34/50 train_loss=0.39328 val_loss=0.72873 val_ce=0.28116 val_mIoU=0.41345 best_epoch=32
+epoch=35/50 train_loss=0.38499 val_loss=0.74509 val_ce=0.29400 val_mIoU=0.40247 best_epoch=32
+epoch=36/50 train_loss=0.37236 val_loss=0.73384 val_ce=0.29046 val_mIoU=0.41799 best_epoch=32
+epoch=37/50 train_loss=0.38481 val_loss=0.74093 val_ce=0.29699 val_mIoU=0.41353 best_epoch=32
+epoch=38/50 train_loss=0.37237 val_loss=0.71996 val_ce=0.28557 val_mIoU=0.44411 best_epoch=32
+epoch=39/50 train_loss=0.35948 val_loss=0.74583 val_ce=0.29996 val_mIoU=0.43073 best_epoch=32
+epoch=40/50 train_loss=0.35788 val_loss=0.73813 val_ce=0.30520 val_mIoU=0.44007 best_epoch=32
+epoch=41/50 train_loss=0.35103 val_loss=0.72439 val_ce=0.28912 val_mIoU=0.43419 best_epoch=32
+epoch=42/50 train_loss=0.35084 val_loss=0.75779 val_ce=0.31679 val_mIoU=0.43440 best_epoch=32
+epoch=43/50 train_loss=0.34938 val_loss=0.75720 val_ce=0.31873 val_mIoU=0.43311 best_epoch=32
+epoch=44/50 train_loss=0.34987 val_loss=0.74597 val_ce=0.30864 val_mIoU=0.44142 best_epoch=32
+epoch=45/50 train_loss=0.34099 val_loss=0.75344 val_ce=0.31290 val_mIoU=0.43584 best_epoch=32
+epoch=46/50 train_loss=0.35432 val_loss=0.73083 val_ce=0.30014 val_mIoU=0.44675 best_epoch=32
+epoch=47/50 train_loss=0.33780 val_loss=0.73108 val_ce=0.29749 val_mIoU=0.44568 best_epoch=32
+epoch=48/50 train_loss=0.32698 val_loss=0.76712 val_ce=0.33105 val_mIoU=0.43400 best_epoch=32
+epoch=49/50 train_loss=0.32820 val_loss=0.74104 val_ce=0.30408 val_mIoU=0.43653 best_epoch=32
+epoch=50/50 train_loss=0.33010 val_loss=0.74620 val_ce=0.31802 val_mIoU=0.44385 best_epoch=32
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/home/user/SolarVortex/Segmentation/results/runs/unet-resnet34/lite-repeat-cedice-b8-seed123' --eval-split test
+TRAIN_EXIT_STATUS unet-resnet34 ce-dice seed=123 status=0
+[Validation: unet-resnet34 / ce-dice / seed 123]
+val: EL-29 mIoU=0.3920263500786444 Dice=0.47521163239239733
+Saved report: /home/user/SolarVortex/Segmentation/results/runs/unet-resnet34/lite-repeat-cedice-b8-seed123/evaluation/val-20261218T025510014712Z
+VALIDATION_EXIT_STATUS unet-resnet34 ce-dice seed=123 status=0
+Archived results: /home/user/SolarVortex/Segmentation_Lite/baselines/results/lite-repeats-split42/unet-resnet34/lite-repeat-cedice-b8-seed123
+Full history JSON, prediction masks and checkpoints remain in results/runs/unet-resnet34/lite-repeat-cedice-b8-seed123.
+
+[Training: deeplabv3plus / ce / seed 7]
+WARNING: train: EL-29 classes without ground-truth pixels: belt_mark
+WARNING: val: EL-29 classes without ground-truth pixels: text, clamp, meas_artifact, sp_mono_halfcut
+WARNING: test: EL-29 classes without ground-truth pixels: clamp, crack_rbn_edge, rings, dead_cell, corrosion_rbn, belt_mark, meas_artifact, sp_mono_halfcut, corrosion_cell, brightening
+WARNING: test: EL-10 groups without ground-truth pixels: corrosion
+Run directory: /home/user/SolarVortex/Segmentation/results/runs/deeplabv3plus/lite-repeat-ce-b8-seed7
+epoch=1/50 train_loss=1.15009 val_loss=0.53832 val_ce=0.53832 val_mIoU=0.14869 best_epoch=1
+epoch=2/50 train_loss=0.41939 val_loss=0.40957 val_ce=0.40957 val_mIoU=0.17441 best_epoch=2
+epoch=3/50 train_loss=0.30491 val_loss=0.36155 val_ce=0.36155 val_mIoU=0.20548 best_epoch=3
+epoch=4/50 train_loss=0.24833 val_loss=0.32983 val_ce=0.32983 val_mIoU=0.27041 best_epoch=4
+epoch=5/50 train_loss=0.24974 val_loss=0.33827 val_ce=0.33827 val_mIoU=0.27887 best_epoch=4
+epoch=6/50 train_loss=0.21089 val_loss=0.39441 val_ce=0.39441 val_mIoU=0.26904 best_epoch=4
+epoch=7/50 train_loss=0.19904 val_loss=0.28176 val_ce=0.28176 val_mIoU=0.28831 best_epoch=7
+epoch=8/50 train_loss=0.17855 val_loss=0.26452 val_ce=0.26452 val_mIoU=0.31515 best_epoch=8
+epoch=9/50 train_loss=0.16902 val_loss=0.27162 val_ce=0.27162 val_mIoU=0.32028 best_epoch=8
+epoch=10/50 train_loss=0.17032 val_loss=0.24972 val_ce=0.24972 val_mIoU=0.33301 best_epoch=10
+epoch=11/50 train_loss=0.15536 val_loss=0.24563 val_ce=0.24563 val_mIoU=0.33588 best_epoch=11
+epoch=12/50 train_loss=0.14796 val_loss=0.23805 val_ce=0.23805 val_mIoU=0.34530 best_epoch=12
+epoch=13/50 train_loss=0.15366 val_loss=0.24315 val_ce=0.24315 val_mIoU=0.34734 best_epoch=12
+epoch=14/50 train_loss=0.14942 val_loss=0.23289 val_ce=0.23289 val_mIoU=0.36080 best_epoch=14
+epoch=15/50 train_loss=0.15022 val_loss=0.23548 val_ce=0.23548 val_mIoU=0.35681 best_epoch=14
+epoch=16/50 train_loss=0.13522 val_loss=0.22696 val_ce=0.22696 val_mIoU=0.38185 best_epoch=16
+epoch=17/50 train_loss=0.12800 val_loss=0.25014 val_ce=0.25014 val_mIoU=0.36127 best_epoch=16
+epoch=18/50 train_loss=0.12448 val_loss=0.22834 val_ce=0.22834 val_mIoU=0.35613 best_epoch=16
+epoch=19/50 train_loss=0.12955 val_loss=0.23480 val_ce=0.23480 val_mIoU=0.36986 best_epoch=16
+epoch=20/50 train_loss=0.12000 val_loss=0.26067 val_ce=0.26067 val_mIoU=0.37713 best_epoch=16
+epoch=21/50 train_loss=0.14171 val_loss=0.22508 val_ce=0.22508 val_mIoU=0.39066 best_epoch=21
+epoch=22/50 train_loss=0.11816 val_loss=0.21229 val_ce=0.21229 val_mIoU=0.39876 best_epoch=22
+epoch=23/50 train_loss=0.11411 val_loss=0.23229 val_ce=0.23229 val_mIoU=0.35715 best_epoch=22
+epoch=24/50 train_loss=0.11251 val_loss=0.22771 val_ce=0.22771 val_mIoU=0.37099 best_epoch=22
+epoch=25/50 train_loss=0.11096 val_loss=0.22598 val_ce=0.22598 val_mIoU=0.36577 best_epoch=22
+epoch=26/50 train_loss=0.12194 val_loss=0.21743 val_ce=0.21743 val_mIoU=0.39679 best_epoch=22
+epoch=27/50 train_loss=0.12508 val_loss=0.24134 val_ce=0.24134 val_mIoU=0.39946 best_epoch=22
+epoch=28/50 train_loss=0.10978 val_loss=0.24559 val_ce=0.24559 val_mIoU=0.37466 best_epoch=22
+epoch=29/50 train_loss=0.10414 val_loss=0.22595 val_ce=0.22595 val_mIoU=0.39439 best_epoch=22
+epoch=30/50 train_loss=0.10047 val_loss=0.23177 val_ce=0.23177 val_mIoU=0.39497 best_epoch=22
+epoch=31/50 train_loss=0.09875 val_loss=0.23137 val_ce=0.23137 val_mIoU=0.40588 best_epoch=22
+epoch=32/50 train_loss=0.09920 val_loss=0.23582 val_ce=0.23582 val_mIoU=0.40649 best_epoch=22
+epoch=33/50 train_loss=0.09716 val_loss=0.23132 val_ce=0.23132 val_mIoU=0.43183 best_epoch=22
+epoch=34/50 train_loss=0.09432 val_loss=0.23166 val_ce=0.23166 val_mIoU=0.40210 best_epoch=22
+epoch=35/50 train_loss=0.09213 val_loss=0.23645 val_ce=0.23645 val_mIoU=0.41797 best_epoch=22
+epoch=36/50 train_loss=0.09150 val_loss=0.23502 val_ce=0.23502 val_mIoU=0.40444 best_epoch=22
+epoch=37/50 train_loss=0.09389 val_loss=0.23364 val_ce=0.23364 val_mIoU=0.41142 best_epoch=22
+epoch=38/50 train_loss=0.09106 val_loss=0.24802 val_ce=0.24802 val_mIoU=0.39217 best_epoch=22
+epoch=39/50 train_loss=0.08555 val_loss=0.24258 val_ce=0.24258 val_mIoU=0.42550 best_epoch=22
+epoch=40/50 train_loss=0.08880 val_loss=0.22381 val_ce=0.22381 val_mIoU=0.42397 best_epoch=22
+epoch=41/50 train_loss=0.08500 val_loss=0.23522 val_ce=0.23522 val_mIoU=0.40578 best_epoch=22
+epoch=42/50 train_loss=0.08353 val_loss=0.24317 val_ce=0.24317 val_mIoU=0.39093 best_epoch=22
+epoch=43/50 train_loss=0.07985 val_loss=0.23884 val_ce=0.23884 val_mIoU=0.41198 best_epoch=22
+epoch=44/50 train_loss=0.08505 val_loss=0.24635 val_ce=0.24635 val_mIoU=0.39142 best_epoch=22
+epoch=45/50 train_loss=0.08171 val_loss=0.25717 val_ce=0.25717 val_mIoU=0.43632 best_epoch=22
+epoch=46/50 train_loss=0.08087 val_loss=0.24492 val_ce=0.24492 val_mIoU=0.42497 best_epoch=22
+epoch=47/50 train_loss=0.07568 val_loss=0.25626 val_ce=0.25626 val_mIoU=0.42792 best_epoch=22
+epoch=48/50 train_loss=0.07372 val_loss=0.26498 val_ce=0.26498 val_mIoU=0.41608 best_epoch=22
+epoch=49/50 train_loss=0.07295 val_loss=0.25874 val_ce=0.25874 val_mIoU=0.42142 best_epoch=22
+epoch=50/50 train_loss=0.07246 val_loss=0.26338 val_ce=0.26338 val_mIoU=0.38265 best_epoch=22
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/home/user/SolarVortex/Segmentation/results/runs/deeplabv3plus/lite-repeat-ce-b8-seed7' --eval-split test
+TRAIN_EXIT_STATUS deeplabv3plus ce seed=7 status=0
+[Validation: deeplabv3plus / ce / seed 7]
+val: EL-29 mIoU=0.3987574348264446 Dice=0.4813305995688972
+Saved report: /home/user/SolarVortex/Segmentation/results/runs/deeplabv3plus/lite-repeat-ce-b8-seed7/evaluation/val-20261218T030943863920Z
+VALIDATION_EXIT_STATUS deeplabv3plus ce seed=7 status=0
+Archived results: /home/user/SolarVortex/Segmentation_Lite/baselines/results/lite-repeats-split42/deeplabv3plus/lite-repeat-ce-b8-seed7
+Full history JSON, prediction masks and checkpoints remain in results/runs/deeplabv3plus/lite-repeat-ce-b8-seed7.
+
+[Training: deeplabv3plus / ce-dice / seed 7]
+WARNING: train: EL-29 classes without ground-truth pixels: belt_mark
+WARNING: val: EL-29 classes without ground-truth pixels: text, clamp, meas_artifact, sp_mono_halfcut
+WARNING: test: EL-29 classes without ground-truth pixels: clamp, crack_rbn_edge, rings, dead_cell, corrosion_rbn, belt_mark, meas_artifact, sp_mono_halfcut, corrosion_cell, brightening
+WARNING: test: EL-10 groups without ground-truth pixels: corrosion
+Run directory: /home/user/SolarVortex/Segmentation/results/runs/deeplabv3plus/lite-repeat-cedice-b8-seed7
+epoch=1/50 train_loss=2.01300 val_loss=1.29693 val_ce=0.55305 val_mIoU=0.16117 best_epoch=1
+epoch=2/50 train_loss=1.15500 val_loss=1.08587 val_ce=0.41388 val_mIoU=0.18937 best_epoch=2
+epoch=3/50 train_loss=0.95189 val_loss=1.66904 val_ce=0.93399 val_mIoU=0.16753 best_epoch=2
+epoch=4/50 train_loss=0.83605 val_loss=0.92962 val_ce=0.32688 val_mIoU=0.28564 best_epoch=4
+epoch=5/50 train_loss=0.77907 val_loss=1.74986 val_ce=1.03196 val_mIoU=0.22694 best_epoch=4
+epoch=6/50 train_loss=0.71949 val_loss=0.88062 val_ce=0.30036 val_mIoU=0.30788 best_epoch=6
+epoch=7/50 train_loss=0.68128 val_loss=0.86648 val_ce=0.30241 val_mIoU=0.31820 best_epoch=6
+epoch=8/50 train_loss=0.63848 val_loss=0.84473 val_ce=0.29918 val_mIoU=0.35673 best_epoch=8
+epoch=9/50 train_loss=0.63926 val_loss=0.82605 val_ce=0.28500 val_mIoU=0.34993 best_epoch=9
+epoch=10/50 train_loss=0.60855 val_loss=0.79827 val_ce=0.26833 val_mIoU=0.35144 best_epoch=10
+epoch=11/50 train_loss=0.57185 val_loss=0.81880 val_ce=0.28493 val_mIoU=0.34947 best_epoch=10
+epoch=12/50 train_loss=0.55177 val_loss=0.78659 val_ce=0.26773 val_mIoU=0.35119 best_epoch=12
+epoch=13/50 train_loss=0.54729 val_loss=0.77695 val_ce=0.26723 val_mIoU=0.35546 best_epoch=13
+epoch=14/50 train_loss=0.52842 val_loss=0.76387 val_ce=0.25429 val_mIoU=0.37023 best_epoch=14
+epoch=15/50 train_loss=0.51739 val_loss=0.75217 val_ce=0.24958 val_mIoU=0.37243 best_epoch=15
+epoch=16/50 train_loss=0.50493 val_loss=0.75809 val_ce=0.26023 val_mIoU=0.37350 best_epoch=15
+epoch=17/50 train_loss=0.49085 val_loss=0.75453 val_ce=0.25944 val_mIoU=0.39326 best_epoch=15
+epoch=18/50 train_loss=0.47651 val_loss=0.72967 val_ce=0.24674 val_mIoU=0.40230 best_epoch=18
+epoch=19/50 train_loss=0.47201 val_loss=0.74242 val_ce=0.25530 val_mIoU=0.39900 best_epoch=18
+epoch=20/50 train_loss=0.46126 val_loss=0.74507 val_ce=0.26511 val_mIoU=0.39918 best_epoch=18
+epoch=21/50 train_loss=0.46460 val_loss=0.72000 val_ce=0.24884 val_mIoU=0.44724 best_epoch=18
+epoch=22/50 train_loss=0.44383 val_loss=0.69360 val_ce=0.23377 val_mIoU=0.43441 best_epoch=22
+epoch=23/50 train_loss=0.43673 val_loss=0.71261 val_ce=0.25015 val_mIoU=0.41984 best_epoch=22
+epoch=24/50 train_loss=0.43876 val_loss=0.76926 val_ce=0.30111 val_mIoU=0.42165 best_epoch=22
+epoch=25/50 train_loss=0.42847 val_loss=0.69951 val_ce=0.24056 val_mIoU=0.43870 best_epoch=22
+epoch=26/50 train_loss=0.42940 val_loss=0.71870 val_ce=0.25933 val_mIoU=0.43611 best_epoch=22
+epoch=27/50 train_loss=0.44239 val_loss=0.72644 val_ce=0.26682 val_mIoU=0.42117 best_epoch=22
+epoch=28/50 train_loss=0.41488 val_loss=0.72755 val_ce=0.27086 val_mIoU=0.41577 best_epoch=22
+epoch=29/50 train_loss=0.40066 val_loss=0.69988 val_ce=0.25193 val_mIoU=0.43542 best_epoch=22
+epoch=30/50 train_loss=0.39029 val_loss=0.71610 val_ce=0.25892 val_mIoU=0.43954 best_epoch=22
+epoch=31/50 train_loss=0.38232 val_loss=0.73095 val_ce=0.26381 val_mIoU=0.41053 best_epoch=22
+epoch=32/50 train_loss=0.38180 val_loss=0.73015 val_ce=0.26899 val_mIoU=0.42976 best_epoch=22
+epoch=33/50 train_loss=0.37677 val_loss=0.73374 val_ce=0.27769 val_mIoU=0.42893 best_epoch=22
+epoch=34/50 train_loss=0.37077 val_loss=0.72628 val_ce=0.26692 val_mIoU=0.41461 best_epoch=22
+epoch=35/50 train_loss=0.36981 val_loss=0.71594 val_ce=0.26471 val_mIoU=0.42371 best_epoch=22
+epoch=36/50 train_loss=0.36595 val_loss=0.71844 val_ce=0.26648 val_mIoU=0.42136 best_epoch=22
+epoch=37/50 train_loss=0.37566 val_loss=0.71514 val_ce=0.26654 val_mIoU=0.42177 best_epoch=22
+epoch=38/50 train_loss=0.36001 val_loss=0.71729 val_ce=0.26836 val_mIoU=0.43503 best_epoch=22
+epoch=39/50 train_loss=0.35375 val_loss=0.72065 val_ce=0.26949 val_mIoU=0.41955 best_epoch=22
+epoch=40/50 train_loss=0.35753 val_loss=1.18285 val_ce=0.67067 val_mIoU=0.36815 best_epoch=22
+epoch=41/50 train_loss=0.35995 val_loss=0.71225 val_ce=0.26652 val_mIoU=0.42400 best_epoch=22
+epoch=42/50 train_loss=0.34333 val_loss=0.74200 val_ce=0.28352 val_mIoU=0.40323 best_epoch=22
+epoch=43/50 train_loss=0.33623 val_loss=0.72335 val_ce=0.27664 val_mIoU=0.44972 best_epoch=22
+epoch=44/50 train_loss=0.33228 val_loss=0.72539 val_ce=0.28302 val_mIoU=0.43500 best_epoch=22
+epoch=45/50 train_loss=0.32902 val_loss=0.83231 val_ce=0.37293 val_mIoU=0.41729 best_epoch=22
+epoch=46/50 train_loss=0.32385 val_loss=0.73839 val_ce=0.28844 val_mIoU=0.41533 best_epoch=22
+epoch=47/50 train_loss=0.32109 val_loss=0.75838 val_ce=0.30714 val_mIoU=0.42449 best_epoch=22
+epoch=48/50 train_loss=0.31751 val_loss=0.72411 val_ce=0.27638 val_mIoU=0.43101 best_epoch=22
+epoch=49/50 train_loss=0.31609 val_loss=0.76214 val_ce=0.30201 val_mIoU=0.40338 best_epoch=22
+epoch=50/50 train_loss=0.31364 val_loss=0.74411 val_ce=0.30093 val_mIoU=0.42475 best_epoch=22
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/home/user/SolarVortex/Segmentation/results/runs/deeplabv3plus/lite-repeat-cedice-b8-seed7' --eval-split test
+TRAIN_EXIT_STATUS deeplabv3plus ce-dice seed=7 status=0
+[Validation: deeplabv3plus / ce-dice / seed 7]
+val: EL-29 mIoU=0.4344107825075678 Dice=0.5287334396765919
+Saved report: /home/user/SolarVortex/Segmentation/results/runs/deeplabv3plus/lite-repeat-cedice-b8-seed7/evaluation/val-20261218T032646098797Z
+VALIDATION_EXIT_STATUS deeplabv3plus ce-dice seed=7 status=0
+Archived results: /home/user/SolarVortex/Segmentation_Lite/baselines/results/lite-repeats-split42/deeplabv3plus/lite-repeat-cedice-b8-seed7
+Full history JSON, prediction masks and checkpoints remain in results/runs/deeplabv3plus/lite-repeat-cedice-b8-seed7.
+
+[Training: deeplabv3plus / ce / seed 123]
+WARNING: train: EL-29 classes without ground-truth pixels: belt_mark
+WARNING: val: EL-29 classes without ground-truth pixels: text, clamp, meas_artifact, sp_mono_halfcut
+WARNING: test: EL-29 classes without ground-truth pixels: clamp, crack_rbn_edge, rings, dead_cell, corrosion_rbn, belt_mark, meas_artifact, sp_mono_halfcut, corrosion_cell, brightening
+WARNING: test: EL-10 groups without ground-truth pixels: corrosion
+Run directory: /home/user/SolarVortex/Segmentation/results/runs/deeplabv3plus/lite-repeat-ce-b8-seed123
+epoch=1/50 train_loss=1.19966 val_loss=0.57633 val_ce=0.57633 val_mIoU=0.13329 best_epoch=1
+epoch=2/50 train_loss=0.43237 val_loss=0.43265 val_ce=0.43265 val_mIoU=0.16906 best_epoch=2
+epoch=3/50 train_loss=0.31080 val_loss=0.35584 val_ce=0.35584 val_mIoU=0.21340 best_epoch=3
+epoch=4/50 train_loss=0.27260 val_loss=0.33740 val_ce=0.33740 val_mIoU=0.23591 best_epoch=4
+epoch=5/50 train_loss=0.26217 val_loss=0.31796 val_ce=0.31796 val_mIoU=0.27486 best_epoch=5
+epoch=6/50 train_loss=0.21564 val_loss=0.28902 val_ce=0.28902 val_mIoU=0.29153 best_epoch=6
+epoch=7/50 train_loss=0.20435 val_loss=0.31204 val_ce=0.31204 val_mIoU=0.26411 best_epoch=6
+epoch=8/50 train_loss=0.18712 val_loss=0.27229 val_ce=0.27229 val_mIoU=0.31453 best_epoch=8
+epoch=9/50 train_loss=0.17361 val_loss=0.25792 val_ce=0.25792 val_mIoU=0.31946 best_epoch=9
+epoch=10/50 train_loss=0.16288 val_loss=0.24450 val_ce=0.24450 val_mIoU=0.33570 best_epoch=10
+epoch=11/50 train_loss=0.15662 val_loss=0.24419 val_ce=0.24419 val_mIoU=0.34085 best_epoch=11
+epoch=12/50 train_loss=0.15202 val_loss=0.23982 val_ce=0.23982 val_mIoU=0.33250 best_epoch=12
+epoch=13/50 train_loss=0.14604 val_loss=0.23548 val_ce=0.23548 val_mIoU=0.36056 best_epoch=13
+epoch=14/50 train_loss=0.14187 val_loss=1.53823 val_ce=1.53823 val_mIoU=0.28062 best_epoch=13
+epoch=15/50 train_loss=0.13649 val_loss=0.23086 val_ce=0.23086 val_mIoU=0.36275 best_epoch=15
+epoch=16/50 train_loss=0.13068 val_loss=0.22356 val_ce=0.22356 val_mIoU=0.38513 best_epoch=16
+epoch=17/50 train_loss=0.12831 val_loss=0.22570 val_ce=0.22570 val_mIoU=0.40044 best_epoch=16
+epoch=18/50 train_loss=0.12329 val_loss=0.21402 val_ce=0.21402 val_mIoU=0.38660 best_epoch=18
+epoch=19/50 train_loss=0.12102 val_loss=0.22273 val_ce=0.22273 val_mIoU=0.40159 best_epoch=18
+epoch=20/50 train_loss=0.11887 val_loss=0.22816 val_ce=0.22816 val_mIoU=0.38535 best_epoch=18
+epoch=21/50 train_loss=0.11693 val_loss=0.22681 val_ce=0.22681 val_mIoU=0.37052 best_epoch=18
+epoch=22/50 train_loss=0.11503 val_loss=0.22708 val_ce=0.22708 val_mIoU=0.37050 best_epoch=18
+epoch=23/50 train_loss=0.13309 val_loss=0.97890 val_ce=0.97890 val_mIoU=0.11572 best_epoch=18
+epoch=24/50 train_loss=0.16883 val_loss=0.21940 val_ce=0.21940 val_mIoU=0.36308 best_epoch=18
+epoch=25/50 train_loss=0.11952 val_loss=0.21538 val_ce=0.21538 val_mIoU=0.39498 best_epoch=18
+epoch=26/50 train_loss=0.11100 val_loss=0.21601 val_ce=0.21601 val_mIoU=0.37928 best_epoch=18
+epoch=27/50 train_loss=0.12371 val_loss=0.22363 val_ce=0.22363 val_mIoU=0.37313 best_epoch=18
+epoch=28/50 train_loss=0.10720 val_loss=0.27574 val_ce=0.27574 val_mIoU=0.32818 best_epoch=18
+epoch=29/50 train_loss=0.10762 val_loss=0.21974 val_ce=0.21974 val_mIoU=0.38247 best_epoch=18
+epoch=30/50 train_loss=0.10183 val_loss=0.22246 val_ce=0.22246 val_mIoU=0.39679 best_epoch=18
+epoch=31/50 train_loss=0.09919 val_loss=0.23187 val_ce=0.23187 val_mIoU=0.39434 best_epoch=18
+epoch=32/50 train_loss=0.09739 val_loss=0.23619 val_ce=0.23619 val_mIoU=0.38633 best_epoch=18
+epoch=33/50 train_loss=0.09538 val_loss=0.22978 val_ce=0.22978 val_mIoU=0.40437 best_epoch=18
+epoch=34/50 train_loss=0.09401 val_loss=0.23480 val_ce=0.23480 val_mIoU=0.39073 best_epoch=18
+epoch=35/50 train_loss=0.09202 val_loss=0.24152 val_ce=0.24152 val_mIoU=0.39389 best_epoch=18
+epoch=36/50 train_loss=0.09096 val_loss=0.23614 val_ce=0.23614 val_mIoU=0.40101 best_epoch=18
+epoch=37/50 train_loss=0.09215 val_loss=0.23498 val_ce=0.23498 val_mIoU=0.41569 best_epoch=18
+epoch=38/50 train_loss=0.08882 val_loss=0.23527 val_ce=0.23527 val_mIoU=0.41011 best_epoch=18
+epoch=39/50 train_loss=0.08658 val_loss=0.24860 val_ce=0.24860 val_mIoU=0.40473 best_epoch=18
+epoch=40/50 train_loss=0.09108 val_loss=0.25879 val_ce=0.25879 val_mIoU=0.37352 best_epoch=18
+epoch=41/50 train_loss=0.09168 val_loss=0.24819 val_ce=0.24819 val_mIoU=0.40623 best_epoch=18
+epoch=42/50 train_loss=0.08284 val_loss=0.25576 val_ce=0.25576 val_mIoU=0.40497 best_epoch=18
+epoch=43/50 train_loss=0.08243 val_loss=0.24929 val_ce=0.24929 val_mIoU=0.40668 best_epoch=18
+epoch=44/50 train_loss=0.07859 val_loss=0.28840 val_ce=0.28840 val_mIoU=0.32659 best_epoch=18
+epoch=45/50 train_loss=0.12977 val_loss=0.23262 val_ce=0.23262 val_mIoU=0.41435 best_epoch=18
+epoch=46/50 train_loss=0.08661 val_loss=0.23390 val_ce=0.23390 val_mIoU=0.41775 best_epoch=18
+epoch=47/50 train_loss=0.08113 val_loss=0.24587 val_ce=0.24587 val_mIoU=0.41287 best_epoch=18
+epoch=48/50 train_loss=0.07757 val_loss=0.26256 val_ce=0.26256 val_mIoU=0.40908 best_epoch=18
+epoch=49/50 train_loss=0.07465 val_loss=0.25724 val_ce=0.25724 val_mIoU=0.41073 best_epoch=18
+epoch=50/50 train_loss=0.07958 val_loss=0.26116 val_ce=0.26116 val_mIoU=0.40725 best_epoch=18
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/home/user/SolarVortex/Segmentation/results/runs/deeplabv3plus/lite-repeat-ce-b8-seed123' --eval-split test
+TRAIN_EXIT_STATUS deeplabv3plus ce seed=123 status=0
+[Validation: deeplabv3plus / ce / seed 123]
+val: EL-29 mIoU=0.3866035664244523 Dice=0.47127031058082025
+Saved report: /home/user/SolarVortex/Segmentation/results/runs/deeplabv3plus/lite-repeat-ce-b8-seed123/evaluation/val-20261218T034134897253Z
+VALIDATION_EXIT_STATUS deeplabv3plus ce seed=123 status=0
+Archived results: /home/user/SolarVortex/Segmentation_Lite/baselines/results/lite-repeats-split42/deeplabv3plus/lite-repeat-ce-b8-seed123
+Full history JSON, prediction masks and checkpoints remain in results/runs/deeplabv3plus/lite-repeat-ce-b8-seed123.
+
+[Training: deeplabv3plus / ce-dice / seed 123]
+WARNING: train: EL-29 classes without ground-truth pixels: belt_mark
+WARNING: val: EL-29 classes without ground-truth pixels: text, clamp, meas_artifact, sp_mono_halfcut
+WARNING: test: EL-29 classes without ground-truth pixels: clamp, crack_rbn_edge, rings, dead_cell, corrosion_rbn, belt_mark, meas_artifact, sp_mono_halfcut, corrosion_cell, brightening
+WARNING: test: EL-10 groups without ground-truth pixels: corrosion
+Run directory: /home/user/SolarVortex/Segmentation/results/runs/deeplabv3plus/lite-repeat-cedice-b8-seed123
+epoch=1/50 train_loss=2.06664 val_loss=1.32437 val_ce=0.55490 val_mIoU=0.14198 best_epoch=1
+epoch=2/50 train_loss=1.15798 val_loss=1.08752 val_ce=0.40912 val_mIoU=0.18940 best_epoch=2
+epoch=3/50 train_loss=0.94363 val_loss=1.01051 val_ce=0.37475 val_mIoU=0.21705 best_epoch=3
+epoch=4/50 train_loss=0.86148 val_loss=0.95323 val_ce=0.33737 val_mIoU=0.26135 best_epoch=4
+epoch=5/50 train_loss=0.76290 val_loss=0.90727 val_ce=0.32022 val_mIoU=0.30454 best_epoch=5
+epoch=6/50 train_loss=0.70330 val_loss=0.85995 val_ce=0.29411 val_mIoU=0.31968 best_epoch=6
+epoch=7/50 train_loss=0.69029 val_loss=0.85564 val_ce=0.29160 val_mIoU=0.34197 best_epoch=7
+epoch=8/50 train_loss=0.64171 val_loss=0.84004 val_ce=0.29136 val_mIoU=0.33703 best_epoch=8
+epoch=9/50 train_loss=0.60465 val_loss=0.82458 val_ce=0.28243 val_mIoU=0.34031 best_epoch=9
+epoch=10/50 train_loss=0.57711 val_loss=0.79105 val_ce=0.26509 val_mIoU=0.36382 best_epoch=10
+epoch=11/50 train_loss=0.56307 val_loss=0.82773 val_ce=0.29497 val_mIoU=0.35668 best_epoch=10
+epoch=12/50 train_loss=0.53925 val_loss=0.75823 val_ce=0.24478 val_mIoU=0.36866 best_epoch=12
+epoch=13/50 train_loss=0.52907 val_loss=0.75214 val_ce=0.24673 val_mIoU=0.36896 best_epoch=12
+epoch=14/50 train_loss=0.51885 val_loss=1.22860 val_ce=0.57424 val_mIoU=0.20888 best_epoch=12
+epoch=15/50 train_loss=0.55988 val_loss=0.74479 val_ce=0.24802 val_mIoU=0.39864 best_epoch=12
+epoch=16/50 train_loss=0.51757 val_loss=0.72929 val_ce=0.24308 val_mIoU=0.39639 best_epoch=16
+epoch=17/50 train_loss=0.49142 val_loss=0.72110 val_ce=0.23951 val_mIoU=0.40916 best_epoch=17
+epoch=18/50 train_loss=0.47867 val_loss=0.71995 val_ce=0.23941 val_mIoU=0.41926 best_epoch=18
+epoch=19/50 train_loss=0.46779 val_loss=0.71730 val_ce=0.24486 val_mIoU=0.42934 best_epoch=18
+epoch=20/50 train_loss=0.46111 val_loss=0.71010 val_ce=0.23990 val_mIoU=0.41910 best_epoch=18
+epoch=21/50 train_loss=0.45745 val_loss=0.73005 val_ce=0.24798 val_mIoU=0.40736 best_epoch=18
+epoch=22/50 train_loss=0.44806 val_loss=0.71650 val_ce=0.24599 val_mIoU=0.42076 best_epoch=18
+epoch=23/50 train_loss=0.43990 val_loss=0.84144 val_ce=0.34521 val_mIoU=0.40324 best_epoch=18
+epoch=24/50 train_loss=0.43722 val_loss=0.71054 val_ce=0.24597 val_mIoU=0.41654 best_epoch=18
+epoch=25/50 train_loss=0.42077 val_loss=0.71304 val_ce=0.25513 val_mIoU=0.42640 best_epoch=18
+epoch=26/50 train_loss=0.41836 val_loss=0.70888 val_ce=0.25285 val_mIoU=0.43971 best_epoch=18
+epoch=27/50 train_loss=0.44346 val_loss=0.73735 val_ce=0.26417 val_mIoU=0.42408 best_epoch=18
+epoch=28/50 train_loss=0.41033 val_loss=0.72983 val_ce=0.26602 val_mIoU=0.41260 best_epoch=18
+epoch=29/50 train_loss=0.39890 val_loss=0.72555 val_ce=0.26069 val_mIoU=0.40981 best_epoch=18
+epoch=30/50 train_loss=0.40008 val_loss=0.70345 val_ce=0.24895 val_mIoU=0.44041 best_epoch=18
+epoch=31/50 train_loss=0.39133 val_loss=0.71927 val_ce=0.26608 val_mIoU=0.42780 best_epoch=18
+epoch=32/50 train_loss=0.38829 val_loss=0.71884 val_ce=0.26450 val_mIoU=0.42002 best_epoch=18
+epoch=33/50 train_loss=0.38381 val_loss=0.71879 val_ce=0.26925 val_mIoU=0.42526 best_epoch=18
+epoch=34/50 train_loss=0.38015 val_loss=0.73568 val_ce=0.27731 val_mIoU=0.40663 best_epoch=18
+epoch=35/50 train_loss=0.37522 val_loss=0.72184 val_ce=0.26918 val_mIoU=0.41583 best_epoch=18
+epoch=36/50 train_loss=0.36152 val_loss=0.73466 val_ce=0.27815 val_mIoU=0.41715 best_epoch=18
+epoch=37/50 train_loss=0.36281 val_loss=0.72474 val_ce=0.27671 val_mIoU=0.43273 best_epoch=18
+epoch=38/50 train_loss=0.36383 val_loss=0.73947 val_ce=0.28605 val_mIoU=0.42183 best_epoch=18
+epoch=39/50 train_loss=0.35310 val_loss=0.76477 val_ce=0.30407 val_mIoU=0.40676 best_epoch=18
+epoch=40/50 train_loss=0.34844 val_loss=0.72123 val_ce=0.27059 val_mIoU=0.41587 best_epoch=18
+epoch=41/50 train_loss=0.34191 val_loss=0.71923 val_ce=0.27285 val_mIoU=0.44591 best_epoch=18
+epoch=42/50 train_loss=0.34414 val_loss=0.73721 val_ce=0.28718 val_mIoU=0.42496 best_epoch=18
+epoch=43/50 train_loss=0.34284 val_loss=0.74435 val_ce=0.28715 val_mIoU=0.41570 best_epoch=18
+epoch=44/50 train_loss=0.33824 val_loss=0.74524 val_ce=0.29375 val_mIoU=0.41255 best_epoch=18
+epoch=45/50 train_loss=0.33320 val_loss=0.72652 val_ce=0.28427 val_mIoU=0.43063 best_epoch=18
+epoch=46/50 train_loss=0.32758 val_loss=0.73126 val_ce=0.28174 val_mIoU=0.41603 best_epoch=18
+epoch=47/50 train_loss=0.32277 val_loss=0.73206 val_ce=0.28734 val_mIoU=0.42610 best_epoch=18
+epoch=48/50 train_loss=0.32684 val_loss=0.76934 val_ce=0.31456 val_mIoU=0.41630 best_epoch=18
+epoch=49/50 train_loss=0.31655 val_loss=0.74141 val_ce=0.28937 val_mIoU=0.42721 best_epoch=18
+epoch=50/50 train_loss=0.31664 val_loss=0.73543 val_ce=0.29376 val_mIoU=0.43122 best_epoch=18
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/home/user/SolarVortex/Segmentation/results/runs/deeplabv3plus/lite-repeat-cedice-b8-seed123' --eval-split test
+TRAIN_EXIT_STATUS deeplabv3plus ce-dice seed=123 status=0
+[Validation: deeplabv3plus / ce-dice / seed 123]
+val: EL-29 mIoU=0.41925925394654656 Dice=0.5150859466924405
+Saved report: /home/user/SolarVortex/Segmentation/results/runs/deeplabv3plus/lite-repeat-cedice-b8-seed123/evaluation/val-20261218T035924907285Z
+VALIDATION_EXIT_STATUS deeplabv3plus ce-dice seed=123 status=0
+Archived results: /home/user/SolarVortex/Segmentation_Lite/baselines/results/lite-repeats-split42/deeplabv3plus/lite-repeat-cedice-b8-seed123
+Full history JSON, prediction masks and checkpoints remain in results/runs/deeplabv3plus/lite-repeat-cedice-b8-seed123.
+
+[Training: segformer-b0 / ce / seed 7]
+WARNING: train: EL-29 classes without ground-truth pixels: belt_mark
+WARNING: val: EL-29 classes without ground-truth pixels: text, clamp, meas_artifact, sp_mono_halfcut
+WARNING: test: EL-29 classes without ground-truth pixels: clamp, crack_rbn_edge, rings, dead_cell, corrosion_rbn, belt_mark, meas_artifact, sp_mono_halfcut, corrosion_cell, brightening
+WARNING: test: EL-10 groups without ground-truth pixels: corrosion
+Run directory: /home/user/SolarVortex/Segmentation/results/runs/segformer-b0/lite-repeat-ce-b8-seed7
+epoch=1/50 train_loss=1.80016 val_loss=1.08914 val_ce=1.08914 val_mIoU=0.09599 best_epoch=1
+epoch=2/50 train_loss=0.84437 val_loss=0.61842 val_ce=0.61842 val_mIoU=0.11526 best_epoch=2
+epoch=3/50 train_loss=0.57292 val_loss=0.51702 val_ce=0.51702 val_mIoU=0.12717 best_epoch=3
+epoch=4/50 train_loss=0.45981 val_loss=0.46971 val_ce=0.46971 val_mIoU=0.14694 best_epoch=4
+epoch=5/50 train_loss=0.40259 val_loss=0.44343 val_ce=0.44343 val_mIoU=0.15949 best_epoch=5
+epoch=6/50 train_loss=0.35664 val_loss=0.41782 val_ce=0.41782 val_mIoU=0.16659 best_epoch=6
+epoch=7/50 train_loss=0.32775 val_loss=0.39769 val_ce=0.39769 val_mIoU=0.16703 best_epoch=7
+epoch=8/50 train_loss=0.30724 val_loss=0.38453 val_ce=0.38453 val_mIoU=0.16941 best_epoch=8
+epoch=9/50 train_loss=0.28909 val_loss=0.37939 val_ce=0.37939 val_mIoU=0.18455 best_epoch=9
+epoch=10/50 train_loss=0.27186 val_loss=0.35705 val_ce=0.35705 val_mIoU=0.18750 best_epoch=10
+epoch=11/50 train_loss=0.26979 val_loss=0.38003 val_ce=0.38003 val_mIoU=0.18755 best_epoch=10
+epoch=12/50 train_loss=0.24815 val_loss=0.34249 val_ce=0.34249 val_mIoU=0.19614 best_epoch=12
+epoch=13/50 train_loss=0.24162 val_loss=0.37170 val_ce=0.37170 val_mIoU=0.20325 best_epoch=12
+epoch=14/50 train_loss=0.24515 val_loss=0.32221 val_ce=0.32221 val_mIoU=0.21864 best_epoch=14
+epoch=15/50 train_loss=0.22720 val_loss=0.32744 val_ce=0.32744 val_mIoU=0.24478 best_epoch=14
+epoch=16/50 train_loss=0.21858 val_loss=0.31762 val_ce=0.31762 val_mIoU=0.24212 best_epoch=16
+epoch=17/50 train_loss=0.21438 val_loss=0.31572 val_ce=0.31572 val_mIoU=0.26072 best_epoch=17
+epoch=18/50 train_loss=0.21732 val_loss=0.31418 val_ce=0.31418 val_mIoU=0.24794 best_epoch=18
+epoch=19/50 train_loss=0.20380 val_loss=0.30395 val_ce=0.30395 val_mIoU=0.27175 best_epoch=19
+epoch=20/50 train_loss=0.19878 val_loss=0.30430 val_ce=0.30430 val_mIoU=0.27432 best_epoch=19
+epoch=21/50 train_loss=0.19668 val_loss=0.30277 val_ce=0.30277 val_mIoU=0.28621 best_epoch=21
+epoch=22/50 train_loss=0.19066 val_loss=0.30073 val_ce=0.30073 val_mIoU=0.27853 best_epoch=22
+epoch=23/50 train_loss=0.18849 val_loss=0.29184 val_ce=0.29184 val_mIoU=0.28941 best_epoch=23
+epoch=24/50 train_loss=0.18558 val_loss=0.29716 val_ce=0.29716 val_mIoU=0.28866 best_epoch=23
+epoch=25/50 train_loss=0.18333 val_loss=0.29831 val_ce=0.29831 val_mIoU=0.29234 best_epoch=23
+epoch=26/50 train_loss=0.18003 val_loss=0.28130 val_ce=0.28130 val_mIoU=0.32028 best_epoch=26
+epoch=27/50 train_loss=0.17723 val_loss=0.28412 val_ce=0.28412 val_mIoU=0.30256 best_epoch=26
+epoch=28/50 train_loss=0.18200 val_loss=0.29378 val_ce=0.29378 val_mIoU=0.29322 best_epoch=26
+epoch=29/50 train_loss=0.17226 val_loss=0.28154 val_ce=0.28154 val_mIoU=0.31420 best_epoch=26
+epoch=30/50 train_loss=0.17264 val_loss=0.28375 val_ce=0.28375 val_mIoU=0.30244 best_epoch=26
+epoch=31/50 train_loss=0.16628 val_loss=0.28383 val_ce=0.28383 val_mIoU=0.31168 best_epoch=26
+epoch=32/50 train_loss=0.16288 val_loss=0.27404 val_ce=0.27404 val_mIoU=0.32446 best_epoch=32
+epoch=33/50 train_loss=0.16038 val_loss=0.26612 val_ce=0.26612 val_mIoU=0.33295 best_epoch=33
+epoch=34/50 train_loss=0.19000 val_loss=0.28292 val_ce=0.28292 val_mIoU=0.30778 best_epoch=33
+epoch=35/50 train_loss=0.16823 val_loss=0.27553 val_ce=0.27553 val_mIoU=0.32298 best_epoch=33
+epoch=36/50 train_loss=0.15730 val_loss=0.27130 val_ce=0.27130 val_mIoU=0.33574 best_epoch=33
+epoch=37/50 train_loss=0.15555 val_loss=0.26510 val_ce=0.26510 val_mIoU=0.33178 best_epoch=37
+epoch=38/50 train_loss=0.15387 val_loss=0.27120 val_ce=0.27120 val_mIoU=0.33454 best_epoch=37
+epoch=39/50 train_loss=0.15214 val_loss=0.26937 val_ce=0.26937 val_mIoU=0.32143 best_epoch=37
+epoch=40/50 train_loss=0.15140 val_loss=0.26497 val_ce=0.26497 val_mIoU=0.33028 best_epoch=40
+epoch=41/50 train_loss=0.14959 val_loss=0.26391 val_ce=0.26391 val_mIoU=0.31892 best_epoch=41
+epoch=42/50 train_loss=0.14787 val_loss=0.25734 val_ce=0.25734 val_mIoU=0.33815 best_epoch=42
+epoch=43/50 train_loss=0.14628 val_loss=0.26551 val_ce=0.26551 val_mIoU=0.34178 best_epoch=42
+epoch=44/50 train_loss=0.14624 val_loss=0.26360 val_ce=0.26360 val_mIoU=0.32721 best_epoch=42
+epoch=45/50 train_loss=0.14475 val_loss=0.25985 val_ce=0.25985 val_mIoU=0.34225 best_epoch=42
+epoch=46/50 train_loss=0.14377 val_loss=0.26285 val_ce=0.26285 val_mIoU=0.32749 best_epoch=42
+epoch=47/50 train_loss=0.15250 val_loss=0.40040 val_ce=0.40040 val_mIoU=0.25572 best_epoch=42
+epoch=48/50 train_loss=0.15060 val_loss=0.26174 val_ce=0.26174 val_mIoU=0.31346 best_epoch=42
+epoch=49/50 train_loss=0.14043 val_loss=0.25123 val_ce=0.25123 val_mIoU=0.32520 best_epoch=49
+epoch=50/50 train_loss=0.13782 val_loss=0.25536 val_ce=0.25536 val_mIoU=0.32989 best_epoch=49
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/home/user/SolarVortex/Segmentation/results/runs/segformer-b0/lite-repeat-ce-b8-seed7' --eval-split test
+TRAIN_EXIT_STATUS segformer-b0 ce seed=7 status=0
+[Validation: segformer-b0 / ce / seed 7]
+val: EL-29 mIoU=0.3251968984423975 Dice=0.4076331261127997
+Saved report: /home/user/SolarVortex/Segmentation/results/runs/segformer-b0/lite-repeat-ce-b8-seed7/evaluation/val-20261218T041322592328Z
+VALIDATION_EXIT_STATUS segformer-b0 ce seed=7 status=0
+Archived results: /home/user/SolarVortex/Segmentation_Lite/baselines/results/lite-repeats-split42/segformer-b0/lite-repeat-ce-b8-seed7
+Full history JSON, prediction masks and checkpoints remain in results/runs/segformer-b0/lite-repeat-ce-b8-seed7.
+
+[Training: segformer-b0 / ce-dice / seed 7]
+WARNING: train: EL-29 classes without ground-truth pixels: belt_mark
+WARNING: val: EL-29 classes without ground-truth pixels: text, clamp, meas_artifact, sp_mono_halfcut
+WARNING: test: EL-29 classes without ground-truth pixels: clamp, crack_rbn_edge, rings, dead_cell, corrosion_rbn, belt_mark, meas_artifact, sp_mono_halfcut, corrosion_cell, brightening
+WARNING: test: EL-10 groups without ground-truth pixels: corrosion
+Run directory: /home/user/SolarVortex/Segmentation/results/runs/segformer-b0/lite-repeat-cedice-b8-seed7
+epoch=1/50 train_loss=2.71572 val_loss=2.01927 val_ce=1.13112 val_mIoU=0.11061 best_epoch=1
+epoch=2/50 train_loss=1.70931 val_loss=1.42983 val_ce=0.61671 val_mIoU=0.13213 best_epoch=2
+epoch=3/50 train_loss=1.36551 val_loss=1.31000 val_ce=0.53889 val_mIoU=0.14764 best_epoch=3
+epoch=4/50 train_loss=1.22069 val_loss=1.18390 val_ce=0.45188 val_mIoU=0.16270 best_epoch=4
+epoch=5/50 train_loss=1.13044 val_loss=1.13990 val_ce=0.43297 val_mIoU=0.17450 best_epoch=5
+epoch=6/50 train_loss=1.05118 val_loss=1.08867 val_ce=0.39828 val_mIoU=0.17774 best_epoch=6
+epoch=7/50 train_loss=0.99952 val_loss=1.05506 val_ce=0.38435 val_mIoU=0.19303 best_epoch=7
+epoch=8/50 train_loss=0.96101 val_loss=1.03799 val_ce=0.37796 val_mIoU=0.18944 best_epoch=8
+epoch=9/50 train_loss=0.92699 val_loss=1.02612 val_ce=0.37461 val_mIoU=0.22297 best_epoch=9
+epoch=10/50 train_loss=0.89259 val_loss=1.00018 val_ce=0.36332 val_mIoU=0.23675 best_epoch=10
+epoch=11/50 train_loss=0.89367 val_loss=0.99012 val_ce=0.35998 val_mIoU=0.25788 best_epoch=11
+epoch=12/50 train_loss=0.83678 val_loss=0.97889 val_ce=0.35314 val_mIoU=0.25281 best_epoch=12
+epoch=13/50 train_loss=0.82332 val_loss=1.00564 val_ce=0.36867 val_mIoU=0.24293 best_epoch=12
+epoch=14/50 train_loss=0.81242 val_loss=0.92945 val_ce=0.32902 val_mIoU=0.29786 best_epoch=14
+epoch=15/50 train_loss=0.78473 val_loss=0.92855 val_ce=0.32659 val_mIoU=0.29648 best_epoch=15
+epoch=16/50 train_loss=0.76556 val_loss=0.92969 val_ce=0.33337 val_mIoU=0.30057 best_epoch=15
+epoch=17/50 train_loss=0.75097 val_loss=0.91222 val_ce=0.32504 val_mIoU=0.31548 best_epoch=17
+epoch=18/50 train_loss=0.73549 val_loss=0.91411 val_ce=0.32172 val_mIoU=0.29993 best_epoch=18
+epoch=19/50 train_loss=0.71950 val_loss=0.89955 val_ce=0.31225 val_mIoU=0.29671 best_epoch=19
+epoch=20/50 train_loss=0.70875 val_loss=0.88909 val_ce=0.30951 val_mIoU=0.31611 best_epoch=20
+epoch=21/50 train_loss=0.70266 val_loss=0.88317 val_ce=0.31245 val_mIoU=0.32295 best_epoch=20
+epoch=22/50 train_loss=0.68527 val_loss=0.87467 val_ce=0.30487 val_mIoU=0.32651 best_epoch=22
+epoch=23/50 train_loss=0.68218 val_loss=0.89283 val_ce=0.31814 val_mIoU=0.31018 best_epoch=22
+epoch=24/50 train_loss=0.66765 val_loss=0.86299 val_ce=0.29800 val_mIoU=0.33055 best_epoch=24
+epoch=25/50 train_loss=0.66237 val_loss=0.86088 val_ce=0.29840 val_mIoU=0.32260 best_epoch=24
+epoch=26/50 train_loss=0.65519 val_loss=0.87820 val_ce=0.31590 val_mIoU=0.30504 best_epoch=24
+epoch=27/50 train_loss=0.65398 val_loss=0.85341 val_ce=0.29667 val_mIoU=0.31735 best_epoch=27
+epoch=28/50 train_loss=0.63152 val_loss=0.84064 val_ce=0.29097 val_mIoU=0.32438 best_epoch=28
+epoch=29/50 train_loss=0.62391 val_loss=0.83924 val_ce=0.28295 val_mIoU=0.31527 best_epoch=29
+epoch=30/50 train_loss=0.61187 val_loss=0.83075 val_ce=0.27931 val_mIoU=0.31519 best_epoch=30
+epoch=31/50 train_loss=0.60487 val_loss=0.83157 val_ce=0.28649 val_mIoU=0.31317 best_epoch=30
+epoch=32/50 train_loss=0.60491 val_loss=0.81505 val_ce=0.27544 val_mIoU=0.32950 best_epoch=32
+epoch=33/50 train_loss=0.59381 val_loss=0.83385 val_ce=0.28260 val_mIoU=0.31084 best_epoch=32
+epoch=34/50 train_loss=0.59210 val_loss=0.80737 val_ce=0.27229 val_mIoU=0.33147 best_epoch=34
+epoch=35/50 train_loss=0.58472 val_loss=0.80407 val_ce=0.27417 val_mIoU=0.33933 best_epoch=34
+epoch=36/50 train_loss=0.58209 val_loss=0.80227 val_ce=0.27638 val_mIoU=0.36854 best_epoch=34
+epoch=37/50 train_loss=0.57681 val_loss=0.78581 val_ce=0.25989 val_mIoU=0.35766 best_epoch=37
+epoch=38/50 train_loss=0.56918 val_loss=0.78326 val_ce=0.25980 val_mIoU=0.36244 best_epoch=38
+epoch=39/50 train_loss=0.56427 val_loss=0.77153 val_ce=0.25409 val_mIoU=0.36763 best_epoch=39
+epoch=40/50 train_loss=0.56074 val_loss=0.76583 val_ce=0.25108 val_mIoU=0.36724 best_epoch=40
+epoch=41/50 train_loss=0.55750 val_loss=0.79397 val_ce=0.27309 val_mIoU=0.35610 best_epoch=40
+epoch=42/50 train_loss=0.55141 val_loss=0.77430 val_ce=0.25767 val_mIoU=0.38141 best_epoch=40
+epoch=43/50 train_loss=0.54886 val_loss=0.77355 val_ce=0.26180 val_mIoU=0.38391 best_epoch=40
+epoch=44/50 train_loss=0.54657 val_loss=0.77518 val_ce=0.25831 val_mIoU=0.36961 best_epoch=40
+epoch=45/50 train_loss=0.53789 val_loss=0.76362 val_ce=0.25429 val_mIoU=0.37896 best_epoch=40
+epoch=46/50 train_loss=0.53822 val_loss=0.75949 val_ce=0.25602 val_mIoU=0.37692 best_epoch=40
+epoch=47/50 train_loss=0.53994 val_loss=0.76968 val_ce=0.26029 val_mIoU=0.39007 best_epoch=40
+epoch=48/50 train_loss=0.52949 val_loss=0.77222 val_ce=0.26388 val_mIoU=0.37819 best_epoch=40
+epoch=49/50 train_loss=0.52298 val_loss=0.76247 val_ce=0.25481 val_mIoU=0.38304 best_epoch=40
+epoch=50/50 train_loss=0.51919 val_loss=0.77026 val_ce=0.26496 val_mIoU=0.40076 best_epoch=40
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/home/user/SolarVortex/Segmentation/results/runs/segformer-b0/lite-repeat-cedice-b8-seed7' --eval-split test
+TRAIN_EXIT_STATUS segformer-b0 ce-dice seed=7 status=0
+[Validation: segformer-b0 / ce-dice / seed 7]
+val: EL-29 mIoU=0.36723530257104614 Dice=0.4555732195330923
+Saved report: /home/user/SolarVortex/Segmentation/results/runs/segformer-b0/lite-repeat-cedice-b8-seed7/evaluation/val-20261218T042940224100Z
+VALIDATION_EXIT_STATUS segformer-b0 ce-dice seed=7 status=0
+Archived results: /home/user/SolarVortex/Segmentation_Lite/baselines/results/lite-repeats-split42/segformer-b0/lite-repeat-cedice-b8-seed7
+Full history JSON, prediction masks and checkpoints remain in results/runs/segformer-b0/lite-repeat-cedice-b8-seed7.
+
+[Training: segformer-b0 / ce / seed 123]
+WARNING: train: EL-29 classes without ground-truth pixels: belt_mark
+WARNING: val: EL-29 classes without ground-truth pixels: text, clamp, meas_artifact, sp_mono_halfcut
+WARNING: test: EL-29 classes without ground-truth pixels: clamp, crack_rbn_edge, rings, dead_cell, corrosion_rbn, belt_mark, meas_artifact, sp_mono_halfcut, corrosion_cell, brightening
+WARNING: test: EL-10 groups without ground-truth pixels: corrosion
+Run directory: /home/user/SolarVortex/Segmentation/results/runs/segformer-b0/lite-repeat-ce-b8-seed123
+epoch=1/50 train_loss=1.66686 val_loss=1.00536 val_ce=1.00536 val_mIoU=0.10239 best_epoch=1
+epoch=2/50 train_loss=0.79786 val_loss=0.64658 val_ce=0.64658 val_mIoU=0.12021 best_epoch=2
+epoch=3/50 train_loss=0.56138 val_loss=0.56463 val_ce=0.56463 val_mIoU=0.12942 best_epoch=3
+epoch=4/50 train_loss=0.45315 val_loss=0.50679 val_ce=0.50679 val_mIoU=0.15149 best_epoch=4
+epoch=5/50 train_loss=0.39524 val_loss=0.44390 val_ce=0.44390 val_mIoU=0.15102 best_epoch=5
+epoch=6/50 train_loss=0.35116 val_loss=0.42792 val_ce=0.42792 val_mIoU=0.15200 best_epoch=6
+epoch=7/50 train_loss=0.34317 val_loss=0.40192 val_ce=0.40192 val_mIoU=0.16120 best_epoch=7
+epoch=8/50 train_loss=0.31272 val_loss=0.39632 val_ce=0.39632 val_mIoU=0.17280 best_epoch=8
+epoch=9/50 train_loss=0.29360 val_loss=0.38261 val_ce=0.38261 val_mIoU=0.17504 best_epoch=9
+epoch=10/50 train_loss=0.28771 val_loss=0.36965 val_ce=0.36965 val_mIoU=0.18195 best_epoch=10
+epoch=11/50 train_loss=0.26553 val_loss=0.35362 val_ce=0.35362 val_mIoU=0.19472 best_epoch=11
+epoch=12/50 train_loss=0.25242 val_loss=0.35071 val_ce=0.35071 val_mIoU=0.20409 best_epoch=12
+epoch=13/50 train_loss=0.24522 val_loss=0.34990 val_ce=0.34990 val_mIoU=0.19628 best_epoch=13
+epoch=14/50 train_loss=0.24101 val_loss=0.35668 val_ce=0.35668 val_mIoU=0.21252 best_epoch=13
+epoch=15/50 train_loss=0.23237 val_loss=0.32258 val_ce=0.32258 val_mIoU=0.24329 best_epoch=15
+epoch=16/50 train_loss=0.21850 val_loss=0.31849 val_ce=0.31849 val_mIoU=0.23924 best_epoch=16
+epoch=17/50 train_loss=0.21259 val_loss=0.31225 val_ce=0.31225 val_mIoU=0.26645 best_epoch=17
+epoch=18/50 train_loss=0.20940 val_loss=0.30832 val_ce=0.30832 val_mIoU=0.25742 best_epoch=18
+epoch=19/50 train_loss=0.20167 val_loss=0.29834 val_ce=0.29834 val_mIoU=0.27671 best_epoch=19
+epoch=20/50 train_loss=0.19674 val_loss=0.29473 val_ce=0.29473 val_mIoU=0.26695 best_epoch=20
+epoch=21/50 train_loss=0.19383 val_loss=0.29388 val_ce=0.29388 val_mIoU=0.29003 best_epoch=21
+epoch=22/50 train_loss=0.18956 val_loss=0.29181 val_ce=0.29181 val_mIoU=0.28359 best_epoch=22
+epoch=23/50 train_loss=0.18722 val_loss=0.28726 val_ce=0.28726 val_mIoU=0.28598 best_epoch=23
+epoch=24/50 train_loss=0.18625 val_loss=0.28396 val_ce=0.28396 val_mIoU=0.29884 best_epoch=24
+epoch=25/50 train_loss=0.17614 val_loss=0.28233 val_ce=0.28233 val_mIoU=0.30601 best_epoch=25
+epoch=26/50 train_loss=0.17484 val_loss=0.27692 val_ce=0.27692 val_mIoU=0.31456 best_epoch=26
+epoch=27/50 train_loss=0.18197 val_loss=0.27600 val_ce=0.27600 val_mIoU=0.32360 best_epoch=27
+epoch=28/50 train_loss=0.16940 val_loss=0.28170 val_ce=0.28170 val_mIoU=0.31817 best_epoch=27
+epoch=29/50 train_loss=0.16690 val_loss=0.27161 val_ce=0.27161 val_mIoU=0.32887 best_epoch=29
+epoch=30/50 train_loss=0.16452 val_loss=0.26277 val_ce=0.26277 val_mIoU=0.31630 best_epoch=30
+epoch=31/50 train_loss=0.16150 val_loss=0.26314 val_ce=0.26314 val_mIoU=0.34328 best_epoch=30
+epoch=32/50 train_loss=0.19136 val_loss=0.26602 val_ce=0.26602 val_mIoU=0.32259 best_epoch=30
+epoch=33/50 train_loss=0.16366 val_loss=0.26187 val_ce=0.26187 val_mIoU=0.32557 best_epoch=33
+epoch=34/50 train_loss=0.15791 val_loss=0.26581 val_ce=0.26581 val_mIoU=0.32347 best_epoch=33
+epoch=35/50 train_loss=0.15590 val_loss=0.26699 val_ce=0.26699 val_mIoU=0.30974 best_epoch=33
+epoch=36/50 train_loss=0.15377 val_loss=0.26074 val_ce=0.26074 val_mIoU=0.33789 best_epoch=36
+epoch=37/50 train_loss=0.15492 val_loss=0.25546 val_ce=0.25546 val_mIoU=0.33464 best_epoch=37
+epoch=38/50 train_loss=0.15392 val_loss=0.25842 val_ce=0.25842 val_mIoU=0.33651 best_epoch=37
+epoch=39/50 train_loss=0.15009 val_loss=0.25417 val_ce=0.25417 val_mIoU=0.31830 best_epoch=39
+epoch=40/50 train_loss=0.14824 val_loss=0.25844 val_ce=0.25844 val_mIoU=0.31529 best_epoch=39
+epoch=41/50 train_loss=0.14659 val_loss=0.25091 val_ce=0.25091 val_mIoU=0.33112 best_epoch=41
+epoch=42/50 train_loss=0.14434 val_loss=0.25696 val_ce=0.25696 val_mIoU=0.31904 best_epoch=41
+epoch=43/50 train_loss=0.14470 val_loss=0.24611 val_ce=0.24611 val_mIoU=0.34077 best_epoch=43
+epoch=44/50 train_loss=0.14723 val_loss=0.25378 val_ce=0.25378 val_mIoU=0.33027 best_epoch=43
+epoch=45/50 train_loss=0.14298 val_loss=0.25852 val_ce=0.25852 val_mIoU=0.32399 best_epoch=43
+epoch=46/50 train_loss=0.14196 val_loss=0.25091 val_ce=0.25091 val_mIoU=0.33927 best_epoch=43
+epoch=47/50 train_loss=0.14051 val_loss=0.25518 val_ce=0.25518 val_mIoU=0.33831 best_epoch=43
+epoch=48/50 train_loss=0.13936 val_loss=0.26324 val_ce=0.26324 val_mIoU=0.31735 best_epoch=43
+epoch=49/50 train_loss=0.15872 val_loss=0.25016 val_ce=0.25016 val_mIoU=0.33707 best_epoch=43
+epoch=50/50 train_loss=0.13755 val_loss=0.24335 val_ce=0.24335 val_mIoU=0.34616 best_epoch=50
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/home/user/SolarVortex/Segmentation/results/runs/segformer-b0/lite-repeat-ce-b8-seed123' --eval-split test
+TRAIN_EXIT_STATUS segformer-b0 ce seed=123 status=0
+[Validation: segformer-b0 / ce / seed 123]
+val: EL-29 mIoU=0.3461641030498704 Dice=0.4291813005257775
+Saved report: /home/user/SolarVortex/Segmentation/results/runs/segformer-b0/lite-repeat-ce-b8-seed123/evaluation/val-20261218T044325756162Z
+VALIDATION_EXIT_STATUS segformer-b0 ce seed=123 status=0
+Archived results: /home/user/SolarVortex/Segmentation_Lite/baselines/results/lite-repeats-split42/segformer-b0/lite-repeat-ce-b8-seed123
+Full history JSON, prediction masks and checkpoints remain in results/runs/segformer-b0/lite-repeat-ce-b8-seed123.
+
+[Training: segformer-b0 / ce-dice / seed 123]
+WARNING: train: EL-29 classes without ground-truth pixels: belt_mark
+WARNING: val: EL-29 classes without ground-truth pixels: text, clamp, meas_artifact, sp_mono_halfcut
+WARNING: test: EL-29 classes without ground-truth pixels: clamp, crack_rbn_edge, rings, dead_cell, corrosion_rbn, belt_mark, meas_artifact, sp_mono_halfcut, corrosion_cell, brightening
+WARNING: test: EL-10 groups without ground-truth pixels: corrosion
+Run directory: /home/user/SolarVortex/Segmentation/results/runs/segformer-b0/lite-repeat-cedice-b8-seed123
+epoch=1/50 train_loss=2.59061 val_loss=1.88800 val_ce=1.01174 val_mIoU=0.10859 best_epoch=1
+epoch=2/50 train_loss=1.67892 val_loss=1.51632 val_ce=0.69877 val_mIoU=0.13268 best_epoch=2
+epoch=3/50 train_loss=1.34416 val_loss=1.31151 val_ce=0.54095 val_mIoU=0.15086 best_epoch=3
+epoch=4/50 train_loss=1.20828 val_loss=1.23155 val_ce=0.49135 val_mIoU=0.16459 best_epoch=4
+epoch=5/50 train_loss=1.12500 val_loss=1.13650 val_ce=0.42918 val_mIoU=0.17295 best_epoch=5
+epoch=6/50 train_loss=1.04619 val_loss=1.09682 val_ce=0.40816 val_mIoU=0.17189 best_epoch=6
+epoch=7/50 train_loss=1.01166 val_loss=1.07557 val_ce=0.39660 val_mIoU=0.19090 best_epoch=7
+epoch=8/50 train_loss=0.96619 val_loss=1.04956 val_ce=0.38319 val_mIoU=0.20272 best_epoch=8
+epoch=9/50 train_loss=0.91958 val_loss=1.02448 val_ce=0.37516 val_mIoU=0.22181 best_epoch=9
+epoch=10/50 train_loss=0.88578 val_loss=1.00756 val_ce=0.36498 val_mIoU=0.23874 best_epoch=10
+epoch=11/50 train_loss=0.86136 val_loss=0.98891 val_ce=0.35556 val_mIoU=0.23839 best_epoch=11
+epoch=12/50 train_loss=0.83313 val_loss=0.96483 val_ce=0.34412 val_mIoU=0.26023 best_epoch=12
+epoch=13/50 train_loss=0.81732 val_loss=0.95158 val_ce=0.33449 val_mIoU=0.26376 best_epoch=13
+epoch=14/50 train_loss=0.79238 val_loss=0.95844 val_ce=0.34547 val_mIoU=0.27122 best_epoch=13
+epoch=15/50 train_loss=0.77577 val_loss=0.94109 val_ce=0.33652 val_mIoU=0.28020 best_epoch=13
+epoch=16/50 train_loss=0.76174 val_loss=0.91366 val_ce=0.31494 val_mIoU=0.29191 best_epoch=16
+epoch=17/50 train_loss=0.73243 val_loss=0.91095 val_ce=0.32285 val_mIoU=0.30014 best_epoch=16
+epoch=18/50 train_loss=0.72463 val_loss=0.91711 val_ce=0.32719 val_mIoU=0.28746 best_epoch=16
+epoch=19/50 train_loss=0.71179 val_loss=0.88501 val_ce=0.30433 val_mIoU=0.30735 best_epoch=19
+epoch=20/50 train_loss=0.69691 val_loss=0.87023 val_ce=0.29812 val_mIoU=0.31475 best_epoch=20
+epoch=21/50 train_loss=0.68847 val_loss=0.87264 val_ce=0.30407 val_mIoU=0.32434 best_epoch=20
+epoch=22/50 train_loss=0.68023 val_loss=0.88208 val_ce=0.31199 val_mIoU=0.32005 best_epoch=20
+epoch=23/50 train_loss=0.66561 val_loss=0.86649 val_ce=0.30056 val_mIoU=0.32201 best_epoch=20
+epoch=24/50 train_loss=0.65989 val_loss=0.85720 val_ce=0.29520 val_mIoU=0.32217 best_epoch=24
+epoch=25/50 train_loss=0.64479 val_loss=0.84640 val_ce=0.29485 val_mIoU=0.32298 best_epoch=25
+epoch=26/50 train_loss=0.63879 val_loss=0.83810 val_ce=0.28768 val_mIoU=0.33067 best_epoch=26
+epoch=27/50 train_loss=0.63062 val_loss=0.84246 val_ce=0.29072 val_mIoU=0.33071 best_epoch=26
+epoch=28/50 train_loss=0.62155 val_loss=0.82912 val_ce=0.28484 val_mIoU=0.34100 best_epoch=28
+epoch=29/50 train_loss=0.61442 val_loss=0.82100 val_ce=0.28151 val_mIoU=0.34319 best_epoch=29
+epoch=30/50 train_loss=0.61075 val_loss=0.81442 val_ce=0.26998 val_mIoU=0.33302 best_epoch=30
+epoch=31/50 train_loss=0.59985 val_loss=0.81439 val_ce=0.27433 val_mIoU=0.34723 best_epoch=30
+epoch=32/50 train_loss=0.65226 val_loss=0.82856 val_ce=0.27876 val_mIoU=0.32244 best_epoch=30
+epoch=33/50 train_loss=0.59238 val_loss=0.81114 val_ce=0.26935 val_mIoU=0.33259 best_epoch=33
+epoch=34/50 train_loss=0.58637 val_loss=0.80560 val_ce=0.26739 val_mIoU=0.32437 best_epoch=34
+epoch=35/50 train_loss=0.58128 val_loss=0.79523 val_ce=0.26323 val_mIoU=0.32577 best_epoch=35
+epoch=36/50 train_loss=0.57310 val_loss=0.79143 val_ce=0.26361 val_mIoU=0.35322 best_epoch=35
+epoch=37/50 train_loss=0.57450 val_loss=0.78185 val_ce=0.26085 val_mIoU=0.37662 best_epoch=37
+epoch=38/50 train_loss=0.57120 val_loss=0.78435 val_ce=0.26212 val_mIoU=0.37497 best_epoch=37
+epoch=39/50 train_loss=0.56945 val_loss=0.77933 val_ce=0.25943 val_mIoU=0.38460 best_epoch=39
+epoch=40/50 train_loss=0.55935 val_loss=0.77971 val_ce=0.26092 val_mIoU=0.37096 best_epoch=39
+epoch=41/50 train_loss=0.55372 val_loss=0.76639 val_ce=0.25696 val_mIoU=0.38529 best_epoch=41
+epoch=42/50 train_loss=0.55162 val_loss=0.77107 val_ce=0.25739 val_mIoU=0.36503 best_epoch=41
+epoch=43/50 train_loss=0.54435 val_loss=0.76174 val_ce=0.25331 val_mIoU=0.39128 best_epoch=43
+epoch=44/50 train_loss=0.54963 val_loss=0.77073 val_ce=0.25882 val_mIoU=0.36776 best_epoch=43
+epoch=45/50 train_loss=0.54010 val_loss=0.78191 val_ce=0.27130 val_mIoU=0.36372 best_epoch=43
+epoch=46/50 train_loss=0.53413 val_loss=0.75932 val_ce=0.25333 val_mIoU=0.38220 best_epoch=43
+epoch=47/50 train_loss=0.53042 val_loss=0.77193 val_ce=0.26124 val_mIoU=0.37495 best_epoch=43
+epoch=48/50 train_loss=0.53115 val_loss=0.76906 val_ce=0.26308 val_mIoU=0.38900 best_epoch=43
+epoch=49/50 train_loss=0.52867 val_loss=0.76762 val_ce=0.25930 val_mIoU=0.39029 best_epoch=43
+epoch=50/50 train_loss=0.52789 val_loss=0.76253 val_ce=0.25804 val_mIoU=0.36525 best_epoch=43
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/home/user/SolarVortex/Segmentation/results/runs/segformer-b0/lite-repeat-cedice-b8-seed123' --eval-split test
+TRAIN_EXIT_STATUS segformer-b0 ce-dice seed=123 status=0
+[Validation: segformer-b0 / ce-dice / seed 123]
+val: EL-29 mIoU=0.3912800133669761 Dice=0.48716650696669983
+Saved report: /home/user/SolarVortex/Segmentation/results/runs/segformer-b0/lite-repeat-cedice-b8-seed123/evaluation/val-20261218T045942509329Z
+VALIDATION_EXIT_STATUS segformer-b0 ce-dice seed=123 status=0
+Archived results: /home/user/SolarVortex/Segmentation_Lite/baselines/results/lite-repeats-split42/segformer-b0/lite-repeat-cedice-b8-seed123
+Full history JSON, prediction masks and checkpoints remain in results/runs/segformer-b0/lite-repeat-cedice-b8-seed123.
+All 12 paired training and validation runs completed. No test-set evaluation was run.
