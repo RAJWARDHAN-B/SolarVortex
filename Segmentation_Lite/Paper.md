@@ -185,12 +185,12 @@ fusion mechanism in CAFUNet; the branch may also amplify normal texture. No
 controlled latency or memory measurement is yet available. The original
 `plain` variant and its checkpoint format remain unchanged.
 
-**Detail + context candidate, planned:** the `detail-context` variant keeps
+**Detail + context candidate:** the `detail-context` variant keeps
 the detail model and adds SolarUNet's local, dilated and row/column pooled
 context module at the stride-16 bottleneck, with 32 hidden channels. It has
 135,155 parameters. The hypothesis is that broader context may reduce
-confusion between defects and surrounding structures; validation is required
-and no improvement or efficiency claim is established.
+confusion between defects and surrounding structures. The validation results
+below show trade-offs; no controlled efficiency measurement is available.
 
 ### Run Details
 
@@ -206,9 +206,11 @@ new run directory. The saved configurations differ only in variant; dataset
 audits, recorded package versions and GPU match. Epoch 50 was selected by
 minimum validation CE and evaluated on validation only. The separately
 evaluated EL-29 and EL-10 metrics match the selected training epoch.
-One detail-context run is prepared with the same loss, seed, split, learning
-rate, batch size, epoch budget and checkpoint-selection rule; it has not yet
-been run on the server.
+The detail-context run also completed 50 epochs using the detail run's
+settings; their saved configurations differ only in variant. Dataset audits,
+recorded package versions and GPU match. Epoch 49 was selected by minimum
+validation CE and evaluated on validation only. The separately evaluated
+EL-29 and EL-10 metrics match the selected training epoch.
 
 ### Model Metrics
 
@@ -220,14 +222,16 @@ learning rate 0.00005; the other models used 0.0001.
 |---|---:|---:|---:|---:|---:|
 | SolarVortex Lite v1 | 100,902 | 0.3121 | 0.1910 | 18.92% | 16.28% |
 | SolarVortex Lite detail | 103,091 | 0.3199 | 0.2253 | 25.69% | 20.18% |
+| SolarVortex Lite detail + context | 135,155 | 0.3496 | 0.2366 | 24.84% | 30.95% |
 | U-Net/ResNet-34 | 24,434,157 | 0.3803 | 0.3496 | 47.00% | 27.36% |
 | DeepLabV3+ | 22,438,381 | 0.4605 | 0.3964 | 26.29% | 29.32% |
 | SegFormer-B0 | 3,721,597 | 0.3981 | 0.3445 | 32.39% | 26.70% |
 
 These are exploratory, single-seed validation results, not held-out test
-estimates. Both Lite variants have fewer parameters but lower defect mIoU,
-crack recall and crack precision than each baseline in this comparison. Lite
-v1's derived EL-10
+estimates. All three Lite variants have fewer parameters and lower defect
+mIoU and crack recall than each baseline in this comparison. Detail +
+context has higher crack precision than each baseline in this single-seed
+comparison. Lite v1's derived EL-10
 crack counts are 5,346 true positives, 27,495 false positives and 22,906
 false negatives; 17,643 of the false positives are labeled background.
 These are pixel counts, not counts of individual defects.
@@ -242,18 +246,27 @@ For the detail variant, derived crack counts are 7,259 true positives,
 positives labeled background. Crack precision and recall both improved over
 v1, although total false-positive crack pixels increased by 1,218.
 
-| Derived EL-10 defect | v1 IoU | Detail IoU |
-|---|---:|---:|
-| Crack | 0.0959 | 0.1274 |
-| Inactive | 0.0700 | 0.0813 |
-| Gridline | 0.0913 | 0.1551 |
-| Corrosion | 0.1419 | 0.1630 |
-| Surface anomaly | 0.2395 | 0.2192 |
-| Edge dark | 0.5074 | 0.6059 |
+| Derived EL-10 defect | v1 IoU | Detail IoU | Detail + context IoU |
+|---|---:|---:|---:|
+| Crack | 0.0959 | 0.1274 | 0.1598 |
+| Inactive | 0.0700 | 0.0813 | 0.1152 |
+| Gridline | 0.0913 | 0.1551 | 0.1289 |
+| Corrosion | 0.1419 | 0.1630 | 0.1698 |
+| Surface anomaly | 0.2395 | 0.2192 | 0.2768 |
+| Edge dark | 0.5074 | 0.6059 | 0.5689 |
 
 Despite the higher inactive IoU, inactive recall fell from 13.34% to
 11.62%; surface-anomaly recall fell from 28.74% to 24.88%. The detail
 run selected its final epoch, so convergence is not established.
+
+For detail + context, the derived crack counts are 7,017 true positives,
+15,654 false positives and 21,235 false negatives, including 11,020
+false positives on labeled background. Compared with detail alone, total
+false-positive crack pixels fell by 13,059 (45.48%) and precision increased,
+but crack recall fell from 25.69% to 24.84%. Gridline recall also fell from
+22.49% to 15.77%, while inactive and surface-anomaly IoUs increased.
+The selected epoch 49 is near the end of the budget and does not establish
+convergence.
 
 ### Graphs and Predictions
 
@@ -280,6 +293,13 @@ EL-29 confusion matrix against hash-matched validation labels. In the same
 example above, neither Lite variant correctly predicted any of the 664 native
 crack pixels. Ignored detail checkpoints remain on the server.
 
+The [detail + context archive](SolarVortex_Lite/results/lite-detail-context-cedice-b8-seed42/)
+contains source, settings, histories, graphs, 20 qualitative panels and
+validation metrics. Its 74 saved native masks reproduce the reported EL-29
+confusion matrix against hash-matched validation labels. In the example above,
+this variant also correctly predicted none of the 664 native crack pixels.
+Ignored checkpoints remain on the server.
+
 #### Detail-model error review
 
 The derived EL-10 confusion matrix shows that 16,804 of 28,252
@@ -302,6 +322,25 @@ Inspect more examples before attributing these errors to a particular cause.
 The sums of recorded training and validation epoch times were approximately
 522 seconds for v1 and 857 seconds for the detail run. These are run-level
 observations, not controlled latency, throughput or peak-memory benchmarks.
+
+#### Proposed focused-loss experiment
+
+For detail + context, derived EL-10 validation predictions label 18,371 of
+28,252 crack pixels and 74,894 of 94,126 gridline pixels as background. In the
+training split, native crack and gridline labels represent approximately
+0.239% and 0.562% of valid pixels, respectively. These errors and imbalanced
+counts motivate a focused-loss hypothesis; they do not establish its outcome.
+
+The prepared experiment retains the detail-context architecture and all
+training settings, but replaces CE + Dice with `ce-dice-focus`: the original
+CE + Dice plus three times the sum of per-pixel CE for native
+`crack_rbn_edge`, `crack` and `gridline` targets, divided by the number of
+valid pixels. This is equivalent to quadrupling those pixels' CE
+contributions while leaving Dice unchanged. Validation checkpoint selection
+remains minimum **unweighted** CE for comparison. The focused component is
+recorded separately. Greater recall is not guaranteed and false positives or
+other classes may worsen; compare all metrics. The planned run is one
+exploratory seed on validation, not a held-out test.
 
 ### Ablation Studies
 

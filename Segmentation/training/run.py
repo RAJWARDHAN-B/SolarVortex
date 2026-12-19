@@ -88,7 +88,7 @@ def run_epoch(model, loader, device, optimizer=None, output_dir=None, figures=12
     native = np.zeros((NUM_CLASSES, NUM_CLASSES), dtype=np.int64)
     coarse = np.zeros((len(EL10_NAMES), len(EL10_NAMES)), dtype=np.int64)
     lookup = torch.tensor(EL10_LUT, device=device, dtype=torch.long)
-    loss_sum, cross_entropy_sum, dice_sum, valid_pixels, sample_index = 0.0, 0.0, 0.0, 0, 0
+    loss_sum, cross_entropy_sum, dice_sum, focus_sum, valid_pixels, sample_index = 0.0, 0.0, 0.0, 0.0, 0, 0
     start = time.perf_counter()
     objective = objective if objective is not None else SegmentationObjective()
     per_image = []
@@ -114,6 +114,7 @@ def run_epoch(model, loader, device, optimizer=None, output_dir=None, figures=12
             loss_sum += float(loss.detach()) * count
             cross_entropy_sum += float(components["cross_entropy"].detach()) * count
             dice_sum += float(components["soft_dice"].detach()) * count
+            focus_sum += float(components["focus_ce"].detach()) * count
             valid_pixels += count
             with torch.no_grad():
                 predictions = logits.detach().argmax(dim=1)
@@ -143,6 +144,7 @@ def run_epoch(model, loader, device, optimizer=None, output_dir=None, figures=12
         "objective": objective.name,
         "cross_entropy": cross_entropy_sum / valid_pixels,
         "soft_dice": dice_sum / valid_pixels,
+        "focus_ce": focus_sum / valid_pixels,
         "el29": summarize_confusion(native, CLASS_NAMES, DEFECT_LABELS),
         "el10": summarize_confusion(coarse, EL10_NAMES, range(4, 10)),
         "el10_protocol": "Derived from summed EL-29 softmax probabilities per EL-10 group, then argmax. Ground-truth meas_artifact (23) is ignored only in EL-10. This is NOT a separately trained 10-class model.",
@@ -158,6 +160,7 @@ def save_history(run_dir, history):
             row[f"{phase}_loss"] = entry[phase]["loss"]
             row[f"{phase}_cross_entropy"] = entry[phase].get("cross_entropy", entry[phase]["loss"])
             row[f"{phase}_soft_dice"] = entry[phase].get("soft_dice", 0.0)
+            row[f"{phase}_focus_ce"] = entry[phase].get("focus_ce", 0.0)
             row[f"{phase}_seconds"] = entry[phase]["seconds"]
             for taxonomy in ("el29", "el10"):
                 for metric in ("macro_iou", "macro_dice", "defect_macro_iou", "defect_macro_dice"):
@@ -222,7 +225,7 @@ def train(args):
             "model": args.model, "initialization": args.initialization, "variant": args.variant,
             "architecture_version": "solar-unet-v1" if args.model == "solar-unet" else args.model,
             "loss": args.loss,
-            "loss_protocol": "ce: pixel-mean cross entropy. ce-dice: CE + equal-coefficient batch soft Dice loss over GT-present non-background classes; ignored pixels excluded; CE still penalizes absent-class false positives.",
+            "loss_protocol": "ce: pixel-mean cross entropy. ce-dice: CE + equal-coefficient batch soft Dice loss over GT-present non-background classes; ignored pixels excluded; CE still penalizes absent-class false positives. ce-dice-focus adds 3 times the sum of CE over crack_rbn_edge, crack and gridline pixels divided by all valid pixels; checkpoint selection uses unweighted validation CE.",
             "seed": args.seed, "split": args.split, "split_seed": args.split_seed,
             "epochs": args.epochs or 50, "batch_size": args.batch_size or (4 if args.model == "segformer-b0" else 8),
             "learning_rate": args.learning_rate if args.learning_rate is not None else (5e-5 if args.model == "segformer-b0" else 1e-4),
@@ -376,7 +379,7 @@ def main(argv=None, default_model=None):
     parser.add_argument("--epochs", type=int)
     parser.add_argument("--batch-size", type=int)
     parser.add_argument("--learning-rate", type=float)
-    parser.add_argument("--loss", choices=("ce", "ce-dice"), default="ce")
+    parser.add_argument("--loss", choices=("ce", "ce-dice", "ce-dice-focus"), default="ce")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--split-seed", type=int, default=42)
     parser.add_argument("--split", choices=("module_grouped", "official"), default="module_grouped")

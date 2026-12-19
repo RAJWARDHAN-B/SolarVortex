@@ -86,7 +86,21 @@ when verified results or limitations change.
 - **Lite detail + context revision (2026-12-18):** added an optional
   stride-16 context module to the detail variant. Local tests, a real-data CPU
   smoke test and strict compatibility checks against both prior source
-  snapshots passed. The server comparison is prepared, not yet run.
+  snapshots passed.
+- **Lite detail + context run (2026-12-18):** 29 server tests, the
+  batch-size-8 CUDA smoke test, 50 epochs and validation completed. Saved
+  configuration differs from the detail run only in variant; audits,
+  package versions and GPU match. Defect mIoU and crack precision increased,
+  while crack and gridline recall decreased. All 74 saved native masks
+  reproduce the EL-29 confusion matrix against hash-matched validation
+  labels. See the [paper](../Paper.md#model-metrics) and
+  [server log](../../ServerTerminalRun/solar-vortex-lite-detail-context.log.UhcYuu9H).
+- **Focused-loss candidate:** context validation predicts 18,371 of 28,252
+  crack pixels and 74,894 of 94,126 gridline pixels as background. One
+  additional Lite experiment is prepared to quadruple native crack,
+  crack-at-ribbon-edge and gridline CE contributions; Dice, architecture,
+  training settings and unweighted validation-CE selection remain unchanged.
+  This is an unverified hypothesis, not a completed run.
 
 ## Artifacts and source
 
@@ -97,8 +111,8 @@ the Python source used in these three runs. All three original source snapshots
 were identical when archived. The live shared runner is
 [training/run.py](../../Segmentation/training/run.py), with its model
 definitions in [training/models.py](../../Segmentation/training/models.py).
-The [server launcher](../../ServerTerminalRun/temp.txt) prepares the new Lite
-detail-context experiment in a separate run directory. The completed repeat
+The [server launcher](../../ServerTerminalRun/temp.txt) prepares the new
+focused-loss Lite experiment and refuses to overwrite prior runs. The completed repeat
 workflow is recorded in its server log; training and validation commands are
 recorded in each run's environment.
 
@@ -132,9 +146,9 @@ sharing or committing it.
 
 ## Next steps
 
-1. Run the new detail-context candidate once, then compare validation recall,
-   precision and other defect metrics with the saved Lite detail run. Do not
-   modify or repeat the completed baselines.
+1. Run the focused-loss candidate once and compare crack/gridline recall,
+   precision and other validation metrics with detail-context. Do not modify
+   or repeat the completed baselines.
 2. Measure latency, throughput and peak memory using a consistent, separately
    specified benchmark; the existing epoch times do not provide those
    measurements. A MobileNet-based baseline remains a later comparison and

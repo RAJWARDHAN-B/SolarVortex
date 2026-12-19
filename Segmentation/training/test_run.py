@@ -45,6 +45,22 @@ class PipelineTests(unittest.TestCase):
         loss.backward()
         torch.testing.assert_close(logits.grad, torch.zeros_like(logits))
 
+    def test_focus_loss_weights_only_target_classes_and_ignores_masked_pixels(self):
+        torch.manual_seed(7)
+        logits = torch.randn(1, 29, 1, 5, requires_grad=True)
+        target = torch.tensor([[[0, 10, 14, 15, 255]]])
+        parts = SegmentationObjective("ce-dice-focus").components(logits, target)
+        base = SegmentationObjective("ce-dice").components(logits, target)
+        per_pixel = torch.nn.functional.cross_entropy(logits, target, ignore_index=255, reduction="none")
+        torch.testing.assert_close(parts["focus_ce"], 3 * per_pixel[0, 0, 1:4].sum() / 4)
+        torch.testing.assert_close(parts["total"], base["total"] + parts["focus_ce"])
+        torch.testing.assert_close(parts["cross_entropy"], base["cross_entropy"])
+        parts["total"].backward()
+        self.assertTrue(bool(torch.isfinite(logits.grad).all()))
+        torch.testing.assert_close(logits.grad[:, :, :, 4], torch.zeros(1, 29, 1))
+        with self.assertRaisesRegex(ValueError, "requires EL-29"):
+            SegmentationObjective("ce-dice-focus")(torch.randn(1, 3, 1, 1), torch.zeros(1, 1, 1, dtype=torch.long))
+
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
@@ -181,6 +197,28 @@ class PipelineTests(unittest.TestCase):
             self.assertEqual(json.loads((evaluation / "metrics.json").read_text())["epoch"], 1)
         finally:
             torch.set_num_threads(previous_threads)
+
+    @patch("training.run.build_model", side_effect=tiny_model)
+    def test_focus_loss_training_resume_and_validation(self, factory):
+        for split in ("train", "val", "test"):
+            mask = next((self.data / f"el_masks_{split}").glob("*.png"))
+            pixels = np.zeros((32, 32), dtype=np.uint8)
+            pixels[:8, :] = 14
+            pixels[8:16, :] = 15
+            Image.fromarray(pixels).save(mask)
+        arguments = self.arguments("focus-integration")
+        run_dir = main([*arguments, "--loss", "ce-dice-focus"])
+        config = json.loads((run_dir / "config.json").read_text())
+        self.assertEqual(config["loss"], "ce-dice-focus")
+        checkpoint = torch.load(run_dir / "checkpoints/best.pt", weights_only=False)
+        self.assertEqual(checkpoint["best_val_loss"], checkpoint["history"][-1]["val"]["cross_entropy"])
+        self.assertGreater(checkpoint["history"][-1]["train"]["focus_ce"], 0)
+        evaluation = main(["evaluate", "--run-dir", str(run_dir), "--eval-split", "val", "--workers", "0", "--device", "cpu", "--figures", "0"])
+        metrics = json.loads((evaluation / "metrics.json").read_text())
+        self.assertEqual(metrics["objective"], "ce-dice-focus")
+        self.assertGreater(metrics["focus_ce"], 0)
+        main(["train", "--resume", str(run_dir / "checkpoints/last.pt"), "--epochs", "2", "--workers", "0", "--device", "cpu"])
+        self.assertEqual(len(json.loads((run_dir / "history.json").read_text())), 2)
 
     def test_legacy_cleanup_preserves_weights(self):
         legacy = self.root / "results/U-Net"

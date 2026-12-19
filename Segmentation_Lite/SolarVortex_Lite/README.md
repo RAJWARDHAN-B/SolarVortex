@@ -64,15 +64,34 @@ server. Latency, memory and a MobileNet comparison remain future work.
 ## Detail + context candidate
 
 The `detail-context` variant adds a small local, dilated and row/column
-context module to the detail model's stride-16 bottleneck. This tests whether
-broader context helps distinguish defects from background and cell
-structures. It has 135,155 parameters. It is an unverified hypothesis, not a
-proven accuracy improvement; both existing variants and their saved
-checkpoints remain compatible.
+context module to the detail model's stride-16 bottleneck. It has 135,155
+parameters; both earlier variants and their saved checkpoints remain
+compatible.
 
-The [server launcher](../../ServerTerminalRun/temp.txt) prepares one run with
-the detail run's loss, split, seed, batch size, learning rate, 50-epoch budget
-and validation-CE checkpoint selection. It checks prior source and dataset,
-runs tests and a batch-size-8 CUDA smoke test before training, and evaluates
-only validation. It uses a new run directory and will not overwrite an
-existing run or archive. No server result is available yet.
+The 50-epoch run completed using the detail run's loss, split, seed, batch
+size, learning rate and validation-CE checkpoint selection. At selected epoch
+49, validation defect mIoU improved from 0.2253 to 0.2366 and crack precision
+from 20.18% to 30.95%, while crack recall fell from 25.69% to 24.84% and
+gridline recall from 22.49% to 15.77%. These are single-seed validation
+results, not held-out test results.
+
+The [server log](../../ServerTerminalRun/solar-vortex-lite-detail-context.log.UhcYuu9H)
+records 29 passing tests, the batch-size-8 CUDA smoke test, training and
+validation. The [archive](results/lite-detail-context-cedice-b8-seed42/)
+contains source, settings, plots, validation metrics and 20 qualitative
+panels; all 74 native prediction masks are in the
+[original run](../../Segmentation/results/runs/solar-vortex-lite/lite-detail-context-cedice-b8-seed42/).
+Ignored checkpoints were not pulled here; preserve and back them up on the
+server.
+
+## Planned focused-loss run
+
+The [server launcher](../../ServerTerminalRun/temp.txt) prepares one new
+detail-context experiment, keeping its architecture and settings but
+quadrupling the cross-entropy contribution of native crack, crack-at-ribbon-edge
+and gridline target pixels. Dice and checkpoint selection by unweighted
+validation CE remain unchanged. The added loss component is recorded as
+`focus_ce`. This is a hypothesis, not a proven improvement: review precision,
+recall and all other defect metrics after validation. The launcher checks prior
+compatibility, runs tests and a GPU smoke test, evaluates validation only and
+refuses to overwrite existing runs.
