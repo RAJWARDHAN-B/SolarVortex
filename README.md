@@ -70,6 +70,10 @@ taxonomy, verified dataset facts, and the model roadmap.**
 
 ## Environments
 
+For remote development over Tailscale, see
+[`TAILSCALE_SSH.md`](TAILSCALE_SSH.md) for server, client, same-account and
+cross-account setup.
+
 Each stage manages its own virtual environment; there is no repository-wide env.
 Stage 3 uses `uv` with Python 3.11 — see [`Segmentation/README.md`](Segmentation/README.md)
 §3. The system Python (3.9.6) is too old for the FFLUNet source.
