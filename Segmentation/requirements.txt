@@ -27,5 +27,5 @@ opencv-python-headless>=4.9
 transformers>=4.40.0,<4.47
 
 # Experiment tracking / hyperparameter search
-optuna>=3.6.0
+optuna>=3.6.0,<5
 tensorboard>=2.16

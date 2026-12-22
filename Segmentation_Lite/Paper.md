@@ -372,6 +372,33 @@ and gridline recall and defect mIoU, but also increased their false positives.
 The result is a candidate for more seeds and tuning, not held-out test
 evidence or proof of generalization.
 
+#### Planned balanced Optuna search
+
+The prepared study holds the detail-context architecture, grouped split,
+training seed 42, batch size 8 and 50-epoch maximum fixed. It searches
+learning rate from 0.00003 to 0.0003 (log scale), additional focused CE
+weight from 0 to 7 (total focused-pixel CE weight 1 to 8), and Dice weight
+from 0.5 to 2. Each checkpoint is selected by minimum unweighted validation
+CE, as before. Trials are ranked by the mean of derived EL-10 crack and
+gridline pixel F1 (Dice), balancing precision and recall equally within each
+class. This score does not directly optimize other defect classes; their
+metrics and confusion matrix are saved for review.
+
+The median pruner may stop trials after 20 epochs once 10 trials have
+completed. The study has a 48-hour wall-clock deadline from first start,
+including interruptions; an already-running trial can finish after the
+deadline. It stops before starting another trial if less than 1 GiB remains
+on the study filesystem; this is not a guarantee against filling the disk
+during a trial. It records protocol, versions, split and dataset audit, source
+hashes, full trial histories and checkpoints. Only the compact summary is
+intended for Git; the full study and SQLite database must be backed up on the
+server. It does not evaluate the held-out test set. Repeated optimization on
+74 validation images risks overfitting that split, so the winner is not a
+proven final model. Review all classes, repeat selected recipes with other
+training seeds, benchmark efficiency and freeze the protocol before any
+held-out evaluation. Confirm whether prior choices were influenced by test
+data before treating that evaluation as independent.
+
 ### Ablation Studies
 
 ### CE + Dice ablation

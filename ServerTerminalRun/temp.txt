@@ -1,34 +1,49 @@
 #!/usr/bin/env bash
 
-# From a persistent server terminal: bash ServerTerminalRun/temp.txt
-# One exploratory Lite focus-loss run and validation; no baseline retraining or test evaluation.
+# Run in a persistent server terminal: bash ServerTerminalRun/temp.txt [--resume]
 set -Eeuo pipefail
+
+if [ "$#" -gt 1 ] || { [ "$#" -eq 1 ] && [ "$1" != "--resume" ]; }; then
+    echo "Usage: bash ServerTerminalRun/temp.txt [--resume]" >&2
+    exit 2
+fi
 
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 repo_root="$(git -C "$script_dir" rev-parse --show-toplevel)"
 lock_dir="$script_dir/.solar-vortex-lite.lock"
-run_name="lite-detail-context-focus-cedice-b8-seed42"
-run_dir="$repo_root/Segmentation/results/runs/solar-vortex-lite/$run_name"
-archive="$repo_root/Segmentation_Lite/SolarVortex_Lite/results/$run_name"
+study_dir="$repo_root/Segmentation/results/optuna/lite-balanced-v1"
+export_dir="$repo_root/Segmentation_Lite/SolarVortex_Lite/results/lite-optuna-balanced-v1"
+baseline="$repo_root/Segmentation/results/runs/solar-vortex-lite/lite-detail-context-focus-cedice-b8-seed42"
 
 if ! mkdir "$lock_dir"; then
-    echo "ERROR: Another Lite script may be running: $lock_dir" >&2
+    echo "ERROR: Another Lite process may be running: $lock_dir" >&2
     echo "If a previous process was killed, verify it is stopped before removing the empty lock directory." >&2
     exit 1
 fi
 trap 'rmdir "$lock_dir" || echo "ERROR: Could not remove $lock_dir" >&2' EXIT
-log="$(mktemp "$script_dir/solar-vortex-lite-focus.log.XXXXXXXX")"
+log="$(mktemp "$script_dir/solar-vortex-lite-optuna.log.XXXXXXXX")"
 echo "Live output will also be saved to: $log"
 
-run_lite() {
-    local conda_executable file report
-    local reports=()
-    echo "SolarVortex Lite detail-context focused-loss exploratory training"
+run_study() {
+    local conda_executable file
+    local resume_args=()
+    if [ "$#" -eq 1 ]; then
+        resume_args=(--resume)
+        if [ ! -f "$study_dir/protocol.json" ] || [ ! -f "$study_dir/study.sqlite3" ]; then
+            echo "ERROR: Missing saved protocol or database; nothing was resumed." >&2
+            return 1
+        fi
+    elif [ -e "$study_dir" ] || [ -e "$export_dir" ]; then
+        echo "ERROR: Study or export already exists; nothing will be overwritten." >&2
+        echo "If no study process is running and it was interrupted, use: bash ServerTerminalRun/temp.txt --resume" >&2
+        return 1
+    fi
+    echo "SolarVortex Lite Optuna balanced validation-only study"
     echo "Started: $(date -Iseconds)"
     echo "Repository commit: $(git -C "$repo_root" rev-parse HEAD)"
-    echo "One run: detail-context variant, scratch, focus CE + Dice, 50 epochs, batch size 8, training seed 42, split seed 42."
-    echo "Validation only; no held-out test evaluation or baseline retraining."
-    echo "An interrupted or existing run is never overwritten; retain its checkpoints and log."
+    echo "48-hour wall-clock budget starts after these checks; a trial already running may finish after the deadline."
+    echo "No baseline retraining or held-out test evaluation. Keep the full study and checkpoints backed up."
+    df -h "$repo_root"
 
     if conda_executable="$(command -v conda)"; then
         :
@@ -40,127 +55,82 @@ run_lite() {
         echo "ERROR: conda was not found." >&2
         return 1
     fi
-    cd "$repo_root/Segmentation"
-    if [ -e "$run_dir" ] || [ -e "$archive" ]; then
-        echo "ERROR: Run or archive already exists; nothing will be overwritten." >&2
-        echo "Inspect $run_dir and $archive before deciding how to continue." >&2
+    if ! "$conda_executable" run --no-capture-output -n raj python -c \
+        'import optuna; from packaging.version import Version; assert Version("3.6") <= Version(optuna.__version__) < Version("5"), optuna.__version__; print("Optuna", optuna.__version__)'; then
+        echo "ERROR: Optuna 3.6 to <5 is required in the raj environment." >&2
+        echo "Install it, then rerun: conda run -n raj python -m pip install 'optuna>=3.6.0,<5'" >&2
         return 1
     fi
-
-    for file in training/data.py datasets/data_loader.py \
+    cd "$repo_root/Segmentation"
+    for file in training/data.py training/models.py datasets/data_loader.py \
         datasets/module_split.py datasets/el_classes.py evaluation/metrics.py evaluation/reporting.py \
-        models/custom/solar_unet.py; do
-        if ! cmp -s "$file" "results/runs/solar-vortex-lite/lite-detail-context-cedice-b8-seed42/source/$file"; then
-            echo "ERROR: Shared source differs from the Lite detail-context run: $file" >&2
+        models/custom/solar_unet.py models/custom/solar_vortex_lite.py; do
+        if ! cmp -s "$file" "$baseline/source/$file"; then
+            echo "ERROR: Shared source differs from the focused Lite run: $file" >&2
             return 1
         fi
     done
-    echo "[Checking Lite detail-context compatibility, dataset, split, packages and GPU]"
+    echo "[Checking focused-run dataset, split, packages, GPU and existing objective]"
     "$conda_executable" run --no-capture-output -n raj python -u - <<'PY'
-import importlib.util
 import importlib.metadata
+import importlib.util
 import json
 from pathlib import Path
-
 import torch
 from training.data import audit_datasets, load_datasets, prepare_manifest
-from training.models import build_model
 from training.losses import SegmentationObjective
 
-baseline = Path("results/runs/solar-vortex-lite/lite-detail-context-cedice-b8-seed42")
+baseline = Path("results/runs/solar-vortex-lite/lite-detail-context-focus-cedice-b8-seed42")
 config = json.loads((baseline / "config.json").read_text())
 old_audit = json.loads((baseline / "dataset_audit.json").read_text())
-environment = json.loads((baseline / "environment.json").read_text())
+old_env = json.loads((baseline / "environment.json").read_text())
 status = json.loads((baseline / "status.json").read_text())
 root = Path("data/BenchmarkELimages/dataset_20221008")
 manifest = prepare_manifest(root, "module_grouped", 42)
 audit = audit_datasets(load_datasets(root, manifest))
-expected = {
-    "model": "solar-vortex-lite", "variant": "detail-context", "initialization": "scratch", "loss": "ce-dice",
-    "seed": 42, "split": "module_grouped", "split_seed": 42, "epochs": 50,
-    "batch_size": 8, "learning_rate": 0.0001,
-    "split_sample_list_sha256": manifest["sample_list_sha256"],
-}
+expected = {"model": "solar-vortex-lite", "variant": "detail-context", "loss": "ce-dice-focus",
+            "initialization": "scratch", "seed": 42, "split": "module_grouped", "split_seed": 42,
+            "epochs": 50, "batch_size": 8, "learning_rate": 0.0001,
+            "split_sample_list_sha256": manifest["sample_list_sha256"]}
 for key, value in expected.items():
     if config.get(key) != value:
-        raise SystemExit(f"ERROR: Lite detail-context {key} differs: {config.get(key)!r} != {value!r}")
-if status["state"] != "completed" or status["completed_epoch"] != 50:
-    raise SystemExit("ERROR: The Lite detail-context run is not recorded as complete")
+        raise SystemExit(f"ERROR: Focused run {key} differs: {config.get(key)!r} != {value!r}")
+if status.get("state") != "completed" or status.get("completed_epoch") != 50:
+    raise SystemExit("ERROR: Focused Lite run was not completed")
 if audit["splits"] != old_audit["splits"] or any(audit["module_overlap"].values()):
-    raise SystemExit("ERROR: Dataset content or module grouping differs from the baseline")
+    raise SystemExit("ERROR: Dataset content or module grouping differs from the focused run")
 if not torch.cuda.is_available():
     raise SystemExit("ERROR: CUDA is unavailable in the raj environment")
-for package, recorded in environment["packages"].items():
+for package, recorded in old_env["packages"].items():
     if recorded is not None and importlib.metadata.version(package) != recorded:
-        raise SystemExit(f"ERROR: {package} differs from the recorded baseline version")
-if environment["cuda_runtime"] != torch.version.cuda or environment["gpu"] != torch.cuda.get_device_name(0):
-    raise SystemExit("ERROR: CUDA runtime or GPU differs from the baseline")
-spec = importlib.util.spec_from_file_location("lite_context_snapshot", baseline / "source/models/custom/solar_vortex_lite.py")
-if spec is None or spec.loader is None:
-    raise SystemExit("ERROR: Cannot load the saved Lite detail-context source")
-old_model = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(old_model)
-original = old_model.SolarVortexLite(variant="detail-context")
-current = build_model("solar-vortex-lite", variant="detail-context")
-current.load_state_dict(original.state_dict(), strict=True)
-images = torch.rand(1, 1, 65, 97)
-torch.testing.assert_close(current(images), original(images), rtol=0, atol=0)
+        raise SystemExit(f"ERROR: {package} differs from the focused run")
+if old_env["cuda_runtime"] != torch.version.cuda or old_env["gpu"] != torch.cuda.get_device_name(0):
+    raise SystemExit("ERROR: CUDA runtime or GPU differs from the focused run")
 spec = importlib.util.spec_from_file_location("previous_losses", baseline / "source/training/losses.py")
 if spec is None or spec.loader is None:
     raise SystemExit("ERROR: Cannot load the saved loss source")
 old_losses = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(old_losses)
 logits = torch.randn(1, 29, 2, 3)
-targets = torch.tensor([[[0, 10, 14], [15, 23, 255]]])
-for name in ("ce", "ce-dice"):
-    torch.testing.assert_close(SegmentationObjective(name)(logits, targets),
-                               old_losses.SegmentationObjective(name)(logits, targets), rtol=0, atol=0)
-print("Lite context and existing-loss compatibility, configuration, dataset, software and GPU verified.", flush=True)
+target = torch.tensor([[[0, 10, 14], [15, 23, 255]]])
+for name in ("ce", "ce-dice", "ce-dice-focus"):
+    torch.testing.assert_close(SegmentationObjective(name)(logits, target),
+                               old_losses.SegmentationObjective(name)(logits, target), rtol=0, atol=0)
+print("Dataset, software, GPU and existing objectives verified.", flush=True)
 print("CUDA operation:", (torch.ones(2, 2, device="cuda") @ torch.ones(2, 2, device="cuda")).cpu(), flush=True)
 PY
-
     echo "[Running tests]"
     "$conda_executable" run --no-capture-output -n raj \
-        python -u -m unittest evaluation.test_metrics training.test_run training.test_models -v
+        python -u -m unittest evaluation.test_metrics training.test_run training.test_models training.test_optuna_lite -v
     echo "[Batch-size-8 GPU smoke test]"
     "$conda_executable" run --no-capture-output -n raj \
         python -u -m training.run smoke --model solar-vortex-lite --variant detail-context --init scratch --loss ce-dice-focus \
-        --split module_grouped --split-seed 42 --seed 42 --batch-size 8 --device cuda
-
-    echo "[Training the Lite candidate]"
-    "$conda_executable" run --no-capture-output -n raj \
-        python -u -m training.run train --model solar-vortex-lite --variant detail-context --init scratch --loss ce-dice-focus \
-        --split module_grouped --split-seed 42 --seed 42 --epochs 50 --batch-size 8 \
-        --learning-rate 0.0001 --device cuda --run-name "$run_name"
-    echo "[Evaluating the selected checkpoint on validation]"
-    "$conda_executable" run --no-capture-output -n raj \
-        python -u -m training.run evaluate --run-dir "$run_dir" --eval-split val \
-        --batch-size 8 --device cuda --figures 20
-
-    shopt -s nullglob
-    reports=("$run_dir"/evaluation/val-*)
-    shopt -u nullglob
-    if [ "${#reports[@]}" -ne 1 ] || [ ! -s "${reports[0]}/metrics.json" ]; then
-        echo "ERROR: Expected exactly one complete validation report in $run_dir/evaluation." >&2
-        return 1
-    fi
-    report="${reports[0]}"
-    mkdir -p "$(dirname "$archive")"
-    mkdir "$archive"
-    for file in config.json splits.json dataset_audit.json environment.json model_stats.json \
-        status.json history.csv best_validation.json; do
-        cp "$run_dir/$file" "$archive/$file"
-    done
-    cp -R "$run_dir/source" "$run_dir/plots" "$archive/"
-    mkdir "$archive/validation"
-    for file in "$report"/*; do
-        if [ "$(basename "$file")" != "predictions" ]; then
-            cp -R "$file" "$archive/validation/"
-        fi
-    done
-    echo "COMPLETE: Training and validation finished; compact archive: $archive"
-    echo "Back up the full server run, including ignored checkpoints and prediction masks: $run_dir"
-    echo "Share the log and archive; do not rerun this script without inspecting the existing run."
+        --focus-extra 3 --dice-weight 1 --split module_grouped --split-seed 42 --seed 42 --batch-size 8 --device cuda
+    echo "[Starting or resuming Optuna]"
+    "$conda_executable" run --no-capture-output -n raj python -u -m training.optuna_lite "${resume_args[@]}"
+    echo "Study stopped; inspect its stop reason and results: $export_dir/summary.json"
+    echo "Back up the full study, database and checkpoints: $study_dir"
+    echo "Review output for sensitive paths before sharing the log and compact summary."
 }
 
-run_lite 2>&1 | tee "$log"
+run_study "$@" 2>&1 | tee "$log"

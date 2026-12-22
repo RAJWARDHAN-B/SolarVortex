@@ -12,7 +12,7 @@ import torch
 from datasets.el_classes import EL_CLASSES
 from training.data import load_datasets, prepare_manifest
 from training.losses import SegmentationObjective
-from training.run import coarse_predictions, main
+from training.run import TrainingPruned, coarse_predictions, main
 
 
 def tiny_model(*args, **kwargs):
@@ -60,6 +60,18 @@ class PipelineTests(unittest.TestCase):
         torch.testing.assert_close(logits.grad[:, :, :, 4], torch.zeros(1, 29, 1))
         with self.assertRaisesRegex(ValueError, "requires EL-29"):
             SegmentationObjective("ce-dice-focus")(torch.randn(1, 3, 1, 1), torch.zeros(1, 1, 1, dtype=torch.long))
+
+    def test_custom_focus_weights_change_only_objective(self):
+        torch.manual_seed(8)
+        logits = torch.randn(1, 29, 1, 3)
+        target = torch.tensor([[[0, 14, 15]]])
+        base = SegmentationObjective("ce-dice-focus").components(logits, target)
+        custom = SegmentationObjective("ce-dice-focus", focus_extra=6, dice_weight=0.5).components(logits, target)
+        torch.testing.assert_close(custom["cross_entropy"], base["cross_entropy"])
+        torch.testing.assert_close(custom["focus_ce"], 2 * base["focus_ce"])
+        torch.testing.assert_close(custom["total"], custom["cross_entropy"] + 0.5 * custom["soft_dice"] + custom["focus_ce"])
+        with self.assertRaises(ValueError):
+            SegmentationObjective("ce-dice-focus", focus_extra=float("nan"))
 
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
@@ -207,9 +219,10 @@ class PipelineTests(unittest.TestCase):
             pixels[8:16, :] = 15
             Image.fromarray(pixels).save(mask)
         arguments = self.arguments("focus-integration")
-        run_dir = main([*arguments, "--loss", "ce-dice-focus"])
+        run_dir = main([*arguments, "--loss", "ce-dice-focus", "--focus-extra", "6", "--dice-weight", "0.5"])
         config = json.loads((run_dir / "config.json").read_text())
         self.assertEqual(config["loss"], "ce-dice-focus")
+        self.assertEqual((config["focus_extra"], config["dice_weight"]), (6, 0.5))
         checkpoint = torch.load(run_dir / "checkpoints/best.pt", weights_only=False)
         self.assertEqual(checkpoint["best_val_loss"], checkpoint["history"][-1]["val"]["cross_entropy"])
         self.assertGreater(checkpoint["history"][-1]["train"]["focus_ce"], 0)
@@ -217,8 +230,28 @@ class PipelineTests(unittest.TestCase):
         metrics = json.loads((evaluation / "metrics.json").read_text())
         self.assertEqual(metrics["objective"], "ce-dice-focus")
         self.assertGreater(metrics["focus_ce"], 0)
+        self.assertAlmostEqual(metrics["focus_ce"], checkpoint["history"][-1]["val"]["focus_ce"], places=5)
         main(["train", "--resume", str(run_dir / "checkpoints/last.pt"), "--epochs", "2", "--workers", "0", "--device", "cpu"])
         self.assertEqual(len(json.loads((run_dir / "history.json").read_text())), 2)
+        resumed = torch.load(run_dir / "checkpoints/last.pt", weights_only=False)
+        self.assertEqual((resumed["config"]["focus_extra"], resumed["config"]["dice_weight"]), (6, 0.5))
+
+    @patch("training.run.build_model", side_effect=tiny_model)
+    def test_search_prunes_only_after_saving_selected_checkpoint(self, factory):
+        arguments = self.arguments("prune")
+        observed = []
+        def prune(epoch, best):
+            observed.append((epoch, best["epoch"]))
+            return True
+        with self.assertRaises(TrainingPruned):
+            main([*arguments, "--loss", "ce-dice-focus", "--focus-extra", "6", "--dice-weight", "0.5"], epoch_callback=prune)
+        run_dir = self.root / "runs/unet/prune"
+        self.assertEqual(observed, [(1, 1)])
+        self.assertEqual(json.loads((run_dir / "status.json").read_text())["state"], "pruned")
+        config = json.loads((run_dir / "config.json").read_text())
+        self.assertEqual((config["focus_extra"], config["dice_weight"]), (6, 0.5))
+        checkpoint = torch.load(run_dir / "checkpoints/best.pt", weights_only=False)
+        self.assertEqual(checkpoint["best_val_loss"], checkpoint["history"][0]["val"]["cross_entropy"])
 
     def test_legacy_cleanup_preserves_weights(self):
         legacy = self.root / "results/U-Net"

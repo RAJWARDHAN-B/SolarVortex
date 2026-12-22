@@ -195,7 +195,15 @@ def snapshot_sources(run_dir):
         shutil.copy2(source, destination / "CAFUNet/ca_funet.py")
 
 
-def train(args):
+class TrainingPruned(Exception):
+    """A search requested an orderly stop after a saved epoch."""
+
+
+def objective_for_config(config):
+    return SegmentationObjective(config.get("loss", "ce"), focus_extra=config.get("focus_extra", 3.0), dice_weight=config.get("dice_weight", 1.0))
+
+
+def train(args, epoch_callback=None):
     device = choose_device(args.device)
     resumed = None
     if args.resume:
@@ -235,6 +243,10 @@ def train(args):
             "input": "PIL grayscale, float32 /255; no resizing; SegFormer ImageNet RGB normalization; pretrained ResNet grayscale (x-0.449)/0.226",
             "initialization_source": ("random" if args.initialization == "scratch" else "nvidia/segformer-b0-finetuned-ade-512-512" if args.model == "segformer-b0" else "ImageNet ResNet-34; SMP/timm default pretrained weights"),
         }
+        if args.loss == "ce-dice-focus":
+            config["focus_extra"] = args.focus_extra
+            config["dice_weight"] = args.dice_weight
+            config["loss_protocol"] += " Focused run uses focus_extra times focused-pixel CE / valid pixels and dice_weight times soft Dice; the saved numeric weights override the example above."
         run_dir.mkdir(parents=True, exist_ok=False)
         (run_dir / "checkpoints").mkdir()
         write_json(run_dir / "splits.json", manifest)
@@ -257,7 +269,7 @@ def train(args):
         print(f"WARNING: {warning}", flush=True)
     print(f"Run directory: {run_dir}", flush=True)
     model = build_model(config["model"], config["initialization"], config["variant"], load_pretrained=resumed is None).to(device)
-    objective = SegmentationObjective(config.get("loss", "ce"))
+    objective = objective_for_config(config)
     write_json(run_dir / "model_stats.json", {
         "parameters": sum(parameter.numel() for parameter in model.parameters()),
         "trainable_parameters": sum(parameter.numel() for parameter in model.parameters() if parameter.requires_grad),
@@ -294,6 +306,11 @@ def train(args):
             save_history(run_dir, history)
             write_json(run_dir / "status.json", {"state": "training", "completed_epoch": epoch, "best_epoch": best_epoch})
             print(f"epoch={epoch}/{config['epochs']} train_loss={train_report['loss']:.5f} val_loss={val_report['loss']:.5f} val_ce={val_report['cross_entropy']:.5f} val_mIoU={val_report['el29']['macro_iou']:.5f} best_epoch={best_epoch}", flush=True)
+            if epoch_callback is not None and epoch_callback(epoch, history[best_epoch - 1]):
+                raise TrainingPruned(f"Search pruned after epoch {epoch}")
+    except TrainingPruned:
+        write_json(run_dir / "status.json", {"state": "pruned", "completed_epoch": epoch, "best_epoch": best_epoch})
+        raise
     except BaseException as error:
         write_json(run_dir / "status.json", {"state": "interrupted", "error": str(error), "last_completed_epoch": history[-1]["epoch"] if history else None})
         raise
@@ -319,7 +336,7 @@ def evaluate(args):
     directory = run_dir / "evaluation" / f"{args.eval_split}-{timestamp()}"
     directory.mkdir(parents=True, exist_ok=False)
     loader = make_loader(datasets[args.eval_split], args.batch_size or config["batch_size"], args.workers, device)
-    report = run_epoch(model, loader, device, output_dir=directory, figures=args.figures, objective=SegmentationObjective(config.get("loss", "ce")))
+    report = run_epoch(model, loader, device, output_dir=directory, figures=args.figures, objective=objective_for_config(config))
     report.update({"split": args.eval_split, "checkpoint": "checkpoints/best.pt", "epoch": checkpoint["epoch"], "sample_list_sha256": manifest["sample_list_sha256"], "dataset_coverage": audit["splits"][args.eval_split]})
     save_evaluation(directory, report)
     write_json(directory / "environment.json", environment(device))
@@ -354,10 +371,10 @@ def smoke(args):
     datasets = load_datasets(root, manifest)
     model = build_model(args.model, args.initialization, args.variant).to(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.learning_rate or 1e-4)
-    report = {"purpose": "One training batch and one validation batch only; NOT benchmark results", "model": args.model, "initialization": args.initialization, "variant": args.variant, "loss": args.loss, "parameters": sum(parameter.numel() for parameter in model.parameters())}
+    report = {"purpose": "One training batch and one validation batch only; NOT benchmark results", "model": args.model, "initialization": args.initialization, "variant": args.variant, "loss": args.loss, "focus_extra": args.focus_extra, "dice_weight": args.dice_weight, "parameters": sum(parameter.numel() for parameter in model.parameters())}
     for phase in ("train", "val"):
         loader = make_loader(datasets[phase], args.batch_size or 2, args.workers, device)
-        report[phase] = run_epoch(model, [next(iter(loader))], device, optimizer if phase == "train" else None, objective=SegmentationObjective(args.loss))
+        report[phase] = run_epoch(model, [next(iter(loader))], device, optimizer if phase == "train" else None, objective=SegmentationObjective(args.loss, focus_extra=args.focus_extra, dice_weight=args.dice_weight))
     directory = Path(args.output_root) / "smoke" / args.model / timestamp()
     write_json(directory / "smoke.json", report)
     write_json(directory / "environment.json", environment(device))
@@ -365,7 +382,7 @@ def smoke(args):
     return directory
 
 
-def main(argv=None, default_model=None):
+def main(argv=None, default_model=None, epoch_callback=None):
     parser = argparse.ArgumentParser(description="Reproducible EL-29 training and explicit evaluation")
     parser.add_argument("action", choices=("train", "evaluate", "audit", "smoke", "cleanup"), nargs="?", default="train")
     parser.add_argument("--model", choices=MODEL_NAMES, default=default_model)
@@ -380,6 +397,8 @@ def main(argv=None, default_model=None):
     parser.add_argument("--batch-size", type=int)
     parser.add_argument("--learning-rate", type=float)
     parser.add_argument("--loss", choices=("ce", "ce-dice", "ce-dice-focus"), default="ce")
+    parser.add_argument("--focus-extra", type=float, default=3.0, help="Additional CE multiplier on focused target pixels")
+    parser.add_argument("--dice-weight", type=float, default=1.0)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--split-seed", type=int, default=42)
     parser.add_argument("--split", choices=("module_grouped", "official"), default="module_grouped")
@@ -392,6 +411,10 @@ def main(argv=None, default_model=None):
         args.variant = "plain" if args.model == "solar-vortex-lite" else "dynamic"
     if args.workers < 0 or args.figures < 0 or (args.batch_size is not None and args.batch_size <= 0) or (args.epochs is not None and args.epochs <= 0):
         parser.error("Workers/figures must be nonnegative; batch size and epochs must be positive")
+    if not math.isfinite(args.focus_extra) or args.focus_extra < 0 or not math.isfinite(args.dice_weight) or args.dice_weight < 0:
+        parser.error("Loss weights must be finite and nonnegative")
+    if args.loss != "ce-dice-focus" and (args.focus_extra != 3.0 or args.dice_weight != 1.0):
+        parser.error("Custom loss weights require --loss ce-dice-focus")
     if args.action in ("train", "smoke") and not args.resume and args.model == "solar-vortex-lite":
         if args.initialization != "scratch" or args.variant not in ("plain", "detail", "detail-context"):
             parser.error("solar-vortex-lite supports scratch initialization and plain/detail/detail-context variants only")
@@ -417,7 +440,7 @@ def main(argv=None, default_model=None):
         if not args.run_dir:
             parser.error("evaluate requires --run-dir")
         return evaluate(args)
-    return train(args)
+    return train(args, epoch_callback=epoch_callback)
 
 
 if __name__ == "__main__":

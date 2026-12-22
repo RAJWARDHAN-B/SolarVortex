@@ -11,3 +11,6 @@ __pycache__/
 Segmentation/data/BenchmarkELimages/
 Segmentation/checkpoints/
 **/*.pth
+
+# Local Optuna database, trial histories and checkpoints; compact summaries are tracked separately.
+Segmentation/results/optuna/

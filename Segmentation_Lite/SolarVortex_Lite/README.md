@@ -31,7 +31,7 @@ plots, validation metrics and 20 qualitative panels. All 74 native
 predictions are also present in the
 [original run](../../Segmentation/results/runs/solar-vortex-lite/lite-v1-cedice-b8-seed42/).
 Ignored checkpoints were not pulled here; preserve and back them up on the
-server. The new launcher uses a separate run directory.
+server. Later launchers use separate run directories.
 
 ## Detail-branch candidate
 
@@ -106,4 +106,26 @@ contains source, settings, plots, validation metrics and 20 qualitative
 panels; all 74 native prediction masks are in the
 [original run](../../Segmentation/results/runs/solar-vortex-lite/lite-detail-context-focus-cedice-b8-seed42/).
 Ignored checkpoints were not pulled here; preserve and back them up on the
-server. The completed launcher refuses to overwrite this run.
+server. The new search uses a separate directory and will not overwrite this
+run.
+
+## Planned Optuna search
+
+The [server launcher](../../ServerTerminalRun/temp.txt) prepares a 48-hour
+single-worker search of learning rate, focused CE weight and Dice weight.
+It ranks each trial's minimum-validation-CE checkpoint by the mean EL-10
+crack and gridline F1, with pruning of weaker trials. It trains only Lite,
+uses validation rather than held-out test performance, and does not guarantee
+a better model. Review the other defect classes as well: they are recorded but
+not part of the score.
+
+The summary is updated after each trial in
+`results/lite-optuna-balanced-v1/summary.json`. The ignored server study
+directory `Segmentation/results/optuna/lite-balanced-v1/` contains the SQLite
+database, full trial histories, source snapshots and checkpoints; back it up.
+If interrupted, first verify no study process is running, then use
+`bash ServerTerminalRun/temp.txt --resume`. Resume keeps the original
+deadline and refuses changed source, dataset, environment or protocol. A
+crashed trial is marked failed and kept; it is not resumed mid-epoch.
+See the [paper](../Paper.md#planned-balanced-optuna-search) for the protocol
+and limitations.
