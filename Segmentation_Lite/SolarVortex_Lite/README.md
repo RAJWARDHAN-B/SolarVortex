@@ -84,14 +84,26 @@ panels; all 74 native prediction masks are in the
 Ignored checkpoints were not pulled here; preserve and back them up on the
 server.
 
-## Planned focused-loss run
+## Focused-loss run
 
-The [server launcher](../../ServerTerminalRun/temp.txt) prepares one new
-detail-context experiment, keeping its architecture and settings but
-quadrupling the cross-entropy contribution of native crack, crack-at-ribbon-edge
+This detail-context experiment kept its architecture and settings but
+quadrupled the cross-entropy contribution of native crack, crack-at-ribbon-edge
 and gridline target pixels. Dice and checkpoint selection by unweighted
 validation CE remain unchanged. The added loss component is recorded as
-`focus_ce`. This is a hypothesis, not a proven improvement: review precision,
-recall and all other defect metrics after validation. The launcher checks prior
-compatibility, runs tests and a GPU smoke test, evaluates validation only and
-refuses to overwrite existing runs.
+`focus_ce`.
+
+The 50-epoch run completed and selected epoch 48. Compared with detail +
+context, validation defect mIoU improved from 0.2366 to 0.2723, crack recall
+from 24.84% to 36.88% and gridline recall from 15.77% to 41.05%. Crack
+precision fell from 30.95% to 27.46%, and crack false-positive pixels rose
+from 15,654 to 27,530. These are single-seed validation results, not
+held-out test results.
+
+The [server log](../../ServerTerminalRun/solar-vortex-lite-focus.log.K8EvSukd)
+records 31 passing tests, the batch-size-8 CUDA smoke test, training and
+validation. The [archive](results/lite-detail-context-focus-cedice-b8-seed42/)
+contains source, settings, plots, validation metrics and 20 qualitative
+panels; all 74 native prediction masks are in the
+[original run](../../Segmentation/results/runs/solar-vortex-lite/lite-detail-context-focus-cedice-b8-seed42/).
+Ignored checkpoints were not pulled here; preserve and back them up on the
+server. The completed launcher refuses to overwrite this run.

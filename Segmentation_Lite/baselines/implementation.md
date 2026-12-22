@@ -95,12 +95,19 @@ when verified results or limitations change.
   reproduce the EL-29 confusion matrix against hash-matched validation
   labels. See the [paper](../Paper.md#model-metrics) and
   [server log](../../ServerTerminalRun/solar-vortex-lite-detail-context.log.UhcYuu9H).
-- **Focused-loss candidate:** context validation predicts 18,371 of 28,252
+- **Focused-loss motivation:** context validation predicts 18,371 of 28,252
   crack pixels and 74,894 of 94,126 gridline pixels as background. One
-  additional Lite experiment is prepared to quadruple native crack,
+  additional Lite experiment quadrupled native crack,
   crack-at-ribbon-edge and gridline CE contributions; Dice, architecture,
   training settings and unweighted validation-CE selection remain unchanged.
-  This is an unverified hypothesis, not a completed run.
+- **Lite focused-loss run (2026-12-22):** 31 server tests, the batch-size-8
+  CUDA smoke test, 50 epochs and validation completed. Configuration differs
+  from detail-context only in loss; audits, package versions, CUDA runtime and
+  GPU match. Defect mIoU, crack recall and gridline recall increased, while
+  crack and gridline false positives also increased. All 74 saved native
+  masks reproduce the EL-29 confusion matrix against hash-matched validation
+  labels. See the [paper](../Paper.md#model-metrics) and
+  [server log](../../ServerTerminalRun/solar-vortex-lite-focus.log.K8EvSukd).
 
 ## Artifacts and source
 
@@ -111,8 +118,8 @@ the Python source used in these three runs. All three original source snapshots
 were identical when archived. The live shared runner is
 [training/run.py](../../Segmentation/training/run.py), with its model
 definitions in [training/models.py](../../Segmentation/training/models.py).
-The [server launcher](../../ServerTerminalRun/temp.txt) prepares the new
-focused-loss Lite experiment and refuses to overwrite prior runs. The completed repeat
+The [server launcher](../../ServerTerminalRun/temp.txt) contains the completed
+focused-loss Lite experiment and refuses to overwrite it. The completed repeat
 workflow is recorded in its server log; training and validation commands are
 recorded in each run's environment.
 
@@ -146,9 +153,10 @@ sharing or committing it.
 
 ## Next steps
 
-1. Run the focused-loss candidate once and compare crack/gridline recall,
-   precision and other validation metrics with detail-context. Do not modify
-   or repeat the completed baselines.
+1. Tune the focused Lite recipe on training/validation data only, using a
+   recorded objective that balances recall and false positives. Rerun the
+   strongest settings with additional training seeds. Do not modify or repeat
+   the completed baselines.
 2. Measure latency, throughput and peak memory using a consistent, separately
    specified benchmark; the existing epoch times do not provide those
    measurements. A MobileNet-based baseline remains a later comparison and

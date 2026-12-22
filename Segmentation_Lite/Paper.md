@@ -211,27 +211,36 @@ settings; their saved configurations differ only in variant. Dataset audits,
 recorded package versions and GPU match. Epoch 49 was selected by minimum
 validation CE and evaluated on validation only. The separately evaluated
 EL-29 and EL-10 metrics match the selected training epoch.
+The focused-loss run kept the detail-context architecture and settings; its
+saved configuration differs only in loss and loss description. Dataset audits,
+recorded package versions, CUDA runtime and GPU match. All 31 server tests,
+the batch-size-8 CUDA smoke test and 50 epochs completed. Epoch 48 was
+selected by minimum unweighted validation CE, and its separately evaluated
+EL-29 and EL-10 metrics match the selected training epoch.
 
 ### Model Metrics
 
 The following comparisons use the same validation split, training seed,
-scratch initialization, loss, batch size and epoch budget. SegFormer used
-learning rate 0.00005; the other models used 0.0001.
+scratch initialization, batch size and epoch budget. All use CE + Dice except
+the focused-loss row. SegFormer used learning rate 0.00005; the other models
+used 0.0001.
 
 | Model | Parameters | EL-29 mIoU | EL-10 defect mIoU | Crack recall | Crack precision |
 |---|---:|---:|---:|---:|---:|
 | SolarVortex Lite v1 | 100,902 | 0.3121 | 0.1910 | 18.92% | 16.28% |
 | SolarVortex Lite detail | 103,091 | 0.3199 | 0.2253 | 25.69% | 20.18% |
 | SolarVortex Lite detail + context | 135,155 | 0.3496 | 0.2366 | 24.84% | 30.95% |
+| SolarVortex Lite detail + context, focused loss | 135,155 | 0.3610 | 0.2723 | 36.88% | 27.46% |
 | U-Net/ResNet-34 | 24,434,157 | 0.3803 | 0.3496 | 47.00% | 27.36% |
 | DeepLabV3+ | 22,438,381 | 0.4605 | 0.3964 | 26.29% | 29.32% |
 | SegFormer-B0 | 3,721,597 | 0.3981 | 0.3445 | 32.39% | 26.70% |
 
 These are exploratory, single-seed validation results, not held-out test
-estimates. All three Lite variants have fewer parameters and lower defect
-mIoU and crack recall than each baseline in this comparison. Detail +
-context has higher crack precision than each baseline in this single-seed
-comparison. Lite v1's derived EL-10
+estimates. All four Lite runs have fewer parameters and lower defect mIoU
+than each baseline. The focused-loss run's crack recall exceeds DeepLabV3+
+and SegFormer-B0 but remains below U-Net. Detail + context has higher crack
+precision than each baseline; focused loss is above U-Net and SegFormer-B0
+but below DeepLabV3+. Lite v1's derived EL-10
 crack counts are 5,346 true positives, 27,495 false positives and 22,906
 false negatives; 17,643 of the false positives are labeled background.
 These are pixel counts, not counts of individual defects.
@@ -246,14 +255,14 @@ For the detail variant, derived crack counts are 7,259 true positives,
 positives labeled background. Crack precision and recall both improved over
 v1, although total false-positive crack pixels increased by 1,218.
 
-| Derived EL-10 defect | v1 IoU | Detail IoU | Detail + context IoU |
-|---|---:|---:|---:|
-| Crack | 0.0959 | 0.1274 | 0.1598 |
-| Inactive | 0.0700 | 0.0813 | 0.1152 |
-| Gridline | 0.0913 | 0.1551 | 0.1289 |
-| Corrosion | 0.1419 | 0.1630 | 0.1698 |
-| Surface anomaly | 0.2395 | 0.2192 | 0.2768 |
-| Edge dark | 0.5074 | 0.6059 | 0.5689 |
+| Derived EL-10 defect | v1 IoU | Detail IoU | Detail + context IoU | Focused-loss IoU |
+|---|---:|---:|---:|---:|
+| Crack | 0.0959 | 0.1274 | 0.1598 | 0.1868 |
+| Inactive | 0.0700 | 0.0813 | 0.1152 | 0.1104 |
+| Gridline | 0.0913 | 0.1551 | 0.1289 | 0.2271 |
+| Corrosion | 0.1419 | 0.1630 | 0.1698 | 0.1818 |
+| Surface anomaly | 0.2395 | 0.2192 | 0.2768 | 0.3079 |
+| Edge dark | 0.5074 | 0.6059 | 0.5689 | 0.6200 |
 
 Despite the higher inactive IoU, inactive recall fell from 13.34% to
 11.62%; surface-anomaly recall fell from 28.74% to 24.88%. The detail
@@ -267,6 +276,16 @@ but crack recall fell from 25.69% to 24.84%. Gridline recall also fell from
 22.49% to 15.77%, while inactive and surface-anomaly IoUs increased.
 The selected epoch 49 is near the end of the budget and does not establish
 convergence.
+
+With focused loss, derived crack counts are 10,420 true positives, 27,530
+false positives and 17,832 false negatives, including 19,807 false positives
+on labeled background. Compared with detail + context, crack recall increased
+from 24.84% to 36.88%, but crack false positives increased by 11,876
+(75.87%) and precision fell from 30.95% to 27.46%. Gridline recall increased
+from 15.77% to 41.05%, while gridline precision fell from 41.34% to 33.71%
+and its false positives rose from 21,070 to 75,978. Inactive IoU fell from
+0.1152 to 0.1104; the other derived defect IoUs increased. The selected
+epoch 48 does not establish convergence.
 
 ### Graphs and Predictions
 
@@ -300,6 +319,15 @@ confusion matrix against hash-matched validation labels. In the example above,
 this variant also correctly predicted none of the 664 native crack pixels.
 Ignored checkpoints remain on the server.
 
+The [focused-loss archive](SolarVortex_Lite/results/lite-detail-context-focus-cedice-b8-seed42/)
+contains source, settings, histories, graphs, 20 qualitative panels and
+validation metrics. Its 74 saved native masks reproduce the reported EL-29
+confusion matrix against hash-matched validation labels, and its archived
+source matches the current loss, runner and Lite model source. In the example
+above, it also correctly predicted none of the 664 native crack pixels and
+predicted no labeled-background pixels as native crack. Ignored checkpoints
+remain on the server.
+
 #### Detail-model error review
 
 The derived EL-10 confusion matrix shows that 16,804 of 28,252
@@ -320,10 +348,11 @@ they highlight concentration in this split, not performance on other data.
 Inspect more examples before attributing these errors to a particular cause.
 
 The sums of recorded training and validation epoch times were approximately
-522 seconds for v1 and 857 seconds for the detail run. These are run-level
-observations, not controlled latency, throughput or peak-memory benchmarks.
+522 seconds for v1, 857 seconds for the detail run and 908 seconds for the
+focused-loss run. These are run-level observations, not controlled latency,
+throughput or peak-memory benchmarks.
 
-#### Proposed focused-loss experiment
+#### Focused-loss experiment
 
 For detail + context, derived EL-10 validation predictions label 18,371 of
 28,252 crack pixels and 74,894 of 94,126 gridline pixels as background. In the
@@ -331,16 +360,17 @@ training split, native crack and gridline labels represent approximately
 0.239% and 0.562% of valid pixels, respectively. These errors and imbalanced
 counts motivate a focused-loss hypothesis; they do not establish its outcome.
 
-The prepared experiment retains the detail-context architecture and all
+The experiment retains the detail-context architecture and all
 training settings, but replaces CE + Dice with `ce-dice-focus`: the original
 CE + Dice plus three times the sum of per-pixel CE for native
 `crack_rbn_edge`, `crack` and `gridline` targets, divided by the number of
 valid pixels. This is equivalent to quadrupling those pixels' CE
 contributions while leaving Dice unchanged. Validation checkpoint selection
 remains minimum **unweighted** CE for comparison. The focused component is
-recorded separately. Greater recall is not guaranteed and false positives or
-other classes may worsen; compare all metrics. The planned run is one
-exploratory seed on validation, not a held-out test.
+recorded separately. In this single-seed validation run it increased crack
+and gridline recall and defect mIoU, but also increased their false positives.
+The result is a candidate for more seeds and tuning, not held-out test
+evidence or proof of generalization.
 
 ### Ablation Studies
 
