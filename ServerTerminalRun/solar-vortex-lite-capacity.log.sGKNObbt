@@ -1,0 +1,846 @@
+SolarVortex Lite capacity and initialization study
+Started: 2026-12-24T18:25:50+05:30
+Repository commit: d10a3f553cc4c10f2b9e0e32fd8965f36351db23 Record focused Lite results
+Nine validation-only runs with the focused recipe: CE + Dice + 3x focus CE, 50 epochs, batch size 8,
+learning rate 1e-4, seed 42, grouped split seed 42. Expect roughly 15-25 minutes per run.
+No held-out test evaluation and no repeat of the existing CE + Dice baseline runs.
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p4  1.6T  1.4T  113G  93% /
+Thu Dec 24 18:25:50 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 590.48.01              Driver Version: 590.48.01      CUDA Version: 13.1     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA RTX PRO 4500 Blac...    Off |   00000000:81:00.0  On |                  Off |
+| 30%   29C    P8             15W /  200W |    6741MiB /  32623MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|    0   N/A  N/A            2829      G   /usr/lib/xorg/Xorg                      119MiB |
+|    0   N/A  N/A            3130      G   /usr/bin/gnome-shell                    130MiB |
+|    0   N/A  N/A            3636      G   ...exec/xdg-desktop-portal-gnome         48MiB |
+|    0   N/A  N/A            5381      C   python3                                6048MiB |
+|    0   N/A  N/A         1035534      G   /usr/lib/xorg/Xorg                      107MiB |
+|    0   N/A  N/A         1035788      G   /usr/bin/gnome-shell                    138MiB |
+|    0   N/A  N/A         2986434      G   /usr/bin/nautilus                        22MiB |
++-----------------------------------------------------------------------------------------+
+[Checking that the Optuna study has stopped]
+Optuna study stopped (deadline).
+[Checking dataset, split, packages, GPU, disk, original Lite and focused objective]
+Dataset, software, GPU, disk, original Lite and focused objective verified.
+CUDA operation: tensor([[2., 2.],
+        [2., 2.]])
+[Downloading and checking ImageNet weights; failures skip only the affected pretrained runs]
+Unexpected keys (classifier.bias, classifier.weight, conv_head.bias, conv_head.weight) found while loading pretrained weights. This may be expected if model is being adapted.
+Pretrained weights loaded: solar-vortex-lite-mnv3l
+Unexpected keys (classifier.bias, classifier.weight, conv_head.bias, conv_head.weight) found while loading pretrained weights. This may be expected if model is being adapted.
+Pretrained weights loaded: deeplabv3plus-mnv3l
+Unexpected keys (classifier.bias, classifier.weight, conv_head.bias, conv_head.weight) found while loading pretrained weights. This may be expected if model is being adapted.
+Pretrained weights loaded: solar-vortex-lite-mnv3s
+Pretrained weights loaded: deeplabv3plus
+Lite-MNV3-L and DeepLabV3+/MNV3-L share identical ImageNet encoder tensors (308).
+[Running tests]
+test_absent_gt_false_positive_is_penalized (evaluation.test_metrics.MetricTests.test_absent_gt_false_positive_is_penalized) ... ok
+test_all_ignored (evaluation.test_metrics.MetricTests.test_all_ignored) ... ok
+test_counts_accumulate_before_ratios (evaluation.test_metrics.MetricTests.test_counts_accumulate_before_ratios) ... ok
+test_dice_is_multiclass (evaluation.test_metrics.MetricTests.test_dice_is_multiclass) ... ok
+test_ignore_and_undefined_classes (evaluation.test_metrics.MetricTests.test_ignore_and_undefined_classes) ... ok
+test_ce_dice_background_and_all_ignored_cases (training.test_run.PipelineTests.test_ce_dice_background_and_all_ignored_cases) ... /home/user/SolarVortex/Segmentation/training/test_run.py:40: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:838.)
+  self.assertEqual(float(parts["soft_dice"]), 0)
+ok
+test_ce_dice_ignores_pixels_and_has_finite_gradients (training.test_run.PipelineTests.test_ce_dice_ignores_pixels_and_has_finite_gradients) ... ok
+test_coarse_probability_aggregation (training.test_run.PipelineTests.test_coarse_probability_aggregation) ... ok
+test_custom_focus_weights_change_only_objective (training.test_run.PipelineTests.test_custom_focus_weights_change_only_objective) ... ok
+test_focus_loss_training_resume_and_validation (training.test_run.PipelineTests.test_focus_loss_training_resume_and_validation) ... WARNING: train: EL-29 classes without ground-truth pixels: sp_multi, sp_mono, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: train: EL-10 groups without ground-truth pixels: cell_substrate, interconnect, module_furniture, inactive, corrosion, surface_anomaly, edge_dark
+WARNING: val: EL-29 classes without ground-truth pixels: sp_multi, sp_mono, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: val: EL-10 groups without ground-truth pixels: cell_substrate, interconnect, module_furniture, inactive, corrosion, surface_anomaly, edge_dark
+WARNING: test: EL-29 classes without ground-truth pixels: sp_multi, sp_mono, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: test: EL-10 groups without ground-truth pixels: cell_substrate, interconnect, module_furniture, inactive, corrosion, surface_anomaly, edge_dark
+Run directory: /tmp/tmpd2zqjdvv/runs/unet/focus-integration
+epoch=1/1 train_loss=12.72572 val_loss=12.72472 val_ce=3.61792 val_mIoU=0.00000 best_epoch=1
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/tmp/tmpd2zqjdvv/runs/unet/focus-integration' --eval-split val
+val: EL-29 mIoU=0.0 Dice=0.0
+Saved report: /tmp/tmpd2zqjdvv/runs/unet/focus-integration/evaluation/val-20261224T125614125405Z
+WARNING: train: EL-29 classes without ground-truth pixels: sp_multi, sp_mono, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: train: EL-10 groups without ground-truth pixels: cell_substrate, interconnect, module_furniture, inactive, corrosion, surface_anomaly, edge_dark
+WARNING: val: EL-29 classes without ground-truth pixels: sp_multi, sp_mono, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: val: EL-10 groups without ground-truth pixels: cell_substrate, interconnect, module_furniture, inactive, corrosion, surface_anomaly, edge_dark
+WARNING: test: EL-29 classes without ground-truth pixels: sp_multi, sp_mono, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: test: EL-10 groups without ground-truth pixels: cell_substrate, interconnect, module_furniture, inactive, corrosion, surface_anomaly, edge_dark
+Run directory: /tmp/tmpd2zqjdvv/runs/unet/focus-integration
+epoch=2/2 train_loss=12.72472 val_loss=12.72371 val_ce=3.61767 val_mIoU=0.00000 best_epoch=2
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/tmp/tmpd2zqjdvv/runs/unet/focus-integration' --eval-split val
+ok
+test_focus_loss_weights_only_target_classes_and_ignores_masked_pixels (training.test_run.PipelineTests.test_focus_loss_weights_only_target_classes_and_ignores_masked_pixels) ... ok
+test_legacy_cleanup_preserves_weights (training.test_run.PipelineTests.test_legacy_cleanup_preserves_weights) ... Archived old artifacts without deleting checkpoints: /tmp/tmp_ih2fvhj/results/legacy/20261224T125615480356Z
+ok
+test_lite_detail_context_training_and_validation_reload (training.test_run.PipelineTests.test_lite_detail_context_training_and_validation_reload) ... WARNING: train: EL-29 classes without ground-truth pixels: background, sp_multi, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, crack, gridline, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: train: EL-10 groups without ground-truth pixels: background, interconnect, module_furniture, crack, inactive, gridline, corrosion, surface_anomaly, edge_dark
+WARNING: val: EL-29 classes without ground-truth pixels: sp_multi, sp_mono, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, crack, gridline, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: val: EL-10 groups without ground-truth pixels: cell_substrate, interconnect, module_furniture, crack, inactive, gridline, corrosion, surface_anomaly, edge_dark
+WARNING: test: EL-29 classes without ground-truth pixels: background, sp_mono, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, crack, gridline, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: test: EL-10 groups without ground-truth pixels: background, interconnect, module_furniture, crack, inactive, gridline, corrosion, surface_anomaly, edge_dark
+Run directory: /tmp/tmpiujxkxw4/runs/solar-vortex-lite/lite-detail-context-integration
+epoch=1/1 train_loss=4.39850 val_loss=3.37407 val_ce=3.37407 val_mIoU=0.00252 best_epoch=1
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/tmp/tmpiujxkxw4/runs/solar-vortex-lite/lite-detail-context-integration' --eval-split val
+val: EL-29 mIoU=0.0025227864583333335 Dice=0.004897314375987362
+Saved report: /tmp/tmpiujxkxw4/runs/solar-vortex-lite/lite-detail-context-integration/evaluation/val-20261224T125616072026Z
+ok
+test_lite_detail_training_and_validation_reload (training.test_run.PipelineTests.test_lite_detail_training_and_validation_reload) ... WARNING: train: EL-29 classes without ground-truth pixels: background, sp_multi, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, crack, gridline, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: train: EL-10 groups without ground-truth pixels: background, interconnect, module_furniture, crack, inactive, gridline, corrosion, surface_anomaly, edge_dark
+WARNING: val: EL-29 classes without ground-truth pixels: sp_multi, sp_mono, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, crack, gridline, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: val: EL-10 groups without ground-truth pixels: cell_substrate, interconnect, module_furniture, crack, inactive, gridline, corrosion, surface_anomaly, edge_dark
+WARNING: test: EL-29 classes without ground-truth pixels: background, sp_mono, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, crack, gridline, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: test: EL-10 groups without ground-truth pixels: background, interconnect, module_furniture, crack, inactive, gridline, corrosion, surface_anomaly, edge_dark
+Run directory: /tmp/tmp8x45weks/runs/solar-vortex-lite/lite-detail-integration
+epoch=1/1 train_loss=4.39181 val_loss=3.33575 val_ce=3.33575 val_mIoU=0.00236 best_epoch=1
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/tmp/tmp8x45weks/runs/solar-vortex-lite/lite-detail-integration' --eval-split val
+val: EL-29 mIoU=0.0023600260416666665 Dice=0.004590060145615701
+Saved report: /tmp/tmp8x45weks/runs/solar-vortex-lite/lite-detail-integration/evaluation/val-20261224T125617400437Z
+ok
+test_lite_m_focus_training_and_validation_reload (training.test_run.PipelineTests.test_lite_m_focus_training_and_validation_reload) ... WARNING: train: EL-29 classes without ground-truth pixels: background, sp_multi, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, crack, gridline, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: train: EL-10 groups without ground-truth pixels: background, interconnect, module_furniture, crack, inactive, gridline, corrosion, surface_anomaly, edge_dark
+WARNING: val: EL-29 classes without ground-truth pixels: sp_multi, sp_mono, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, crack, gridline, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: val: EL-10 groups without ground-truth pixels: cell_substrate, interconnect, module_furniture, crack, inactive, gridline, corrosion, surface_anomaly, edge_dark
+WARNING: test: EL-29 classes without ground-truth pixels: background, sp_mono, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, crack, gridline, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: test: EL-10 groups without ground-truth pixels: background, interconnect, module_furniture, crack, inactive, gridline, corrosion, surface_anomaly, edge_dark
+Run directory: /tmp/tmp4pv0u9w6/runs/solar-vortex-lite-m/lite-m-integration
+epoch=1/1 train_loss=4.24703 val_loss=3.95778 val_ce=3.95778 val_mIoU=0.00016 best_epoch=1
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/tmp/tmp4pv0u9w6/runs/solar-vortex-lite-m/lite-m-integration' --eval-split val
+val: EL-29 mIoU=0.00016276041666666666 Dice=0.0003245699448231094
+Saved report: /tmp/tmp4pv0u9w6/runs/solar-vortex-lite-m/lite-m-integration/evaluation/val-20261224T125618653107Z
+ok
+test_lite_training_and_validation_reload (training.test_run.PipelineTests.test_lite_training_and_validation_reload) ... WARNING: train: EL-29 classes without ground-truth pixels: background, sp_multi, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, crack, gridline, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: train: EL-10 groups without ground-truth pixels: background, interconnect, module_furniture, crack, inactive, gridline, corrosion, surface_anomaly, edge_dark
+WARNING: val: EL-29 classes without ground-truth pixels: sp_multi, sp_mono, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, crack, gridline, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: val: EL-10 groups without ground-truth pixels: cell_substrate, interconnect, module_furniture, crack, inactive, gridline, corrosion, surface_anomaly, edge_dark
+WARNING: test: EL-29 classes without ground-truth pixels: background, sp_mono, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, crack, gridline, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: test: EL-10 groups without ground-truth pixels: background, interconnect, module_furniture, crack, inactive, gridline, corrosion, surface_anomaly, edge_dark
+Run directory: /tmp/tmp3f6qtmb1/runs/solar-vortex-lite/lite-integration
+epoch=1/1 train_loss=4.37190 val_loss=3.37059 val_ce=3.37059 val_mIoU=0.00039 best_epoch=1
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/tmp/tmp3f6qtmb1/runs/solar-vortex-lite/lite-integration' --eval-split val
+val: EL-29 mIoU=0.000390625 Dice=0.0007766990291262136
+Saved report: /tmp/tmp3f6qtmb1/runs/solar-vortex-lite/lite-integration/evaluation/val-20261224T125619970935Z
+ok
+test_manifest_checksum (training.test_run.PipelineTests.test_manifest_checksum) ... ok
+test_mobilenet_lite_pretrained_cli_records_weight_source (training.test_run.PipelineTests.test_mobilenet_lite_pretrained_cli_records_weight_source) ... WARNING: train: EL-29 classes without ground-truth pixels: background, sp_multi, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, crack, gridline, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: train: EL-10 groups without ground-truth pixels: background, interconnect, module_furniture, crack, inactive, gridline, corrosion, surface_anomaly, edge_dark
+WARNING: val: EL-29 classes without ground-truth pixels: sp_multi, sp_mono, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, crack, gridline, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: val: EL-10 groups without ground-truth pixels: cell_substrate, interconnect, module_furniture, crack, inactive, gridline, corrosion, surface_anomaly, edge_dark
+WARNING: test: EL-29 classes without ground-truth pixels: background, sp_mono, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, crack, gridline, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: test: EL-10 groups without ground-truth pixels: background, interconnect, module_furniture, crack, inactive, gridline, corrosion, surface_anomaly, edge_dark
+Run directory: /tmp/tmpg3cygp_3/runs/solar-vortex-lite-mnv3l/mnv3l-pretrained
+epoch=1/1 train_loss=5.62521 val_loss=4.35161 val_ce=4.35161 val_mIoU=0.00000 best_epoch=1
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/tmp/tmpg3cygp_3/runs/solar-vortex-lite-mnv3l/mnv3l-pretrained' --eval-split val
+val: EL-29 mIoU=0.0 Dice=0.0
+Saved report: /tmp/tmpg3cygp_3/runs/solar-vortex-lite-mnv3l/mnv3l-pretrained/evaluation/val-20261224T125621272918Z
+ok
+test_orphan_mask_is_rejected (training.test_run.PipelineTests.test_orphan_mask_is_rejected) ... ok
+test_search_prunes_only_after_saving_selected_checkpoint (training.test_run.PipelineTests.test_search_prunes_only_after_saving_selected_checkpoint) ... WARNING: train: EL-29 classes without ground-truth pixels: background, sp_multi, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, crack, gridline, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: train: EL-10 groups without ground-truth pixels: background, interconnect, module_furniture, crack, inactive, gridline, corrosion, surface_anomaly, edge_dark
+WARNING: val: EL-29 classes without ground-truth pixels: sp_multi, sp_mono, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, crack, gridline, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: val: EL-10 groups without ground-truth pixels: cell_substrate, interconnect, module_furniture, crack, inactive, gridline, corrosion, surface_anomaly, edge_dark
+WARNING: test: EL-29 classes without ground-truth pixels: background, sp_mono, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, crack, gridline, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: test: EL-10 groups without ground-truth pixels: background, interconnect, module_furniture, crack, inactive, gridline, corrosion, surface_anomaly, edge_dark
+Run directory: /tmp/tmplt5t7ywj/runs/unet/prune
+epoch=1/1 train_loss=5.13473 val_loss=4.35161 val_ce=4.35161 val_mIoU=0.00000 best_epoch=1
+ok
+test_smoke_is_separate_from_benchmark_runs (training.test_run.PipelineTests.test_smoke_is_separate_from_benchmark_runs) ... SMOKE PASSED: unet, scratch, dynamic; /tmp/tmpwpmax8cj/runs/smoke/unet/20261224T125622428181Z
+ok
+test_solar_recipe_preserves_source_loss_and_checkpoint_contract (training.test_run.PipelineTests.test_solar_recipe_preserves_source_loss_and_checkpoint_contract) ... WARNING: train: EL-29 classes without ground-truth pixels: background, sp_multi, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, crack, gridline, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: train: EL-10 groups without ground-truth pixels: background, interconnect, module_furniture, crack, inactive, gridline, corrosion, surface_anomaly, edge_dark
+WARNING: val: EL-29 classes without ground-truth pixels: sp_multi, sp_mono, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, crack, gridline, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: val: EL-10 groups without ground-truth pixels: cell_substrate, interconnect, module_furniture, crack, inactive, gridline, corrosion, surface_anomaly, edge_dark
+WARNING: test: EL-29 classes without ground-truth pixels: background, sp_mono, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, crack, gridline, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: test: EL-10 groups without ground-truth pixels: background, interconnect, module_furniture, crack, inactive, gridline, corrosion, surface_anomaly, edge_dark
+Run directory: /tmp/tmpsjv4cmas/runs/solar-unet/solar-recipe
+epoch=1/1 train_loss=5.62521 val_loss=4.35161 val_ce=4.35161 val_mIoU=0.00000 best_epoch=1
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/tmp/tmpsjv4cmas/runs/solar-unet/solar-recipe' --eval-split val
+test: EL-29 mIoU=1.0 Dice=1.0
+Saved report: /tmp/tmpsjv4cmas/runs/solar-unet/solar-recipe/evaluation/test-20261224T125622962891Z
+ok
+test_training_evaluation_resume_and_no_overwrite (training.test_run.PipelineTests.test_training_evaluation_resume_and_no_overwrite) ... WARNING: train: EL-29 classes without ground-truth pixels: background, sp_multi, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, crack, gridline, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: train: EL-10 groups without ground-truth pixels: background, interconnect, module_furniture, crack, inactive, gridline, corrosion, surface_anomaly, edge_dark
+WARNING: val: EL-29 classes without ground-truth pixels: sp_multi, sp_mono, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, crack, gridline, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: val: EL-10 groups without ground-truth pixels: cell_substrate, interconnect, module_furniture, crack, inactive, gridline, corrosion, surface_anomaly, edge_dark
+WARNING: test: EL-29 classes without ground-truth pixels: background, sp_mono, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, crack, gridline, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: test: EL-10 groups without ground-truth pixels: background, interconnect, module_furniture, crack, inactive, gridline, corrosion, surface_anomaly, edge_dark
+Run directory: /tmp/tmpcl6n5db9/runs/unet/integration
+epoch=1/1 train_loss=4.64426 val_loss=4.35161 val_ce=4.35161 val_mIoU=0.00000 best_epoch=1
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/tmp/tmpcl6n5db9/runs/unet/integration' --eval-split val
+test: EL-29 mIoU=1.0 Dice=1.0
+Saved report: /tmp/tmpcl6n5db9/runs/unet/integration/evaluation/test-20261224T125624270634Z
+WARNING: train: EL-29 classes without ground-truth pixels: background, sp_multi, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, crack, gridline, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: train: EL-10 groups without ground-truth pixels: background, interconnect, module_furniture, crack, inactive, gridline, corrosion, surface_anomaly, edge_dark
+WARNING: val: EL-29 classes without ground-truth pixels: sp_multi, sp_mono, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, crack, gridline, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: val: EL-10 groups without ground-truth pixels: cell_substrate, interconnect, module_furniture, crack, inactive, gridline, corrosion, surface_anomaly, edge_dark
+WARNING: test: EL-29 classes without ground-truth pixels: background, sp_mono, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, crack, gridline, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: test: EL-10 groups without ground-truth pixels: background, interconnect, module_furniture, crack, inactive, gridline, corrosion, surface_anomaly, edge_dark
+Run directory: /tmp/tmpcl6n5db9/runs/unet/integration
+epoch=2/2 train_loss=4.64397 val_loss=4.35161 val_ce=4.35161 val_mIoU=0.00000 best_epoch=1
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/tmp/tmpcl6n5db9/runs/unet/integration' --eval-split val
+WARNING: train: EL-29 classes without ground-truth pixels: background, sp_multi, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, crack, gridline, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: train: EL-10 groups without ground-truth pixels: background, interconnect, module_furniture, crack, inactive, gridline, corrosion, surface_anomaly, edge_dark
+WARNING: val: EL-29 classes without ground-truth pixels: sp_multi, sp_mono, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, crack, gridline, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: val: EL-10 groups without ground-truth pixels: cell_substrate, interconnect, module_furniture, crack, inactive, gridline, corrosion, surface_anomaly, edge_dark
+WARNING: test: EL-29 classes without ground-truth pixels: background, sp_mono, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, crack, gridline, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: test: EL-10 groups without ground-truth pixels: background, interconnect, module_furniture, crack, inactive, gridline, corrosion, surface_anomaly, edge_dark
+Run directory: /tmp/tmpcl6n5db9/runs/unet/uninterrupted
+epoch=1/2 train_loss=4.64426 val_loss=4.35161 val_ce=4.35161 val_mIoU=0.00000 best_epoch=1
+epoch=2/2 train_loss=4.64397 val_loss=4.35161 val_ce=4.35161 val_mIoU=0.00000 best_epoch=1
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/tmp/tmpcl6n5db9/runs/unet/uninterrupted' --eval-split val
+ok
+test_cafunet_contract_with_stub_encoder (training.test_models.ModelContractTests.test_cafunet_contract_with_stub_encoder) ... ok
+test_el_edges_preserve_flat_fields_and_respond_to_thin_lines (training.test_models.ModelContractTests.test_el_edges_preserve_flat_fields_and_respond_to_thin_lines) ... ok
+test_fusion_has_independent_class_and_pixel_weights (training.test_models.ModelContractTests.test_fusion_has_independent_class_and_pixel_weights) ... ok
+test_mobilenet_lite_weights_and_normalization_follow_initialization (training.test_models.ModelContractTests.test_mobilenet_lite_weights_and_normalization_follow_initialization) ... /home/user/anaconda3/envs/raj/lib/python3.12/site-packages/torch/jit/_script.py:1640: DeprecationWarning: `torch.jit.interface` is deprecated. Please use `torch.compile` instead.
+  warnings.warn(
+ok
+test_original_unet_forward_backward (training.test_models.ModelContractTests.test_original_unet_forward_backward) ... ok
+test_real_scratch_models_forward_backward (training.test_models.ModelContractTests.test_real_scratch_models_forward_backward) ... ok
+test_smp_outputs_are_tensors (training.test_models.ModelContractTests.test_smp_outputs_are_tensors) ... ok
+test_solar_factory_reload_has_no_pretrained_download (training.test_models.ModelContractTests.test_solar_factory_reload_has_no_pretrained_download) ... ok
+test_solar_only_variants_are_not_silent_noops (training.test_models.ModelContractTests.test_solar_only_variants_are_not_silent_noops) ... ok
+test_solar_variants_forward_backward_and_odd_shapes (training.test_models.ModelContractTests.test_solar_variants_forward_backward_and_odd_shapes) ... ok
+test_solar_vortex_lite_detail_context_forward_backward (training.test_models.ModelContractTests.test_solar_vortex_lite_detail_context_forward_backward) ... ok
+test_solar_vortex_lite_detail_forward_backward (training.test_models.ModelContractTests.test_solar_vortex_lite_detail_forward_backward) ... ok
+test_solar_vortex_lite_shapes_gradients_and_options (training.test_models.ModelContractTests.test_solar_vortex_lite_shapes_gradients_and_options) ... ok
+test_solar_vortex_lite_v2_detail_context_odd_shapes_and_gradients (training.test_models.ModelContractTests.test_solar_vortex_lite_v2_detail_context_odd_shapes_and_gradients) ... ok
+test_balanced_score_counts_false_positives_and_rejects_missing_support (training.test_optuna_lite.OptunaLiteTests.test_balanced_score_counts_false_positives_and_rejects_missing_support) ... ok
+test_interrupted_study_resumes_without_overwriting_trials (training.test_optuna_lite.OptunaLiteTests.test_interrupted_study_resumes_without_overwriting_trials) ... [I 2026-12-24 18:26:33,589] A new study created in RDB with name: lite-balanced-v1
+WARNING: train: EL-29 classes without ground-truth pixels: sp_multi, sp_mono, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: train: EL-10 groups without ground-truth pixels: cell_substrate, interconnect, module_furniture, inactive, corrosion, surface_anomaly, edge_dark
+WARNING: val: EL-29 classes without ground-truth pixels: sp_multi, sp_mono, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: val: EL-10 groups without ground-truth pixels: cell_substrate, interconnect, module_furniture, inactive, corrosion, surface_anomaly, edge_dark
+WARNING: test: EL-29 classes without ground-truth pixels: sp_multi, sp_mono, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: test: EL-10 groups without ground-truth pixels: cell_substrate, interconnect, module_furniture, inactive, corrosion, surface_anomaly, edge_dark
+Run directory: /tmp/tmpro_j228b/study/runs/solar-vortex-lite/trial-00000
+epoch=1/1 train_loss=16.12725 val_loss=15.75833 val_ce=3.29460 val_mIoU=0.01029 best_epoch=1
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/tmp/tmpro_j228b/study/runs/solar-vortex-lite/trial-00000' --eval-split val
+[I 2026-12-24 18:26:33,883] Trial 0 finished with value: 0.0 and parameters: {'learning_rate': 7.106591851092232e-05, 'focus_extra': 6.655000144869414, 'dice_weight': 1.5979909127171077}. Best is trial 0 with value: 0.0.
+[I 2026-12-24 18:26:34,092] Using an existing study with name 'lite-balanced-v1' instead of creating a new one.
+Marked interrupted trial 1 as failed; existing files retained.
+WARNING: train: EL-29 classes without ground-truth pixels: sp_multi, sp_mono, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: train: EL-10 groups without ground-truth pixels: cell_substrate, interconnect, module_furniture, inactive, corrosion, surface_anomaly, edge_dark
+WARNING: val: EL-29 classes without ground-truth pixels: sp_multi, sp_mono, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: val: EL-10 groups without ground-truth pixels: cell_substrate, interconnect, module_furniture, inactive, corrosion, surface_anomaly, edge_dark
+WARNING: test: EL-29 classes without ground-truth pixels: sp_multi, sp_mono, sp_dogbone, ribbons, border, text, padding, clamp, busbars, crack_rbn_edge, inactive, rings, material, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, frame_edge, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: test: EL-10 groups without ground-truth pixels: cell_substrate, interconnect, module_furniture, inactive, corrosion, surface_anomaly, edge_dark
+Run directory: /tmp/tmpro_j228b/study/runs/solar-vortex-lite/trial-00002
+epoch=1/1 train_loss=6.10701 val_loss=5.83243 val_ce=3.16941 val_mIoU=0.01284 best_epoch=1
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/tmp/tmpro_j228b/study/runs/solar-vortex-lite/trial-00002' --eval-split val
+[I 2026-12-24 18:26:34,387] Trial 2 finished with value: 0.0 and parameters: {'learning_rate': 0.00020509893411949534, 'focus_extra': 0.7335727305890882, 'dice_weight': 1.6169607225192766}. Best is trial 0 with value: 0.0.
+Study stopped (trial_limit). Summary: /tmp/tmpro_j228b/export/summary.json
+Preserve and back up the full study, SQLite database and checkpoints: /tmp/tmpro_j228b/study
+ok
+
+----------------------------------------------------------------------
+Ran 39 tests in 21.623s
+
+OK
+[Batch-size-8 GPU smoke tests]
+Unexpected keys (classifier.bias, classifier.weight, conv_head.bias, conv_head.weight) found while loading pretrained weights. This may be expected if model is being adapted.
+SMOKE PASSED: solar-vortex-lite-mnv3l, pretrained, detail-context; /home/user/SolarVortex/Segmentation/results/runs/smoke/solar-vortex-lite-mnv3l/20261224T125640294073Z
+Unexpected keys (classifier.bias, classifier.weight, conv_head.bias, conv_head.weight) found while loading pretrained weights. This may be expected if model is being adapted.
+SMOKE PASSED: deeplabv3plus-mnv3l, pretrained, dynamic; /home/user/SolarVortex/Segmentation/results/runs/smoke/deeplabv3plus-mnv3l/20261224T125645952473Z
+SMOKE PASSED: solar-vortex-lite-mnv3l, scratch, detail-context; /home/user/SolarVortex/Segmentation/results/runs/smoke/solar-vortex-lite-mnv3l/20261224T125651473811Z
+SMOKE PASSED: deeplabv3plus-mnv3l, scratch, dynamic; /home/user/SolarVortex/Segmentation/results/runs/smoke/deeplabv3plus-mnv3l/20261224T125656886430Z
+SMOKE PASSED: solar-vortex-lite-m, scratch, detail-context; /home/user/SolarVortex/Segmentation/results/runs/smoke/solar-vortex-lite-m/20261224T125701985010Z
+Unexpected keys (classifier.bias, classifier.weight, conv_head.bias, conv_head.weight) found while loading pretrained weights. This may be expected if model is being adapted.
+SMOKE PASSED: solar-vortex-lite-mnv3s, pretrained, detail-context; /home/user/SolarVortex/Segmentation/results/runs/smoke/solar-vortex-lite-mnv3s/20261224T125707674092Z
+SMOKE PASSED: solar-vortex-lite-mnv3s, scratch, detail-context; /home/user/SolarVortex/Segmentation/results/runs/smoke/solar-vortex-lite-mnv3s/20261224T125713172225Z
+SMOKE PASSED: deeplabv3plus, scratch, dynamic; /home/user/SolarVortex/Segmentation/results/runs/smoke/deeplabv3plus/20261224T125718585975Z
+SMOKE PASSED: deeplabv3plus, pretrained, dynamic; /home/user/SolarVortex/Segmentation/results/runs/smoke/deeplabv3plus/20261224T125724046789Z
+[Training, validating and archiving]
+
+===== solar-vortex-lite-mnv3l | pretrained | detail-context | 2026-12-24T18:27:24+05:30 =====
+WARNING: train: EL-29 classes without ground-truth pixels: belt_mark
+WARNING: val: EL-29 classes without ground-truth pixels: text, clamp, meas_artifact, sp_mono_halfcut
+WARNING: test: EL-29 classes without ground-truth pixels: clamp, crack_rbn_edge, rings, dead_cell, corrosion_rbn, belt_mark, meas_artifact, sp_mono_halfcut, corrosion_cell, brightening
+WARNING: test: EL-10 groups without ground-truth pixels: corrosion
+Run directory: /home/user/SolarVortex/Segmentation/results/runs/solar-vortex-lite-mnv3l/capacity-pretrained-focus-b8-seed42
+Unexpected keys (classifier.bias, classifier.weight, conv_head.bias, conv_head.weight) found while loading pretrained weights. This may be expected if model is being adapted.
+epoch=1/50 train_loss=2.60868 val_loss=1.75267 val_ce=0.80342 val_mIoU=0.08787 best_epoch=1
+epoch=2/50 train_loss=1.50621 val_loss=1.37718 val_ce=0.53241 val_mIoU=0.13888 best_epoch=2
+epoch=3/50 train_loss=1.22691 val_loss=1.17912 val_ce=0.43777 val_mIoU=0.19639 best_epoch=3
+epoch=4/50 train_loss=1.01228 val_loss=1.04229 val_ce=0.38248 val_mIoU=0.22447 best_epoch=4
+epoch=5/50 train_loss=0.88406 val_loss=0.97804 val_ce=0.35300 val_mIoU=0.23444 best_epoch=5
+epoch=6/50 train_loss=0.81010 val_loss=0.93195 val_ce=0.33357 val_mIoU=0.24283 best_epoch=6
+epoch=7/50 train_loss=0.75183 val_loss=0.89512 val_ce=0.31915 val_mIoU=0.28340 best_epoch=7
+epoch=8/50 train_loss=0.69872 val_loss=0.87578 val_ce=0.31479 val_mIoU=0.31727 best_epoch=8
+epoch=9/50 train_loss=0.64737 val_loss=0.85048 val_ce=0.30599 val_mIoU=0.34165 best_epoch=9
+epoch=10/50 train_loss=0.60760 val_loss=0.83785 val_ce=0.30421 val_mIoU=0.34782 best_epoch=10
+epoch=11/50 train_loss=0.57677 val_loss=0.82199 val_ce=0.30818 val_mIoU=0.38039 best_epoch=10
+epoch=12/50 train_loss=0.55313 val_loss=0.80730 val_ce=0.29321 val_mIoU=0.38594 best_epoch=12
+epoch=13/50 train_loss=0.53247 val_loss=0.79706 val_ce=0.29190 val_mIoU=0.39012 best_epoch=13
+epoch=14/50 train_loss=0.51406 val_loss=0.78441 val_ce=0.28800 val_mIoU=0.38640 best_epoch=14
+epoch=15/50 train_loss=0.49649 val_loss=0.78278 val_ce=0.28829 val_mIoU=0.38525 best_epoch=14
+epoch=16/50 train_loss=0.48608 val_loss=0.78682 val_ce=0.29206 val_mIoU=0.38349 best_epoch=14
+epoch=17/50 train_loss=0.47553 val_loss=0.77391 val_ce=0.28691 val_mIoU=0.39325 best_epoch=17
+epoch=18/50 train_loss=0.46809 val_loss=0.77745 val_ce=0.29294 val_mIoU=0.38760 best_epoch=17
+epoch=19/50 train_loss=0.45721 val_loss=0.76971 val_ce=0.28375 val_mIoU=0.39901 best_epoch=19
+epoch=20/50 train_loss=0.44745 val_loss=0.76466 val_ce=0.28272 val_mIoU=0.37864 best_epoch=20
+epoch=21/50 train_loss=0.44624 val_loss=0.74833 val_ce=0.27371 val_mIoU=0.38838 best_epoch=21
+epoch=22/50 train_loss=0.43158 val_loss=0.74685 val_ce=0.27556 val_mIoU=0.38851 best_epoch=21
+epoch=23/50 train_loss=0.42784 val_loss=0.74665 val_ce=0.27027 val_mIoU=0.38284 best_epoch=23
+epoch=24/50 train_loss=0.41970 val_loss=0.72691 val_ce=0.26135 val_mIoU=0.40241 best_epoch=24
+epoch=25/50 train_loss=0.41521 val_loss=0.71539 val_ce=0.25662 val_mIoU=0.43101 best_epoch=25
+epoch=26/50 train_loss=0.40829 val_loss=0.71583 val_ce=0.26603 val_mIoU=0.43010 best_epoch=25
+epoch=27/50 train_loss=0.39990 val_loss=0.71553 val_ce=0.25402 val_mIoU=0.40881 best_epoch=27
+epoch=28/50 train_loss=0.39809 val_loss=0.70715 val_ce=0.25685 val_mIoU=0.43446 best_epoch=27
+epoch=29/50 train_loss=0.39709 val_loss=0.70425 val_ce=0.26123 val_mIoU=0.44313 best_epoch=27
+epoch=30/50 train_loss=0.38762 val_loss=0.70900 val_ce=0.26519 val_mIoU=0.44340 best_epoch=27
+epoch=31/50 train_loss=0.38175 val_loss=0.71100 val_ce=0.26530 val_mIoU=0.45031 best_epoch=27
+epoch=32/50 train_loss=0.37838 val_loss=0.70783 val_ce=0.26511 val_mIoU=0.45902 best_epoch=27
+epoch=33/50 train_loss=0.37339 val_loss=0.70782 val_ce=0.26168 val_mIoU=0.45016 best_epoch=27
+epoch=34/50 train_loss=0.36730 val_loss=0.70708 val_ce=0.26168 val_mIoU=0.45172 best_epoch=27
+epoch=35/50 train_loss=0.36112 val_loss=0.70909 val_ce=0.26421 val_mIoU=0.44554 best_epoch=27
+epoch=36/50 train_loss=0.36094 val_loss=0.70915 val_ce=0.26053 val_mIoU=0.45033 best_epoch=27
+epoch=37/50 train_loss=0.35817 val_loss=0.71109 val_ce=0.26682 val_mIoU=0.44633 best_epoch=27
+epoch=38/50 train_loss=0.35240 val_loss=0.71930 val_ce=0.27491 val_mIoU=0.44845 best_epoch=27
+epoch=39/50 train_loss=0.35685 val_loss=0.72470 val_ce=0.27790 val_mIoU=0.44048 best_epoch=27
+epoch=40/50 train_loss=0.35053 val_loss=0.71414 val_ce=0.27031 val_mIoU=0.44832 best_epoch=27
+epoch=41/50 train_loss=0.34707 val_loss=0.71240 val_ce=0.26999 val_mIoU=0.45492 best_epoch=27
+epoch=42/50 train_loss=0.34742 val_loss=0.71638 val_ce=0.26841 val_mIoU=0.45072 best_epoch=27
+epoch=43/50 train_loss=0.34364 val_loss=0.71856 val_ce=0.26658 val_mIoU=0.43176 best_epoch=27
+epoch=44/50 train_loss=0.33992 val_loss=0.71437 val_ce=0.27876 val_mIoU=0.44922 best_epoch=27
+epoch=45/50 train_loss=0.33708 val_loss=0.71463 val_ce=0.27391 val_mIoU=0.45567 best_epoch=27
+epoch=46/50 train_loss=0.34167 val_loss=0.73318 val_ce=0.27963 val_mIoU=0.41199 best_epoch=27
+epoch=47/50 train_loss=0.34086 val_loss=0.71432 val_ce=0.27368 val_mIoU=0.45584 best_epoch=27
+epoch=48/50 train_loss=0.33297 val_loss=0.72163 val_ce=0.27956 val_mIoU=0.44596 best_epoch=27
+epoch=49/50 train_loss=0.33092 val_loss=0.72098 val_ce=0.27905 val_mIoU=0.45335 best_epoch=27
+epoch=50/50 train_loss=0.32905 val_loss=0.73029 val_ce=0.29139 val_mIoU=0.44403 best_epoch=27
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/home/user/SolarVortex/Segmentation/results/runs/solar-vortex-lite-mnv3l/capacity-pretrained-focus-b8-seed42' --eval-split val
+[Evaluating the selected checkpoint on validation]
+val: EL-29 mIoU=0.4088061668438613 Dice=0.49780234422384767
+Saved report: /home/user/SolarVortex/Segmentation/results/runs/solar-vortex-lite-mnv3l/capacity-pretrained-focus-b8-seed42/evaluation/val-20261224T131836374244Z
+Archived: /home/user/SolarVortex/Segmentation_Lite/SolarVortex_Lite/results/lite-capacity-focus-b8-seed42/solar-vortex-lite-mnv3l-pretrained
+
+===== deeplabv3plus-mnv3l | pretrained | dynamic | 2026-12-24T18:48:46+05:30 =====
+WARNING: train: EL-29 classes without ground-truth pixels: belt_mark
+WARNING: val: EL-29 classes without ground-truth pixels: text, clamp, meas_artifact, sp_mono_halfcut
+WARNING: test: EL-29 classes without ground-truth pixels: clamp, crack_rbn_edge, rings, dead_cell, corrosion_rbn, belt_mark, meas_artifact, sp_mono_halfcut, corrosion_cell, brightening
+WARNING: test: EL-10 groups without ground-truth pixels: corrosion
+Run directory: /home/user/SolarVortex/Segmentation/results/runs/deeplabv3plus-mnv3l/capacity-pretrained-focus-b8-seed42
+Unexpected keys (classifier.bias, classifier.weight, conv_head.bias, conv_head.weight) found while loading pretrained weights. This may be expected if model is being adapted.
+epoch=1/50 train_loss=2.27090 val_loss=1.44244 val_ce=0.65025 val_mIoU=0.19107 best_epoch=1
+epoch=2/50 train_loss=1.11896 val_loss=1.05736 val_ce=0.38955 val_mIoU=0.25786 best_epoch=2
+epoch=3/50 train_loss=0.87421 val_loss=0.96203 val_ce=0.34155 val_mIoU=0.31591 best_epoch=3
+epoch=4/50 train_loss=0.74670 val_loss=0.87537 val_ce=0.29154 val_mIoU=0.35004 best_epoch=4
+epoch=5/50 train_loss=0.68096 val_loss=0.86967 val_ce=0.29945 val_mIoU=0.35867 best_epoch=4
+epoch=6/50 train_loss=0.62730 val_loss=0.83817 val_ce=0.29362 val_mIoU=0.36878 best_epoch=4
+epoch=7/50 train_loss=0.59570 val_loss=0.82390 val_ce=0.29214 val_mIoU=0.38408 best_epoch=4
+epoch=8/50 train_loss=0.56816 val_loss=0.84516 val_ce=0.31624 val_mIoU=0.36944 best_epoch=4
+epoch=9/50 train_loss=0.54511 val_loss=0.81617 val_ce=0.29659 val_mIoU=0.36164 best_epoch=4
+epoch=10/50 train_loss=0.52816 val_loss=0.89292 val_ce=0.37072 val_mIoU=0.35331 best_epoch=4
+epoch=11/50 train_loss=0.51488 val_loss=0.79537 val_ce=0.28291 val_mIoU=0.37891 best_epoch=11
+epoch=12/50 train_loss=0.49933 val_loss=0.74076 val_ce=0.24456 val_mIoU=0.40412 best_epoch=12
+epoch=13/50 train_loss=0.48564 val_loss=0.73307 val_ce=0.24618 val_mIoU=0.41201 best_epoch=12
+epoch=14/50 train_loss=0.47464 val_loss=0.71543 val_ce=0.23783 val_mIoU=0.40233 best_epoch=14
+epoch=15/50 train_loss=0.46128 val_loss=0.73785 val_ce=0.25565 val_mIoU=0.41407 best_epoch=14
+epoch=16/50 train_loss=0.45231 val_loss=0.76162 val_ce=0.27281 val_mIoU=0.41002 best_epoch=14
+epoch=17/50 train_loss=0.44355 val_loss=0.71430 val_ce=0.25063 val_mIoU=0.45216 best_epoch=14
+epoch=18/50 train_loss=0.43369 val_loss=0.72014 val_ce=0.24996 val_mIoU=0.44046 best_epoch=14
+epoch=19/50 train_loss=0.42102 val_loss=0.73878 val_ce=0.27093 val_mIoU=0.42767 best_epoch=14
+epoch=20/50 train_loss=0.41525 val_loss=0.75209 val_ce=0.28245 val_mIoU=0.41357 best_epoch=14
+epoch=21/50 train_loss=0.41323 val_loss=0.73208 val_ce=0.26802 val_mIoU=0.43810 best_epoch=14
+epoch=22/50 train_loss=0.39553 val_loss=0.69463 val_ce=0.24272 val_mIoU=0.44261 best_epoch=14
+epoch=23/50 train_loss=0.39325 val_loss=0.72641 val_ce=0.26691 val_mIoU=0.43087 best_epoch=14
+epoch=24/50 train_loss=0.38501 val_loss=0.70400 val_ce=0.25092 val_mIoU=0.44368 best_epoch=14
+epoch=25/50 train_loss=0.38179 val_loss=0.70384 val_ce=0.25160 val_mIoU=0.46459 best_epoch=14
+epoch=26/50 train_loss=0.37683 val_loss=0.72134 val_ce=0.26906 val_mIoU=0.45073 best_epoch=14
+epoch=27/50 train_loss=0.36846 val_loss=0.71655 val_ce=0.25604 val_mIoU=0.41127 best_epoch=14
+epoch=28/50 train_loss=0.36869 val_loss=0.71309 val_ce=0.26284 val_mIoU=0.45128 best_epoch=14
+epoch=29/50 train_loss=0.36991 val_loss=0.71599 val_ce=0.26639 val_mIoU=0.45398 best_epoch=14
+epoch=30/50 train_loss=0.36324 val_loss=0.71987 val_ce=0.26898 val_mIoU=0.43485 best_epoch=14
+epoch=31/50 train_loss=0.35705 val_loss=0.70552 val_ce=0.26112 val_mIoU=0.45684 best_epoch=14
+epoch=32/50 train_loss=0.35183 val_loss=0.71435 val_ce=0.27093 val_mIoU=0.44772 best_epoch=14
+epoch=33/50 train_loss=0.35130 val_loss=0.72503 val_ce=0.27674 val_mIoU=0.43891 best_epoch=14
+epoch=34/50 train_loss=0.34740 val_loss=0.72618 val_ce=0.26776 val_mIoU=0.43498 best_epoch=14
+epoch=35/50 train_loss=0.34147 val_loss=0.71824 val_ce=0.27421 val_mIoU=0.44987 best_epoch=14
+epoch=36/50 train_loss=0.33796 val_loss=0.73219 val_ce=0.28300 val_mIoU=0.44678 best_epoch=14
+epoch=37/50 train_loss=0.33452 val_loss=0.71854 val_ce=0.27148 val_mIoU=0.43487 best_epoch=14
+epoch=38/50 train_loss=0.32835 val_loss=0.73153 val_ce=0.28412 val_mIoU=0.45224 best_epoch=14
+epoch=39/50 train_loss=0.33119 val_loss=0.71690 val_ce=0.27557 val_mIoU=0.45916 best_epoch=14
+epoch=40/50 train_loss=0.32675 val_loss=0.74096 val_ce=0.29572 val_mIoU=0.45396 best_epoch=14
+epoch=41/50 train_loss=0.32415 val_loss=0.73089 val_ce=0.28480 val_mIoU=0.42410 best_epoch=14
+epoch=42/50 train_loss=0.32100 val_loss=0.73720 val_ce=0.28695 val_mIoU=0.43952 best_epoch=14
+epoch=43/50 train_loss=0.31598 val_loss=0.73343 val_ce=0.28417 val_mIoU=0.43588 best_epoch=14
+epoch=44/50 train_loss=0.31348 val_loss=0.74670 val_ce=0.29530 val_mIoU=0.43055 best_epoch=14
+epoch=45/50 train_loss=0.31204 val_loss=0.73487 val_ce=0.29541 val_mIoU=0.44217 best_epoch=14
+epoch=46/50 train_loss=0.31444 val_loss=0.74332 val_ce=0.29409 val_mIoU=0.43007 best_epoch=14
+epoch=47/50 train_loss=0.31092 val_loss=0.73053 val_ce=0.28531 val_mIoU=0.42566 best_epoch=14
+epoch=48/50 train_loss=0.30464 val_loss=0.73749 val_ce=0.29146 val_mIoU=0.45550 best_epoch=14
+epoch=49/50 train_loss=0.30246 val_loss=0.74669 val_ce=0.30013 val_mIoU=0.41359 best_epoch=14
+epoch=50/50 train_loss=0.30051 val_loss=0.80676 val_ce=0.36062 val_mIoU=0.44874 best_epoch=14
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/home/user/SolarVortex/Segmentation/results/runs/deeplabv3plus-mnv3l/capacity-pretrained-focus-b8-seed42' --eval-split val
+[Evaluating the selected checkpoint on validation]
+val: EL-29 mIoU=0.40233420917010065 Dice=0.4884188116053669
+Saved report: /home/user/SolarVortex/Segmentation/results/runs/deeplabv3plus-mnv3l/capacity-pretrained-focus-b8-seed42/evaluation/val-20261224T133337922763Z
+Archived: /home/user/SolarVortex/Segmentation_Lite/SolarVortex_Lite/results/lite-capacity-focus-b8-seed42/deeplabv3plus-mnv3l-pretrained
+
+===== solar-vortex-lite-mnv3l | scratch | detail-context | 2026-12-24T19:03:47+05:30 =====
+WARNING: train: EL-29 classes without ground-truth pixels: belt_mark
+WARNING: val: EL-29 classes without ground-truth pixels: text, clamp, meas_artifact, sp_mono_halfcut
+WARNING: test: EL-29 classes without ground-truth pixels: clamp, crack_rbn_edge, rings, dead_cell, corrosion_rbn, belt_mark, meas_artifact, sp_mono_halfcut, corrosion_cell, brightening
+WARNING: test: EL-10 groups without ground-truth pixels: corrosion
+Run directory: /home/user/SolarVortex/Segmentation/results/runs/solar-vortex-lite-mnv3l/capacity-scratch-focus-b8-seed42
+epoch=1/50 train_loss=2.44763 val_loss=1.67400 val_ce=0.73868 val_mIoU=0.08707 best_epoch=1
+epoch=2/50 train_loss=1.48713 val_loss=1.39894 val_ce=0.54632 val_mIoU=0.13800 best_epoch=2
+epoch=3/50 train_loss=1.27564 val_loss=1.26389 val_ce=0.48387 val_mIoU=0.17250 best_epoch=3
+epoch=4/50 train_loss=1.14673 val_loss=1.19199 val_ce=0.45216 val_mIoU=0.18664 best_epoch=4
+epoch=5/50 train_loss=1.08529 val_loss=1.15788 val_ce=0.44317 val_mIoU=0.20017 best_epoch=5
+epoch=6/50 train_loss=1.01051 val_loss=1.12251 val_ce=0.42942 val_mIoU=0.21936 best_epoch=6
+epoch=7/50 train_loss=0.95340 val_loss=1.08783 val_ce=0.41519 val_mIoU=0.22826 best_epoch=7
+epoch=8/50 train_loss=0.90607 val_loss=1.06243 val_ce=0.40613 val_mIoU=0.23959 best_epoch=8
+epoch=9/50 train_loss=0.86223 val_loss=1.04629 val_ce=0.39425 val_mIoU=0.24353 best_epoch=9
+epoch=10/50 train_loss=0.82472 val_loss=1.01912 val_ce=0.37667 val_mIoU=0.25209 best_epoch=10
+epoch=11/50 train_loss=0.79656 val_loss=1.00189 val_ce=0.37658 val_mIoU=0.26737 best_epoch=11
+epoch=12/50 train_loss=0.76696 val_loss=0.98032 val_ce=0.36159 val_mIoU=0.27941 best_epoch=12
+epoch=13/50 train_loss=0.74047 val_loss=0.96597 val_ce=0.35554 val_mIoU=0.28619 best_epoch=13
+epoch=14/50 train_loss=0.71439 val_loss=0.94383 val_ce=0.34960 val_mIoU=0.31041 best_epoch=14
+epoch=15/50 train_loss=0.69271 val_loss=0.92195 val_ce=0.33655 val_mIoU=0.33068 best_epoch=15
+epoch=16/50 train_loss=0.67083 val_loss=0.92073 val_ce=0.33712 val_mIoU=0.33661 best_epoch=15
+epoch=17/50 train_loss=0.65642 val_loss=0.90687 val_ce=0.33312 val_mIoU=0.34016 best_epoch=17
+epoch=18/50 train_loss=0.64486 val_loss=0.90341 val_ce=0.32894 val_mIoU=0.33334 best_epoch=18
+epoch=19/50 train_loss=0.62459 val_loss=0.88877 val_ce=0.32280 val_mIoU=0.34255 best_epoch=19
+epoch=20/50 train_loss=0.61266 val_loss=0.90057 val_ce=0.33407 val_mIoU=0.33457 best_epoch=19
+epoch=21/50 train_loss=0.60606 val_loss=0.89161 val_ce=0.32606 val_mIoU=0.33975 best_epoch=19
+epoch=22/50 train_loss=0.58834 val_loss=0.89478 val_ce=0.33147 val_mIoU=0.33577 best_epoch=19
+epoch=23/50 train_loss=0.57674 val_loss=0.88166 val_ce=0.32095 val_mIoU=0.32936 best_epoch=23
+epoch=24/50 train_loss=0.56749 val_loss=0.87725 val_ce=0.32355 val_mIoU=0.33243 best_epoch=23
+epoch=25/50 train_loss=0.56283 val_loss=0.86814 val_ce=0.31878 val_mIoU=0.34089 best_epoch=25
+epoch=26/50 train_loss=0.55198 val_loss=0.87020 val_ce=0.32061 val_mIoU=0.33556 best_epoch=25
+epoch=27/50 train_loss=0.54303 val_loss=0.86510 val_ce=0.31366 val_mIoU=0.34428 best_epoch=27
+epoch=28/50 train_loss=0.53575 val_loss=0.86395 val_ce=0.31748 val_mIoU=0.34549 best_epoch=27
+epoch=29/50 train_loss=0.53132 val_loss=0.84765 val_ce=0.31060 val_mIoU=0.37301 best_epoch=29
+epoch=30/50 train_loss=0.51898 val_loss=0.84969 val_ce=0.31041 val_mIoU=0.36885 best_epoch=30
+epoch=31/50 train_loss=0.51683 val_loss=0.84681 val_ce=0.31081 val_mIoU=0.37043 best_epoch=30
+epoch=32/50 train_loss=0.50845 val_loss=0.84542 val_ce=0.31401 val_mIoU=0.36647 best_epoch=30
+epoch=33/50 train_loss=0.50722 val_loss=0.83651 val_ce=0.30772 val_mIoU=0.37369 best_epoch=33
+epoch=34/50 train_loss=0.49528 val_loss=0.83267 val_ce=0.30542 val_mIoU=0.38000 best_epoch=34
+epoch=35/50 train_loss=0.49119 val_loss=0.82728 val_ce=0.30103 val_mIoU=0.38870 best_epoch=35
+epoch=36/50 train_loss=0.48613 val_loss=0.83629 val_ce=0.31043 val_mIoU=0.38231 best_epoch=35
+epoch=37/50 train_loss=0.47838 val_loss=0.82727 val_ce=0.30112 val_mIoU=0.38483 best_epoch=35
+epoch=38/50 train_loss=0.47401 val_loss=0.82261 val_ce=0.29687 val_mIoU=0.38494 best_epoch=38
+epoch=39/50 train_loss=0.46882 val_loss=0.80730 val_ce=0.29041 val_mIoU=0.40055 best_epoch=39
+epoch=40/50 train_loss=0.46173 val_loss=0.80421 val_ce=0.28858 val_mIoU=0.40448 best_epoch=40
+epoch=41/50 train_loss=0.45673 val_loss=0.80627 val_ce=0.29136 val_mIoU=0.40641 best_epoch=40
+epoch=42/50 train_loss=0.45796 val_loss=0.82294 val_ce=0.30404 val_mIoU=0.40894 best_epoch=40
+epoch=43/50 train_loss=0.45169 val_loss=0.81491 val_ce=0.30020 val_mIoU=0.39546 best_epoch=40
+epoch=44/50 train_loss=0.44710 val_loss=0.79922 val_ce=0.28625 val_mIoU=0.40750 best_epoch=44
+epoch=45/50 train_loss=0.44242 val_loss=0.80822 val_ce=0.29432 val_mIoU=0.41570 best_epoch=44
+epoch=46/50 train_loss=0.44416 val_loss=0.81282 val_ce=0.29893 val_mIoU=0.40857 best_epoch=44
+epoch=47/50 train_loss=0.43997 val_loss=0.81488 val_ce=0.29924 val_mIoU=0.40396 best_epoch=44
+epoch=48/50 train_loss=0.43301 val_loss=0.80892 val_ce=0.29434 val_mIoU=0.41062 best_epoch=44
+epoch=49/50 train_loss=0.42986 val_loss=0.80137 val_ce=0.29304 val_mIoU=0.41291 best_epoch=44
+epoch=50/50 train_loss=0.42761 val_loss=0.81253 val_ce=0.29940 val_mIoU=0.40595 best_epoch=44
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/home/user/SolarVortex/Segmentation/results/runs/solar-vortex-lite-mnv3l/capacity-scratch-focus-b8-seed42' --eval-split val
+[Evaluating the selected checkpoint on validation]
+val: EL-29 mIoU=0.40750384997036976 Dice=0.5006236265444862
+Saved report: /home/user/SolarVortex/Segmentation/results/runs/solar-vortex-lite-mnv3l/capacity-scratch-focus-b8-seed42/evaluation/val-20261224T135458974507Z
+Archived: /home/user/SolarVortex/Segmentation_Lite/SolarVortex_Lite/results/lite-capacity-focus-b8-seed42/solar-vortex-lite-mnv3l-scratch
+
+===== deeplabv3plus-mnv3l | scratch | dynamic | 2026-12-24T19:25:08+05:30 =====
+WARNING: train: EL-29 classes without ground-truth pixels: belt_mark
+WARNING: val: EL-29 classes without ground-truth pixels: text, clamp, meas_artifact, sp_mono_halfcut
+WARNING: test: EL-29 classes without ground-truth pixels: clamp, crack_rbn_edge, rings, dead_cell, corrosion_rbn, belt_mark, meas_artifact, sp_mono_halfcut, corrosion_cell, brightening
+WARNING: test: EL-10 groups without ground-truth pixels: corrosion
+Run directory: /home/user/SolarVortex/Segmentation/results/runs/deeplabv3plus-mnv3l/capacity-scratch-focus-b8-seed42
+epoch=1/50 train_loss=2.45102 val_loss=1.61379 val_ce=0.70890 val_mIoU=0.10521 best_epoch=1
+epoch=2/50 train_loss=1.46222 val_loss=1.33357 val_ce=0.51844 val_mIoU=0.15404 best_epoch=2
+epoch=3/50 train_loss=1.21444 val_loss=1.20222 val_ce=0.44360 val_mIoU=0.17824 best_epoch=3
+epoch=4/50 train_loss=1.07196 val_loss=1.11671 val_ce=0.40034 val_mIoU=0.21431 best_epoch=4
+epoch=5/50 train_loss=1.00224 val_loss=1.08180 val_ce=0.38980 val_mIoU=0.22503 best_epoch=5
+epoch=6/50 train_loss=0.92667 val_loss=1.04047 val_ce=0.37104 val_mIoU=0.27329 best_epoch=6
+epoch=7/50 train_loss=0.87437 val_loss=1.01094 val_ce=0.35112 val_mIoU=0.28026 best_epoch=7
+epoch=8/50 train_loss=0.82042 val_loss=0.96592 val_ce=0.33208 val_mIoU=0.29293 best_epoch=8
+epoch=9/50 train_loss=0.77839 val_loss=0.95573 val_ce=0.32518 val_mIoU=0.30396 best_epoch=9
+epoch=10/50 train_loss=0.75098 val_loss=0.93741 val_ce=0.31777 val_mIoU=0.31685 best_epoch=10
+epoch=11/50 train_loss=0.73919 val_loss=0.93769 val_ce=0.31954 val_mIoU=0.30823 best_epoch=10
+epoch=12/50 train_loss=0.70974 val_loss=0.91852 val_ce=0.30933 val_mIoU=0.31206 best_epoch=12
+epoch=13/50 train_loss=0.68064 val_loss=0.90583 val_ce=0.30166 val_mIoU=0.31007 best_epoch=13
+epoch=14/50 train_loss=0.66269 val_loss=0.88727 val_ce=0.29632 val_mIoU=0.31998 best_epoch=14
+epoch=15/50 train_loss=0.64994 val_loss=0.88491 val_ce=0.29301 val_mIoU=0.31355 best_epoch=15
+epoch=16/50 train_loss=0.62963 val_loss=0.88622 val_ce=0.29573 val_mIoU=0.32217 best_epoch=15
+epoch=17/50 train_loss=0.62292 val_loss=0.87193 val_ce=0.29247 val_mIoU=0.32266 best_epoch=17
+epoch=18/50 train_loss=0.61292 val_loss=0.84299 val_ce=0.26898 val_mIoU=0.33557 best_epoch=18
+epoch=19/50 train_loss=0.59288 val_loss=0.84663 val_ce=0.27931 val_mIoU=0.35412 best_epoch=18
+epoch=20/50 train_loss=0.58191 val_loss=0.83062 val_ce=0.27309 val_mIoU=0.37707 best_epoch=18
+epoch=21/50 train_loss=0.57993 val_loss=0.83210 val_ce=0.27368 val_mIoU=0.36811 best_epoch=18
+epoch=22/50 train_loss=0.55777 val_loss=0.82070 val_ce=0.26876 val_mIoU=0.38928 best_epoch=22
+epoch=23/50 train_loss=0.55110 val_loss=0.81683 val_ce=0.26537 val_mIoU=0.39000 best_epoch=23
+epoch=24/50 train_loss=0.53901 val_loss=0.81907 val_ce=0.27108 val_mIoU=0.39400 best_epoch=23
+epoch=25/50 train_loss=0.53904 val_loss=0.81232 val_ce=0.26734 val_mIoU=0.39028 best_epoch=23
+epoch=26/50 train_loss=0.52597 val_loss=0.81458 val_ce=0.27409 val_mIoU=0.37849 best_epoch=23
+epoch=27/50 train_loss=0.51679 val_loss=0.79938 val_ce=0.26093 val_mIoU=0.39989 best_epoch=27
+epoch=28/50 train_loss=0.51100 val_loss=0.81371 val_ce=0.27308 val_mIoU=0.39270 best_epoch=27
+epoch=29/50 train_loss=0.51723 val_loss=0.80228 val_ce=0.26742 val_mIoU=0.39847 best_epoch=27
+epoch=30/50 train_loss=0.50079 val_loss=0.80146 val_ce=0.26764 val_mIoU=0.40150 best_epoch=27
+epoch=31/50 train_loss=0.49622 val_loss=0.80936 val_ce=0.27904 val_mIoU=0.40007 best_epoch=27
+epoch=32/50 train_loss=0.49077 val_loss=0.79789 val_ce=0.27163 val_mIoU=0.40246 best_epoch=27
+epoch=33/50 train_loss=0.48481 val_loss=0.81171 val_ce=0.27851 val_mIoU=0.39138 best_epoch=27
+epoch=34/50 train_loss=0.47920 val_loss=0.80355 val_ce=0.27063 val_mIoU=0.41081 best_epoch=27
+epoch=35/50 train_loss=0.47633 val_loss=0.80307 val_ce=0.27407 val_mIoU=0.40425 best_epoch=27
+epoch=36/50 train_loss=0.46921 val_loss=0.82543 val_ce=0.29300 val_mIoU=0.39181 best_epoch=27
+epoch=37/50 train_loss=0.46595 val_loss=0.79959 val_ce=0.27456 val_mIoU=0.40162 best_epoch=27
+epoch=38/50 train_loss=0.46061 val_loss=0.80296 val_ce=0.27463 val_mIoU=0.40006 best_epoch=27
+epoch=39/50 train_loss=0.45956 val_loss=0.80053 val_ce=0.27097 val_mIoU=0.40947 best_epoch=27
+epoch=40/50 train_loss=0.45668 val_loss=0.81092 val_ce=0.28210 val_mIoU=0.39975 best_epoch=27
+epoch=41/50 train_loss=0.45258 val_loss=0.78938 val_ce=0.27395 val_mIoU=0.43237 best_epoch=27
+epoch=42/50 train_loss=0.44942 val_loss=0.80113 val_ce=0.27722 val_mIoU=0.41163 best_epoch=27
+epoch=43/50 train_loss=0.44272 val_loss=0.80293 val_ce=0.28024 val_mIoU=0.40286 best_epoch=27
+epoch=44/50 train_loss=0.44109 val_loss=0.80603 val_ce=0.28186 val_mIoU=0.40789 best_epoch=27
+epoch=45/50 train_loss=0.43786 val_loss=0.81292 val_ce=0.29219 val_mIoU=0.40196 best_epoch=27
+epoch=46/50 train_loss=0.43703 val_loss=0.80667 val_ce=0.28137 val_mIoU=0.40338 best_epoch=27
+epoch=47/50 train_loss=0.43791 val_loss=0.79306 val_ce=0.27489 val_mIoU=0.41518 best_epoch=27
+epoch=48/50 train_loss=0.42923 val_loss=0.81723 val_ce=0.29433 val_mIoU=0.40938 best_epoch=27
+epoch=49/50 train_loss=0.42295 val_loss=0.81175 val_ce=0.28755 val_mIoU=0.41028 best_epoch=27
+epoch=50/50 train_loss=0.42388 val_loss=0.81048 val_ce=0.28863 val_mIoU=0.40988 best_epoch=27
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/home/user/SolarVortex/Segmentation/results/runs/deeplabv3plus-mnv3l/capacity-scratch-focus-b8-seed42' --eval-split val
+[Evaluating the selected checkpoint on validation]
+val: EL-29 mIoU=0.3998934998356252 Dice=0.49609045875951213
+Saved report: /home/user/SolarVortex/Segmentation/results/runs/deeplabv3plus-mnv3l/capacity-scratch-focus-b8-seed42/evaluation/val-20261224T141000051587Z
+Archived: /home/user/SolarVortex/Segmentation_Lite/SolarVortex_Lite/results/lite-capacity-focus-b8-seed42/deeplabv3plus-mnv3l-scratch
+
+===== solar-vortex-lite-m | scratch | detail-context | 2026-12-24T19:40:09+05:30 =====
+WARNING: train: EL-29 classes without ground-truth pixels: belt_mark
+WARNING: val: EL-29 classes without ground-truth pixels: text, clamp, meas_artifact, sp_mono_halfcut
+WARNING: test: EL-29 classes without ground-truth pixels: clamp, crack_rbn_edge, rings, dead_cell, corrosion_rbn, belt_mark, meas_artifact, sp_mono_halfcut, corrosion_cell, brightening
+WARNING: test: EL-10 groups without ground-truth pixels: corrosion
+Run directory: /home/user/SolarVortex/Segmentation/results/runs/solar-vortex-lite-m/capacity-scratch-focus-b8-seed42
+epoch=1/50 train_loss=2.22077 val_loss=1.55107 val_ce=0.64786 val_mIoU=0.09994 best_epoch=1
+epoch=2/50 train_loss=1.35938 val_loss=1.27048 val_ce=0.47956 val_mIoU=0.16700 best_epoch=2
+epoch=3/50 train_loss=1.12790 val_loss=1.15501 val_ce=0.43242 val_mIoU=0.19412 best_epoch=3
+epoch=4/50 train_loss=0.99348 val_loss=1.10380 val_ce=0.40668 val_mIoU=0.20857 best_epoch=4
+epoch=5/50 train_loss=0.89412 val_loss=1.02747 val_ce=0.36706 val_mIoU=0.22892 best_epoch=5
+epoch=6/50 train_loss=0.81620 val_loss=0.99029 val_ce=0.34925 val_mIoU=0.27561 best_epoch=6
+epoch=7/50 train_loss=0.74933 val_loss=0.95411 val_ce=0.34052 val_mIoU=0.30331 best_epoch=7
+epoch=8/50 train_loss=0.70375 val_loss=0.93639 val_ce=0.33651 val_mIoU=0.32063 best_epoch=8
+epoch=9/50 train_loss=0.66561 val_loss=0.90977 val_ce=0.32404 val_mIoU=0.33505 best_epoch=9
+epoch=10/50 train_loss=0.63923 val_loss=0.90104 val_ce=0.31833 val_mIoU=0.34156 best_epoch=10
+epoch=11/50 train_loss=0.61983 val_loss=0.90066 val_ce=0.32600 val_mIoU=0.32465 best_epoch=10
+epoch=12/50 train_loss=0.60469 val_loss=0.89621 val_ce=0.32269 val_mIoU=0.32993 best_epoch=10
+epoch=13/50 train_loss=0.58190 val_loss=0.89296 val_ce=0.32107 val_mIoU=0.33123 best_epoch=10
+epoch=14/50 train_loss=0.55780 val_loss=0.88362 val_ce=0.31581 val_mIoU=0.34215 best_epoch=14
+epoch=15/50 train_loss=0.54489 val_loss=0.88240 val_ce=0.32046 val_mIoU=0.34283 best_epoch=14
+epoch=16/50 train_loss=0.53350 val_loss=0.89030 val_ce=0.32140 val_mIoU=0.33929 best_epoch=14
+epoch=17/50 train_loss=0.52521 val_loss=0.88466 val_ce=0.31892 val_mIoU=0.34254 best_epoch=14
+epoch=18/50 train_loss=0.51265 val_loss=0.86644 val_ce=0.31366 val_mIoU=0.35434 best_epoch=18
+epoch=19/50 train_loss=0.49917 val_loss=0.86704 val_ce=0.31264 val_mIoU=0.35042 best_epoch=19
+epoch=20/50 train_loss=0.49431 val_loss=0.86494 val_ce=0.30988 val_mIoU=0.34577 best_epoch=20
+epoch=21/50 train_loss=0.48964 val_loss=0.85851 val_ce=0.30919 val_mIoU=0.35286 best_epoch=21
+epoch=22/50 train_loss=0.47371 val_loss=0.85868 val_ce=0.31187 val_mIoU=0.35689 best_epoch=21
+epoch=23/50 train_loss=0.46048 val_loss=0.86346 val_ce=0.31133 val_mIoU=0.34954 best_epoch=21
+epoch=24/50 train_loss=0.45024 val_loss=0.85176 val_ce=0.31062 val_mIoU=0.34881 best_epoch=21
+epoch=25/50 train_loss=0.44812 val_loss=0.83849 val_ce=0.30260 val_mIoU=0.37115 best_epoch=25
+epoch=26/50 train_loss=0.43317 val_loss=0.84451 val_ce=0.30818 val_mIoU=0.37781 best_epoch=25
+epoch=27/50 train_loss=0.42092 val_loss=0.84526 val_ce=0.31270 val_mIoU=0.36419 best_epoch=25
+epoch=28/50 train_loss=0.41673 val_loss=0.84026 val_ce=0.31040 val_mIoU=0.38565 best_epoch=25
+epoch=29/50 train_loss=0.41466 val_loss=0.83314 val_ce=0.31177 val_mIoU=0.38339 best_epoch=25
+epoch=30/50 train_loss=0.40539 val_loss=0.83808 val_ce=0.31660 val_mIoU=0.39003 best_epoch=25
+epoch=31/50 train_loss=0.39763 val_loss=0.84000 val_ce=0.31388 val_mIoU=0.38620 best_epoch=25
+epoch=32/50 train_loss=0.39797 val_loss=0.84808 val_ce=0.32290 val_mIoU=0.38692 best_epoch=25
+epoch=33/50 train_loss=0.39392 val_loss=0.85677 val_ce=0.32851 val_mIoU=0.38278 best_epoch=25
+epoch=34/50 train_loss=0.38185 val_loss=0.84508 val_ce=0.31638 val_mIoU=0.38927 best_epoch=25
+epoch=35/50 train_loss=0.37815 val_loss=0.84476 val_ce=0.32044 val_mIoU=0.39274 best_epoch=25
+epoch=36/50 train_loss=0.37255 val_loss=0.86185 val_ce=0.33365 val_mIoU=0.38910 best_epoch=25
+epoch=37/50 train_loss=0.37171 val_loss=0.86818 val_ce=0.33034 val_mIoU=0.38923 best_epoch=25
+epoch=38/50 train_loss=0.36713 val_loss=0.86691 val_ce=0.33709 val_mIoU=0.39015 best_epoch=25
+epoch=39/50 train_loss=0.37871 val_loss=0.85228 val_ce=0.32295 val_mIoU=0.39886 best_epoch=25
+epoch=40/50 train_loss=0.35943 val_loss=0.85446 val_ce=0.32977 val_mIoU=0.39307 best_epoch=25
+epoch=41/50 train_loss=0.35370 val_loss=0.85504 val_ce=0.32750 val_mIoU=0.39990 best_epoch=25
+epoch=42/50 train_loss=0.35888 val_loss=0.86257 val_ce=0.33753 val_mIoU=0.39026 best_epoch=25
+epoch=43/50 train_loss=0.35005 val_loss=0.87112 val_ce=0.34077 val_mIoU=0.38555 best_epoch=25
+epoch=44/50 train_loss=0.34786 val_loss=0.86291 val_ce=0.34164 val_mIoU=0.38758 best_epoch=25
+epoch=45/50 train_loss=0.34897 val_loss=0.86710 val_ce=0.33972 val_mIoU=0.39360 best_epoch=25
+epoch=46/50 train_loss=0.35059 val_loss=0.88347 val_ce=0.35673 val_mIoU=0.37491 best_epoch=25
+epoch=47/50 train_loss=0.34494 val_loss=0.89614 val_ce=0.36109 val_mIoU=0.38069 best_epoch=25
+epoch=48/50 train_loss=0.33987 val_loss=0.88052 val_ce=0.34543 val_mIoU=0.38574 best_epoch=25
+epoch=49/50 train_loss=0.33687 val_loss=0.88282 val_ce=0.35204 val_mIoU=0.39352 best_epoch=25
+epoch=50/50 train_loss=0.33699 val_loss=0.89090 val_ce=0.35862 val_mIoU=0.38963 best_epoch=25
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/home/user/SolarVortex/Segmentation/results/runs/solar-vortex-lite-m/capacity-scratch-focus-b8-seed42' --eval-split val
+[Evaluating the selected checkpoint on validation]
+val: EL-29 mIoU=0.37114568630769607 Dice=0.4653071260600851
+Saved report: /home/user/SolarVortex/Segmentation/results/runs/solar-vortex-lite-m/capacity-scratch-focus-b8-seed42/evaluation/val-20261224T143336363536Z
+Archived: /home/user/SolarVortex/Segmentation_Lite/SolarVortex_Lite/results/lite-capacity-focus-b8-seed42/solar-vortex-lite-m-scratch
+
+===== solar-vortex-lite-mnv3s | pretrained | detail-context | 2026-12-24T20:03:45+05:30 =====
+WARNING: train: EL-29 classes without ground-truth pixels: belt_mark
+WARNING: val: EL-29 classes without ground-truth pixels: text, clamp, meas_artifact, sp_mono_halfcut
+WARNING: test: EL-29 classes without ground-truth pixels: clamp, crack_rbn_edge, rings, dead_cell, corrosion_rbn, belt_mark, meas_artifact, sp_mono_halfcut, corrosion_cell, brightening
+WARNING: test: EL-10 groups without ground-truth pixels: corrosion
+Run directory: /home/user/SolarVortex/Segmentation/results/runs/solar-vortex-lite-mnv3s/capacity-pretrained-focus-b8-seed42
+Unexpected keys (classifier.bias, classifier.weight, conv_head.bias, conv_head.weight) found while loading pretrained weights. This may be expected if model is being adapted.
+epoch=1/50 train_loss=2.26677 val_loss=1.48332 val_ce=0.59789 val_mIoU=0.12937 best_epoch=1
+epoch=2/50 train_loss=1.25879 val_loss=1.15606 val_ce=0.40834 val_mIoU=0.18203 best_epoch=2
+epoch=3/50 train_loss=0.99934 val_loss=1.02135 val_ce=0.35529 val_mIoU=0.26336 best_epoch=3
+epoch=4/50 train_loss=0.84452 val_loss=0.94915 val_ce=0.33049 val_mIoU=0.31567 best_epoch=4
+epoch=5/50 train_loss=0.75927 val_loss=0.91245 val_ce=0.31338 val_mIoU=0.30708 best_epoch=5
+epoch=6/50 train_loss=0.70132 val_loss=0.88539 val_ce=0.30759 val_mIoU=0.31583 best_epoch=6
+epoch=7/50 train_loss=0.66024 val_loss=0.85793 val_ce=0.28826 val_mIoU=0.34699 best_epoch=7
+epoch=8/50 train_loss=0.62787 val_loss=0.84425 val_ce=0.29691 val_mIoU=0.35906 best_epoch=7
+epoch=9/50 train_loss=0.60264 val_loss=0.82513 val_ce=0.28354 val_mIoU=0.36830 best_epoch=9
+epoch=10/50 train_loss=0.58312 val_loss=0.82370 val_ce=0.28121 val_mIoU=0.37156 best_epoch=10
+epoch=11/50 train_loss=0.57080 val_loss=0.81473 val_ce=0.28639 val_mIoU=0.35970 best_epoch=10
+epoch=12/50 train_loss=0.55757 val_loss=0.79799 val_ce=0.26923 val_mIoU=0.37039 best_epoch=12
+epoch=13/50 train_loss=0.53230 val_loss=0.81020 val_ce=0.28227 val_mIoU=0.37366 best_epoch=12
+epoch=14/50 train_loss=0.52198 val_loss=0.79016 val_ce=0.26635 val_mIoU=0.38002 best_epoch=14
+epoch=15/50 train_loss=0.50833 val_loss=0.77719 val_ce=0.26785 val_mIoU=0.38736 best_epoch=14
+epoch=16/50 train_loss=0.50444 val_loss=0.79973 val_ce=0.28136 val_mIoU=0.37481 best_epoch=14
+epoch=17/50 train_loss=0.49307 val_loss=0.76536 val_ce=0.26418 val_mIoU=0.38058 best_epoch=17
+epoch=18/50 train_loss=0.48508 val_loss=0.75858 val_ce=0.25910 val_mIoU=0.39718 best_epoch=18
+epoch=19/50 train_loss=0.47585 val_loss=0.76149 val_ce=0.25475 val_mIoU=0.38774 best_epoch=19
+epoch=20/50 train_loss=0.46915 val_loss=0.74982 val_ce=0.26007 val_mIoU=0.40026 best_epoch=19
+epoch=21/50 train_loss=0.46425 val_loss=0.75159 val_ce=0.26282 val_mIoU=0.40482 best_epoch=19
+epoch=22/50 train_loss=0.44816 val_loss=0.73875 val_ce=0.25433 val_mIoU=0.40287 best_epoch=22
+epoch=23/50 train_loss=0.44515 val_loss=0.73547 val_ce=0.25409 val_mIoU=0.41483 best_epoch=23
+epoch=24/50 train_loss=0.43358 val_loss=0.75058 val_ce=0.26824 val_mIoU=0.40332 best_epoch=23
+epoch=25/50 train_loss=0.43068 val_loss=0.72900 val_ce=0.25425 val_mIoU=0.41801 best_epoch=23
+epoch=26/50 train_loss=0.42251 val_loss=0.72219 val_ce=0.25852 val_mIoU=0.43359 best_epoch=23
+epoch=27/50 train_loss=0.41623 val_loss=0.73301 val_ce=0.26550 val_mIoU=0.43792 best_epoch=23
+epoch=28/50 train_loss=0.40657 val_loss=0.71415 val_ce=0.24836 val_mIoU=0.44379 best_epoch=28
+epoch=29/50 train_loss=0.41019 val_loss=0.75361 val_ce=0.27644 val_mIoU=0.43028 best_epoch=28
+epoch=30/50 train_loss=0.40631 val_loss=0.71650 val_ce=0.25880 val_mIoU=0.45182 best_epoch=28
+epoch=31/50 train_loss=0.39696 val_loss=0.71028 val_ce=0.25518 val_mIoU=0.44399 best_epoch=28
+epoch=32/50 train_loss=0.39755 val_loss=0.72300 val_ce=0.25618 val_mIoU=0.44248 best_epoch=28
+epoch=33/50 train_loss=0.39095 val_loss=0.71675 val_ce=0.25671 val_mIoU=0.44830 best_epoch=28
+epoch=34/50 train_loss=0.38476 val_loss=0.73704 val_ce=0.26504 val_mIoU=0.43697 best_epoch=28
+epoch=35/50 train_loss=0.38387 val_loss=0.74131 val_ce=0.28296 val_mIoU=0.43070 best_epoch=28
+epoch=36/50 train_loss=0.38679 val_loss=0.72789 val_ce=0.26744 val_mIoU=0.44070 best_epoch=28
+epoch=37/50 train_loss=0.37936 val_loss=0.72229 val_ce=0.26571 val_mIoU=0.44581 best_epoch=28
+epoch=38/50 train_loss=0.37375 val_loss=0.75215 val_ce=0.28602 val_mIoU=0.41526 best_epoch=28
+epoch=39/50 train_loss=0.37385 val_loss=0.71330 val_ce=0.26004 val_mIoU=0.44970 best_epoch=28
+epoch=40/50 train_loss=0.37111 val_loss=0.73133 val_ce=0.27634 val_mIoU=0.45642 best_epoch=28
+epoch=41/50 train_loss=0.36723 val_loss=0.69684 val_ce=0.24763 val_mIoU=0.47488 best_epoch=41
+epoch=42/50 train_loss=0.36613 val_loss=0.71298 val_ce=0.25988 val_mIoU=0.46019 best_epoch=41
+epoch=43/50 train_loss=0.36436 val_loss=0.72202 val_ce=0.26828 val_mIoU=0.44972 best_epoch=41
+epoch=44/50 train_loss=0.36290 val_loss=0.73543 val_ce=0.27750 val_mIoU=0.44147 best_epoch=41
+epoch=45/50 train_loss=0.35749 val_loss=0.72351 val_ce=0.26727 val_mIoU=0.46735 best_epoch=41
+epoch=46/50 train_loss=0.35971 val_loss=0.72669 val_ce=0.27399 val_mIoU=0.45618 best_epoch=41
+epoch=47/50 train_loss=0.36199 val_loss=0.70989 val_ce=0.26506 val_mIoU=0.47106 best_epoch=41
+epoch=48/50 train_loss=0.35355 val_loss=0.74552 val_ce=0.28277 val_mIoU=0.44928 best_epoch=41
+epoch=49/50 train_loss=0.34798 val_loss=0.72869 val_ce=0.27981 val_mIoU=0.45877 best_epoch=41
+epoch=50/50 train_loss=0.34458 val_loss=0.72101 val_ce=0.27091 val_mIoU=0.45636 best_epoch=41
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/home/user/SolarVortex/Segmentation/results/runs/solar-vortex-lite-mnv3s/capacity-pretrained-focus-b8-seed42' --eval-split val
+[Evaluating the selected checkpoint on validation]
+val: EL-29 mIoU=0.47487617267222115 Dice=0.5714782965278723
+Saved report: /home/user/SolarVortex/Segmentation/results/runs/solar-vortex-lite-mnv3s/capacity-pretrained-focus-b8-seed42/evaluation/val-20261224T145226272929Z
+Archived: /home/user/SolarVortex/Segmentation_Lite/SolarVortex_Lite/results/lite-capacity-focus-b8-seed42/solar-vortex-lite-mnv3s-pretrained
+
+===== solar-vortex-lite-mnv3s | scratch | detail-context | 2026-12-24T20:22:36+05:30 =====
+WARNING: train: EL-29 classes without ground-truth pixels: belt_mark
+WARNING: val: EL-29 classes without ground-truth pixels: text, clamp, meas_artifact, sp_mono_halfcut
+WARNING: test: EL-29 classes without ground-truth pixels: clamp, crack_rbn_edge, rings, dead_cell, corrosion_rbn, belt_mark, meas_artifact, sp_mono_halfcut, corrosion_cell, brightening
+WARNING: test: EL-10 groups without ground-truth pixels: corrosion
+Run directory: /home/user/SolarVortex/Segmentation/results/runs/solar-vortex-lite-mnv3s/capacity-scratch-focus-b8-seed42
+epoch=1/50 train_loss=2.32765 val_loss=1.67047 val_ce=0.71267 val_mIoU=0.08896 best_epoch=1
+epoch=2/50 train_loss=1.50099 val_loss=1.40634 val_ce=0.53279 val_mIoU=0.12204 best_epoch=2
+epoch=3/50 train_loss=1.27955 val_loss=1.25973 val_ce=0.46256 val_mIoU=0.16745 best_epoch=3
+epoch=4/50 train_loss=1.14483 val_loss=1.19063 val_ce=0.43648 val_mIoU=0.19172 best_epoch=4
+epoch=5/50 train_loss=1.07039 val_loss=1.13259 val_ce=0.41091 val_mIoU=0.21298 best_epoch=5
+epoch=6/50 train_loss=0.99251 val_loss=1.08272 val_ce=0.38513 val_mIoU=0.24224 best_epoch=6
+epoch=7/50 train_loss=0.93466 val_loss=1.04608 val_ce=0.37601 val_mIoU=0.25569 best_epoch=7
+epoch=8/50 train_loss=0.88233 val_loss=1.02108 val_ce=0.36370 val_mIoU=0.28170 best_epoch=8
+epoch=9/50 train_loss=0.83890 val_loss=0.99476 val_ce=0.35035 val_mIoU=0.29892 best_epoch=9
+epoch=10/50 train_loss=0.80180 val_loss=0.98166 val_ce=0.34524 val_mIoU=0.30267 best_epoch=10
+epoch=11/50 train_loss=0.77980 val_loss=0.96709 val_ce=0.34107 val_mIoU=0.30945 best_epoch=11
+epoch=12/50 train_loss=0.75374 val_loss=0.95028 val_ce=0.33463 val_mIoU=0.31869 best_epoch=12
+epoch=13/50 train_loss=0.72866 val_loss=0.94737 val_ce=0.33369 val_mIoU=0.31790 best_epoch=13
+epoch=14/50 train_loss=0.71084 val_loss=0.93609 val_ce=0.33399 val_mIoU=0.32483 best_epoch=13
+epoch=15/50 train_loss=0.69968 val_loss=0.92666 val_ce=0.32781 val_mIoU=0.32615 best_epoch=15
+epoch=16/50 train_loss=0.68030 val_loss=0.92264 val_ce=0.32617 val_mIoU=0.32480 best_epoch=16
+epoch=17/50 train_loss=0.67263 val_loss=0.92192 val_ce=0.32651 val_mIoU=0.32511 best_epoch=16
+epoch=18/50 train_loss=0.66319 val_loss=0.90082 val_ce=0.31064 val_mIoU=0.33527 best_epoch=18
+epoch=19/50 train_loss=0.64861 val_loss=0.89065 val_ce=0.30679 val_mIoU=0.33621 best_epoch=19
+epoch=20/50 train_loss=0.63855 val_loss=0.89369 val_ce=0.31337 val_mIoU=0.32726 best_epoch=19
+epoch=21/50 train_loss=0.63305 val_loss=0.87907 val_ce=0.30222 val_mIoU=0.33311 best_epoch=21
+epoch=22/50 train_loss=0.61371 val_loss=0.88747 val_ce=0.31468 val_mIoU=0.33586 best_epoch=21
+epoch=23/50 train_loss=0.60283 val_loss=0.86494 val_ce=0.29714 val_mIoU=0.34381 best_epoch=23
+epoch=24/50 train_loss=0.59310 val_loss=0.87131 val_ce=0.30076 val_mIoU=0.34410 best_epoch=23
+epoch=25/50 train_loss=0.58945 val_loss=0.86026 val_ce=0.29698 val_mIoU=0.35076 best_epoch=25
+epoch=26/50 train_loss=0.57828 val_loss=0.86618 val_ce=0.30204 val_mIoU=0.34283 best_epoch=25
+epoch=27/50 train_loss=0.56707 val_loss=0.86980 val_ce=0.30239 val_mIoU=0.33631 best_epoch=25
+epoch=28/50 train_loss=0.56126 val_loss=0.87065 val_ce=0.30696 val_mIoU=0.33719 best_epoch=25
+epoch=29/50 train_loss=0.56074 val_loss=0.86594 val_ce=0.30804 val_mIoU=0.34764 best_epoch=25
+epoch=30/50 train_loss=0.54834 val_loss=0.85711 val_ce=0.30117 val_mIoU=0.34359 best_epoch=25
+epoch=31/50 train_loss=0.54224 val_loss=0.84830 val_ce=0.29703 val_mIoU=0.35247 best_epoch=25
+epoch=32/50 train_loss=0.53584 val_loss=0.85498 val_ce=0.29902 val_mIoU=0.35005 best_epoch=25
+epoch=33/50 train_loss=0.53018 val_loss=0.84955 val_ce=0.29885 val_mIoU=0.34339 best_epoch=25
+epoch=34/50 train_loss=0.52090 val_loss=0.84717 val_ce=0.30559 val_mIoU=0.36786 best_epoch=25
+epoch=35/50 train_loss=0.51857 val_loss=0.85457 val_ce=0.30854 val_mIoU=0.36488 best_epoch=25
+epoch=36/50 train_loss=0.50773 val_loss=0.85618 val_ce=0.31195 val_mIoU=0.36071 best_epoch=25
+epoch=37/50 train_loss=0.50461 val_loss=0.84784 val_ce=0.30742 val_mIoU=0.37410 best_epoch=25
+epoch=38/50 train_loss=0.49632 val_loss=0.85691 val_ce=0.31059 val_mIoU=0.36667 best_epoch=25
+epoch=39/50 train_loss=0.49784 val_loss=0.85184 val_ce=0.31171 val_mIoU=0.36731 best_epoch=25
+epoch=40/50 train_loss=0.49596 val_loss=0.84697 val_ce=0.30894 val_mIoU=0.37551 best_epoch=25
+epoch=41/50 train_loss=0.48672 val_loss=0.83594 val_ce=0.30254 val_mIoU=0.37115 best_epoch=25
+epoch=42/50 train_loss=0.48528 val_loss=0.84457 val_ce=0.30836 val_mIoU=0.37912 best_epoch=25
+epoch=43/50 train_loss=0.47895 val_loss=0.84109 val_ce=0.30917 val_mIoU=0.38249 best_epoch=25
+epoch=44/50 train_loss=0.47758 val_loss=0.84228 val_ce=0.30930 val_mIoU=0.37903 best_epoch=25
+epoch=45/50 train_loss=0.47172 val_loss=0.84358 val_ce=0.31343 val_mIoU=0.37658 best_epoch=25
+epoch=46/50 train_loss=0.47409 val_loss=0.83639 val_ce=0.30613 val_mIoU=0.38230 best_epoch=25
+epoch=47/50 train_loss=0.47389 val_loss=0.82499 val_ce=0.30408 val_mIoU=0.39720 best_epoch=25
+epoch=48/50 train_loss=0.46629 val_loss=0.84422 val_ce=0.31419 val_mIoU=0.39181 best_epoch=25
+epoch=49/50 train_loss=0.46074 val_loss=0.83864 val_ce=0.31288 val_mIoU=0.38810 best_epoch=25
+epoch=50/50 train_loss=0.45864 val_loss=0.84043 val_ce=0.31939 val_mIoU=0.38926 best_epoch=25
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/home/user/SolarVortex/Segmentation/results/runs/solar-vortex-lite-mnv3s/capacity-scratch-focus-b8-seed42' --eval-split val
+[Evaluating the selected checkpoint on validation]
+val: EL-29 mIoU=0.35076182156561975 Dice=0.4351189212747889
+Saved report: /home/user/SolarVortex/Segmentation/results/runs/solar-vortex-lite-mnv3s/capacity-scratch-focus-b8-seed42/evaluation/val-20261224T151115958221Z
+Archived: /home/user/SolarVortex/Segmentation_Lite/SolarVortex_Lite/results/lite-capacity-focus-b8-seed42/solar-vortex-lite-mnv3s-scratch
+
+===== deeplabv3plus | scratch | dynamic | 2026-12-24T20:41:25+05:30 =====
+WARNING: train: EL-29 classes without ground-truth pixels: belt_mark
+WARNING: val: EL-29 classes without ground-truth pixels: text, clamp, meas_artifact, sp_mono_halfcut
+WARNING: test: EL-29 classes without ground-truth pixels: clamp, crack_rbn_edge, rings, dead_cell, corrosion_rbn, belt_mark, meas_artifact, sp_mono_halfcut, corrosion_cell, brightening
+WARNING: test: EL-10 groups without ground-truth pixels: corrosion
+Run directory: /home/user/SolarVortex/Segmentation/results/runs/deeplabv3plus/capacity-scratch-focus-b8-seed42
+epoch=1/50 train_loss=2.02044 val_loss=1.38270 val_ce=0.56631 val_mIoU=0.16225 best_epoch=1
+epoch=2/50 train_loss=1.18665 val_loss=1.68230 val_ce=0.87477 val_mIoU=0.14695 best_epoch=1
+epoch=3/50 train_loss=0.97935 val_loss=1.65072 val_ce=0.86643 val_mIoU=0.21362 best_epoch=1
+epoch=4/50 train_loss=0.84241 val_loss=0.98506 val_ce=0.33930 val_mIoU=0.28892 best_epoch=4
+epoch=5/50 train_loss=0.77557 val_loss=0.91690 val_ce=0.30347 val_mIoU=0.31325 best_epoch=5
+epoch=6/50 train_loss=0.71369 val_loss=0.89199 val_ce=0.29984 val_mIoU=0.33395 best_epoch=6
+epoch=7/50 train_loss=0.69428 val_loss=0.87168 val_ce=0.29427 val_mIoU=0.36266 best_epoch=7
+epoch=8/50 train_loss=0.64296 val_loss=0.87605 val_ce=0.28102 val_mIoU=0.35198 best_epoch=8
+epoch=9/50 train_loss=0.61901 val_loss=0.81846 val_ce=0.25897 val_mIoU=0.34955 best_epoch=9
+epoch=10/50 train_loss=0.60081 val_loss=0.81105 val_ce=0.25795 val_mIoU=0.34933 best_epoch=10
+epoch=11/50 train_loss=0.59165 val_loss=0.82796 val_ce=0.26914 val_mIoU=0.33729 best_epoch=10
+epoch=12/50 train_loss=0.58097 val_loss=0.80385 val_ce=0.24786 val_mIoU=0.34428 best_epoch=12
+epoch=13/50 train_loss=0.58292 val_loss=0.82624 val_ce=0.26031 val_mIoU=0.33928 best_epoch=12
+epoch=14/50 train_loss=0.56123 val_loss=0.79947 val_ce=0.25866 val_mIoU=0.38671 best_epoch=12
+epoch=15/50 train_loss=0.53663 val_loss=0.77702 val_ce=0.26171 val_mIoU=0.39502 best_epoch=12
+epoch=16/50 train_loss=0.51484 val_loss=0.74800 val_ce=0.23481 val_mIoU=0.41467 best_epoch=16
+epoch=17/50 train_loss=0.50414 val_loss=0.75932 val_ce=0.25067 val_mIoU=0.40029 best_epoch=16
+epoch=18/50 train_loss=0.49859 val_loss=0.73376 val_ce=0.23738 val_mIoU=0.42237 best_epoch=16
+epoch=19/50 train_loss=0.48637 val_loss=0.73865 val_ce=0.24020 val_mIoU=0.43669 best_epoch=16
+epoch=20/50 train_loss=0.47541 val_loss=0.73116 val_ce=0.24071 val_mIoU=0.42944 best_epoch=16
+epoch=21/50 train_loss=0.47299 val_loss=0.76532 val_ce=0.26219 val_mIoU=0.40418 best_epoch=16
+epoch=22/50 train_loss=0.45031 val_loss=0.74407 val_ce=0.24954 val_mIoU=0.42730 best_epoch=16
+epoch=23/50 train_loss=0.45136 val_loss=0.78701 val_ce=0.26863 val_mIoU=0.39566 best_epoch=16
+epoch=24/50 train_loss=0.43873 val_loss=0.72708 val_ce=0.24446 val_mIoU=0.44705 best_epoch=16
+epoch=25/50 train_loss=0.43131 val_loss=0.72935 val_ce=0.24411 val_mIoU=0.44899 best_epoch=16
+epoch=26/50 train_loss=0.42324 val_loss=0.79357 val_ce=0.29250 val_mIoU=0.40719 best_epoch=16
+epoch=27/50 train_loss=0.41160 val_loss=0.76530 val_ce=0.25859 val_mIoU=0.44703 best_epoch=16
+epoch=28/50 train_loss=0.41825 val_loss=0.75988 val_ce=0.27452 val_mIoU=0.43572 best_epoch=16
+epoch=29/50 train_loss=0.43473 val_loss=0.78370 val_ce=0.26207 val_mIoU=0.42601 best_epoch=16
+epoch=30/50 train_loss=0.41018 val_loss=0.74375 val_ce=0.26545 val_mIoU=0.44473 best_epoch=16
+epoch=31/50 train_loss=0.39328 val_loss=0.75186 val_ce=0.27327 val_mIoU=0.44311 best_epoch=16
+epoch=32/50 train_loss=0.38860 val_loss=0.74204 val_ce=0.26100 val_mIoU=0.44124 best_epoch=16
+epoch=33/50 train_loss=0.38360 val_loss=0.75743 val_ce=0.26943 val_mIoU=0.44951 best_epoch=16
+epoch=34/50 train_loss=0.37287 val_loss=0.75009 val_ce=0.26979 val_mIoU=0.46558 best_epoch=16
+epoch=35/50 train_loss=0.36975 val_loss=0.73573 val_ce=0.26375 val_mIoU=0.45574 best_epoch=16
+epoch=36/50 train_loss=0.37028 val_loss=0.77440 val_ce=0.29408 val_mIoU=0.44411 best_epoch=16
+epoch=37/50 train_loss=0.36541 val_loss=0.75220 val_ce=0.27267 val_mIoU=0.44519 best_epoch=16
+epoch=38/50 train_loss=0.35221 val_loss=0.78756 val_ce=0.29875 val_mIoU=0.42337 best_epoch=16
+epoch=39/50 train_loss=0.35689 val_loss=0.74733 val_ce=0.27107 val_mIoU=0.45954 best_epoch=16
+epoch=40/50 train_loss=0.35002 val_loss=0.76483 val_ce=0.28338 val_mIoU=0.44830 best_epoch=16
+epoch=41/50 train_loss=0.34695 val_loss=0.75421 val_ce=0.28519 val_mIoU=0.45724 best_epoch=16
+epoch=42/50 train_loss=0.34474 val_loss=0.74179 val_ce=0.27139 val_mIoU=0.45831 best_epoch=16
+epoch=43/50 train_loss=0.33722 val_loss=0.80423 val_ce=0.30010 val_mIoU=0.42035 best_epoch=16
+epoch=44/50 train_loss=0.33113 val_loss=0.78975 val_ce=0.30383 val_mIoU=0.42896 best_epoch=16
+epoch=45/50 train_loss=0.32965 val_loss=0.76642 val_ce=0.28761 val_mIoU=0.42717 best_epoch=16
+epoch=46/50 train_loss=0.32976 val_loss=0.78785 val_ce=0.29774 val_mIoU=0.44103 best_epoch=16
+epoch=47/50 train_loss=0.32372 val_loss=0.78986 val_ce=0.30163 val_mIoU=0.41624 best_epoch=16
+epoch=48/50 train_loss=0.31592 val_loss=0.81490 val_ce=0.30831 val_mIoU=0.41470 best_epoch=16
+epoch=49/50 train_loss=0.30971 val_loss=0.75547 val_ce=0.28625 val_mIoU=0.44923 best_epoch=16
+epoch=50/50 train_loss=0.30592 val_loss=0.83805 val_ce=0.35456 val_mIoU=0.43763 best_epoch=16
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/home/user/SolarVortex/Segmentation/results/runs/deeplabv3plus/capacity-scratch-focus-b8-seed42' --eval-split val
+[Evaluating the selected checkpoint on validation]
+val: EL-29 mIoU=0.41467018049550775 Dice=0.512204325170265
+Saved report: /home/user/SolarVortex/Segmentation/results/runs/deeplabv3plus/capacity-scratch-focus-b8-seed42/evaluation/val-20261224T152912902698Z
+Archived: /home/user/SolarVortex/Segmentation_Lite/SolarVortex_Lite/results/lite-capacity-focus-b8-seed42/deeplabv3plus-scratch
+
+===== deeplabv3plus | pretrained | dynamic | 2026-12-24T20:59:22+05:30 =====
+WARNING: train: EL-29 classes without ground-truth pixels: belt_mark
+WARNING: val: EL-29 classes without ground-truth pixels: text, clamp, meas_artifact, sp_mono_halfcut
+WARNING: test: EL-29 classes without ground-truth pixels: clamp, crack_rbn_edge, rings, dead_cell, corrosion_rbn, belt_mark, meas_artifact, sp_mono_halfcut, corrosion_cell, brightening
+WARNING: test: EL-10 groups without ground-truth pixels: corrosion
+Run directory: /home/user/SolarVortex/Segmentation/results/runs/deeplabv3plus/capacity-pretrained-focus-b8-seed42
+epoch=1/50 train_loss=1.88162 val_loss=1.17303 val_ce=0.45395 val_mIoU=0.21863 best_epoch=1
+epoch=2/50 train_loss=0.96061 val_loss=0.94668 val_ce=0.32821 val_mIoU=0.29360 best_epoch=2
+epoch=3/50 train_loss=0.76377 val_loss=0.87161 val_ce=0.28947 val_mIoU=0.34356 best_epoch=3
+epoch=4/50 train_loss=0.67037 val_loss=0.79871 val_ce=0.25566 val_mIoU=0.37082 best_epoch=4
+epoch=5/50 train_loss=0.62822 val_loss=0.80136 val_ce=0.26085 val_mIoU=0.35951 best_epoch=4
+epoch=6/50 train_loss=0.58670 val_loss=0.75440 val_ce=0.24112 val_mIoU=0.38395 best_epoch=6
+epoch=7/50 train_loss=0.55567 val_loss=0.72114 val_ce=0.22474 val_mIoU=0.40129 best_epoch=7
+epoch=8/50 train_loss=0.52213 val_loss=0.71661 val_ce=0.23300 val_mIoU=0.42162 best_epoch=7
+epoch=9/50 train_loss=0.50409 val_loss=0.71185 val_ce=0.23395 val_mIoU=0.41764 best_epoch=7
+epoch=10/50 train_loss=0.49223 val_loss=0.69446 val_ce=0.21681 val_mIoU=0.42850 best_epoch=10
+epoch=11/50 train_loss=0.47524 val_loss=0.68611 val_ce=0.21872 val_mIoU=0.43559 best_epoch=10
+epoch=12/50 train_loss=0.46143 val_loss=0.68663 val_ce=0.22354 val_mIoU=0.41698 best_epoch=10
+epoch=13/50 train_loss=0.44629 val_loss=0.67199 val_ce=0.21595 val_mIoU=0.44119 best_epoch=13
+epoch=14/50 train_loss=0.43229 val_loss=0.69260 val_ce=0.23886 val_mIoU=0.44032 best_epoch=13
+epoch=15/50 train_loss=0.42109 val_loss=0.69134 val_ce=0.23357 val_mIoU=0.43714 best_epoch=13
+epoch=16/50 train_loss=0.41698 val_loss=0.68602 val_ce=0.22819 val_mIoU=0.43737 best_epoch=13
+epoch=17/50 train_loss=0.41356 val_loss=0.68667 val_ce=0.23349 val_mIoU=0.45279 best_epoch=13
+epoch=18/50 train_loss=0.39572 val_loss=0.68031 val_ce=0.22775 val_mIoU=0.44888 best_epoch=13
+epoch=19/50 train_loss=0.38488 val_loss=0.66935 val_ce=0.22016 val_mIoU=0.44130 best_epoch=13
+epoch=20/50 train_loss=0.37090 val_loss=0.69576 val_ce=0.25104 val_mIoU=0.44738 best_epoch=13
+epoch=21/50 train_loss=0.36481 val_loss=0.70815 val_ce=0.26078 val_mIoU=0.44498 best_epoch=13
+epoch=22/50 train_loss=0.35076 val_loss=0.68020 val_ce=0.23350 val_mIoU=0.45552 best_epoch=13
+epoch=23/50 train_loss=0.34508 val_loss=0.69836 val_ce=0.25457 val_mIoU=0.44539 best_epoch=13
+epoch=24/50 train_loss=0.33594 val_loss=0.67553 val_ce=0.23846 val_mIoU=0.45583 best_epoch=13
+epoch=25/50 train_loss=0.32950 val_loss=0.68498 val_ce=0.24402 val_mIoU=0.45586 best_epoch=13
+epoch=26/50 train_loss=0.32523 val_loss=0.68918 val_ce=0.25805 val_mIoU=0.46858 best_epoch=13
+epoch=27/50 train_loss=0.32089 val_loss=0.71181 val_ce=0.25723 val_mIoU=0.41873 best_epoch=13
+epoch=28/50 train_loss=0.32335 val_loss=0.70073 val_ce=0.25834 val_mIoU=0.46536 best_epoch=13
+epoch=29/50 train_loss=0.32316 val_loss=0.72541 val_ce=0.28952 val_mIoU=0.44688 best_epoch=13
+epoch=30/50 train_loss=0.32144 val_loss=0.69463 val_ce=0.25776 val_mIoU=0.45829 best_epoch=13
+epoch=31/50 train_loss=0.30432 val_loss=0.68733 val_ce=0.25403 val_mIoU=0.45832 best_epoch=13
+epoch=32/50 train_loss=0.29906 val_loss=0.68842 val_ce=0.25610 val_mIoU=0.45345 best_epoch=13
+epoch=33/50 train_loss=0.29490 val_loss=0.71471 val_ce=0.27596 val_mIoU=0.45254 best_epoch=13
+epoch=34/50 train_loss=0.28629 val_loss=0.71392 val_ce=0.26465 val_mIoU=0.47047 best_epoch=13
+epoch=35/50 train_loss=0.28358 val_loss=0.70259 val_ce=0.26889 val_mIoU=0.47450 best_epoch=13
+epoch=36/50 train_loss=0.27673 val_loss=0.71861 val_ce=0.27462 val_mIoU=0.44380 best_epoch=13
+epoch=37/50 train_loss=0.27431 val_loss=0.72712 val_ce=0.28478 val_mIoU=0.44923 best_epoch=13
+epoch=38/50 train_loss=0.27183 val_loss=0.71991 val_ce=0.28277 val_mIoU=0.46538 best_epoch=13
+epoch=39/50 train_loss=0.27240 val_loss=0.72954 val_ce=0.28995 val_mIoU=0.45175 best_epoch=13
+epoch=40/50 train_loss=0.26712 val_loss=0.74041 val_ce=0.29030 val_mIoU=0.43334 best_epoch=13
+epoch=41/50 train_loss=0.26459 val_loss=0.82478 val_ce=0.35851 val_mIoU=0.41480 best_epoch=13
+epoch=42/50 train_loss=0.26207 val_loss=0.73264 val_ce=0.28373 val_mIoU=0.47723 best_epoch=13
+epoch=43/50 train_loss=0.25534 val_loss=0.74279 val_ce=0.28986 val_mIoU=0.45968 best_epoch=13
+epoch=44/50 train_loss=0.25361 val_loss=0.72497 val_ce=0.29208 val_mIoU=0.46926 best_epoch=13
+epoch=45/50 train_loss=0.25348 val_loss=0.74337 val_ce=0.29024 val_mIoU=0.46015 best_epoch=13
+epoch=46/50 train_loss=0.25288 val_loss=0.73289 val_ce=0.29604 val_mIoU=0.45052 best_epoch=13
+epoch=47/50 train_loss=0.24952 val_loss=0.73816 val_ce=0.30188 val_mIoU=0.46870 best_epoch=13
+epoch=48/50 train_loss=0.24966 val_loss=0.78024 val_ce=0.31654 val_mIoU=0.43865 best_epoch=13
+epoch=49/50 train_loss=0.24995 val_loss=0.75302 val_ce=0.30484 val_mIoU=0.45321 best_epoch=13
+epoch=50/50 train_loss=0.24057 val_loss=0.77125 val_ce=0.33108 val_mIoU=0.45546 best_epoch=13
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/home/user/SolarVortex/Segmentation/results/runs/deeplabv3plus/capacity-pretrained-focus-b8-seed42' --eval-split val
+[Evaluating the selected checkpoint on validation]
+val: EL-29 mIoU=0.4411853187945667 Dice=0.5282441757728765
+Saved report: /home/user/SolarVortex/Segmentation/results/runs/deeplabv3plus/capacity-pretrained-focus-b8-seed42/evaluation/val-20261224T154707502485Z
+Archived: /home/user/SolarVortex/Segmentation_Lite/SolarVortex_Lite/results/lite-capacity-focus-b8-seed42/deeplabv3plus-pretrained
+
+[Comparison against the focused Lite and CE + Dice baselines; also measuring batch-1 GPU latency]
+set  run                                     params      ms  ep   valCE  EL10def    EL10  crackF1  crackP  crackR  gridF1   gridP   gridR
+new  deeplabv3plus-pretrained            22,438,381    2.63  13  0.2160   0.4243  0.5843   0.3604  0.2855  0.4885  0.4717  0.3753  0.6350
+new  solar-vortex-lite-mnv3s-pretrained   1,222,634    4.45  41  0.2476   0.4218  0.5844   0.4144  0.3590  0.4901  0.4738  0.3791  0.6317
+new  solar-vortex-lite-mnv3l-pretrained   3,350,906    4.75  27  0.2540   0.3986  0.5655   0.4302  0.3393  0.5876  0.5158  0.4477  0.6082
+ref  deeplabv3plus CE+Dice               22,438,381    2.61  18  0.2326   0.3964  0.5619   0.2773  0.2932  0.2629  0.4212  0.4115  0.4314
+new  solar-vortex-lite-mnv3l-scratch      3,350,906    4.73  44  0.2862   0.3574  0.5417   0.2967  0.2433  0.3800  0.4494  0.3748  0.5610
+ref  unet-resnet34 CE+Dice               24,434,157    3.50  30  0.2654   0.3496  0.5392   0.3458  0.2736  0.4700  0.4818  0.4639  0.5012
+new  deeplabv3plus-mnv3l-pretrained       4,715,261    2.36  14  0.2378   0.3487  0.5317   0.3648  0.2845  0.5082  0.4498  0.3521  0.6225
+new  deeplabv3plus-scratch               22,438,381    2.61  16  0.2348   0.3475  0.5312   0.3314  0.2476  0.5012  0.4312  0.4218  0.4410
+ref  segformer-b0 CE+Dice                 3,721,597    3.36  50  0.2489   0.3445  0.5298   0.2927  0.2670  0.3239  0.3799  0.4061  0.3570
+new  deeplabv3plus-mnv3l-scratch          4,715,261    2.36  27  0.2609   0.3289  0.5205   0.2638  0.2371  0.2972  0.3925  0.3471  0.4516
+new  solar-vortex-lite-m-scratch          1,110,002    5.17  25  0.3026   0.3278  0.5214   0.3135  0.2881  0.3438  0.4269  0.3762  0.4936
+new  solar-vortex-lite-mnv3s-scratch      1,222,634    4.46  25  0.2970   0.2886  0.4918   0.2666  0.2093  0.3669  0.3694  0.3453  0.3972
+ref  solar-vortex-lite focus                135,155    2.26  48  0.2978   0.2723  0.4840   0.3148  0.2746  0.3688  0.3702  0.3371  0.4105
+Validation only, one seed. Latency: batch 1, FP32, 512x512, median of 100 after 20 warm-up passes.
+Saved: ../Segmentation_Lite/SolarVortex_Lite/results/lite-capacity-focus-b8-seed42/comparison.csv
+COMPLETE: 2026-12-24T21:17:27+05:30. Compact archives: /home/user/SolarVortex/Segmentation_Lite/SolarVortex_Lite/results/lite-capacity-focus-b8-seed42
+Back up the full server runs, including ignored checkpoints: /home/user/SolarVortex/Segmentation/results/runs
+Commit and push the log, archives and the Optuna export; do not delete any run directory.
