@@ -14,8 +14,8 @@ These are hypotheses, not results. The reasoning and experiment order are in the
 venue plan is in [PUBLICATION_TARGETS.md](../PUBLICATION_TARGETS.md).
 
 1. Measure how module leakage and unseen image sources affect EL defect segmentation.
-2. Train a compact student from a larger teacher's labels on unlabelled EL cells, with a
-   filter that accepts or rejects whole predicted cracks.
+2. Train a compact student with help from a larger teacher and unlabelled EL cells, using
+   crack labels that tolerate small edge errors, to recover missed cracks.
 3. Report accuracy, speed and memory on this dataset and on MSPS.
 
 ### Related Work
@@ -127,9 +127,8 @@ batch-1 GPU latency, throughput and peak memory using a consistent benchmark.
 Explored: U-Net with ResNet-34, DeepLabV3+ with ResNet-34 and SegFormer-B0,
 all randomly initialized (scratch), not ImageNet-pretrained. DeepLabV3+ with a
 MobileNetV3-Large encoder (`deeplabv3plus-mnv3l`, 4,715,261 parameters) is now
-supported by the shared runner as a lightweight reference. It is part of the
-[planned capacity study](#planned-capacity-and-initialization-study) and has
-no results yet.
+supported by the shared runner as a lightweight reference. Its single-seed
+results are in the [capacity study](#capacity-and-initialization-study).
 
 ### Baseline Run Details
 
@@ -231,7 +230,7 @@ context module at the stride-16 bottleneck, with 32 hidden channels. It has
 confusion between defects and surrounding structures. The validation results
 below show trade-offs; no controlled efficiency measurement is available.
 
-**Capacity candidates (implemented, not yet trained):**
+**Capacity candidates (trained with one seed, 2026-12-24):**
 [solar_vortex_lite_v2.py](../Segmentation/models/custom/solar_vortex_lite_v2.py)
 keeps the earlier Lite detail branch and optional row/column context module,
 but uses a five-level encoder (strides 2 to 32), a 192-channel bottleneck and
@@ -428,9 +427,9 @@ and gridline recall and defect mIoU, but also increased their false positives.
 The result is a candidate for more seeds and tuning, not held-out test
 evidence or proof of generalization.
 
-#### Planned balanced Optuna search
+#### Balanced Optuna search
 
-The prepared study holds the detail-context architecture, grouped split,
+The completed study held the detail-context architecture, grouped split,
 training seed 42, batch size 8 and 50-epoch maximum fixed. It searches
 learning rate from 0.00003 to 0.0003 (log scale), additional focused CE
 weight from 0 to 7 (total focused-pixel CE weight 1 to 8), and Dice weight
@@ -455,7 +454,36 @@ training seeds, benchmark efficiency and freeze the protocol before any
 held-out evaluation. Confirm whether prior choices were influenced by test
 data before treating that evaluation as independent.
 
-#### Planned capacity and initialization study
+**Result (2026-12-24):** the study stopped at its deadline after 270 trials: 86
+completed and 184 were pruned. Trial 38 ranked first, with learning rate
+0.000184, additional focused CE weight 4.80 and Dice weight 1.64. The score is
+the mean of derived EL-10 crack and gridline F1.
+
+| Model (validation, seed 42) | Score | Crack F1 | Gridline F1 | EL-10 defect mIoU |
+|---|---:|---:|---:|---:|
+| Lite, focused loss before tuning | 0.3425 | 0.315 | 0.370 | 0.2723 |
+| **Lite, Optuna trial 38** | **0.3816** | **0.344** | **0.419** | **0.3162** |
+| SegFormer-B0, CE + Dice | 0.3363 | 0.293 | 0.380 | 0.3445 |
+| DeepLabV3+, CE + Dice | 0.3492 | 0.277 | 0.421 | 0.3964 |
+| U-Net/ResNet-34, CE + Dice | 0.4138 | 0.346 | 0.482 | 0.3496 |
+| U-Net++, CE + Dice, batch size 4 | 0.4691 | 0.431 | 0.507 | 0.3727 |
+
+Trial 38's crack precision and recall are 34.6% and 34.2%. Its largest class
+gain over the focused run is corrosion IoU, from 0.1818 to 0.3592; edge-dark IoU
+fell slightly, from 0.6200 to 0.6125.
+
+No trial after number 38 scored higher, so more trials with this model and
+search range are unlikely to help much. The seven completed trials with similar
+settings scored 0.3567-0.3816, all above the untuned run. However, trial 38 is
+the best of many trials on the same 74 images and one training seed, so its
+score is probably optimistic. The baselines were not tuned this way, so the
+table does not show that Lite's design is better. The recipe needs training
+seeds 7 and 123 before it is reported as a result. The
+[summary](SolarVortex_Lite/results/lite-optuna-balanced-v1/summary.json) and
+[server log](../ServerTerminalRun/solar-vortex-lite-optuna.log.8yPimCsf) record
+every trial. Checkpoints and the study database remain on the server.
+
+#### Capacity and initialization study
 
 The original Lite has about 0.6% of DeepLabV3+/ResNet-34's parameters, so
 loss and learning-rate tuning alone may not close its validation gap. This
@@ -464,7 +492,9 @@ initialization. Every run uses the focused-loss recipe unchanged: CE + Dice
 plus 3x focused CE, learning rate 0.0001, batch size 8, 50 epochs, training
 and split seed 42, and minimum-unweighted-validation-CE checkpoint selection.
 The Optuna-tuned recipe is not used, so architectures are not compared with
-settings selected for one of them.
+settings selected for one of them. Optuna's best trials for the original Lite used
+learning rates above 0.00016, so 0.0001 may also undertrain the larger scratch
+models. Check a higher learning rate on the leading models before ruling any out.
 
 | Model | Parameters | Initializations | Role |
 |---|---:|---|---|
@@ -482,6 +512,74 @@ selects candidates rather than a final model. The winner should next be
 trained with the tuned recipe and repeated with other training seeds, then
 benchmarked for batch-1 and batch-32 latency, throughput, GFLOPs and peak
 memory. Distillation remains an option once the strongest student is known.
+
+**Results (2026-12-24, validation, training seed 42):** all nine runs completed.
+Thin F1 is the mean of derived EL-10 crack and gridline F1.
+
+| Model | Initialization | Parameters | GMACs | Defect mIoU | Thin F1 | Batch-1 GPU ms |
+|---|---|---:|---:|---:|---:|---:|
+| DeepLabV3+/ResNet-34 | ImageNet | 22,438,381 | 31.24 | **0.4243** | 0.4161 | 2.63 |
+| Lite-MNV3-S | ImageNet | 1,222,634 | 1.80 | 0.4218 | 0.4441 | 4.45 |
+| Lite-MNV3-L | ImageNet | 3,350,906 | 2.67 | 0.3986 | **0.4730** | 4.75 |
+| Lite-MNV3-L | scratch | 3,350,906 | 2.67 | 0.3574 | 0.3730 | 4.73 |
+| DeepLabV3+/MNV3-L | ImageNet | 4,715,261 | 4.71 | 0.3487 | 0.4073 | 2.36 |
+| DeepLabV3+/ResNet-34 | scratch | 22,438,381 | 31.24 | 0.3475 | 0.3813 | 2.61 |
+| DeepLabV3+/MNV3-L | scratch | 4,715,261 | 4.71 | 0.3289 | 0.3281 | 2.36 |
+| Lite-M | scratch | 1,110,002 | not measured | 0.3278 | 0.3702 | 5.17 |
+| Lite-MNV3-S | scratch | 1,222,634 | 1.80 | 0.2886 | 0.3180 | 4.46 |
+
+A paired bootstrap resampled the 45 validation modules 5,000 times. It used the
+saved native masks mapped to EL-10, so its scores differ slightly from the table.
+It covers which images were chosen, not training-seed variation.
+
+| Comparison (first minus second) | Defect mIoU, 95% interval | Thin F1, 95% interval |
+|---|---:|---:|
+| Lite-MNV3-L vs DeepLabV3+/MNV3-L, ImageNet | +0.050 [-0.024, +0.094] | +0.066 [+0.043, +0.087] |
+| Lite-MNV3-L vs DeepLabV3+/MNV3-L, scratch | +0.027 [-0.027, +0.048] | +0.045 [+0.029, +0.087] |
+| Lite-MNV3-S vs DeepLabV3+/ResNet-34, ImageNet | -0.004 [-0.045, +0.032] | +0.028 [-0.012, +0.072] |
+| Lite-MNV3-L vs DeepLabV3+/ResNet-34, ImageNet | -0.026 [-0.056, +0.045] | +0.057 [+0.031, +0.091] |
+| Lite-MNV3-L ImageNet vs U-Net++ scratch, CE + Dice | +0.027 [-0.017, +0.097] | +0.004 [-0.020, +0.042] |
+
+- **ImageNet weights helped all four architectures** that were trained both ways.
+- **The Lite decoder improved thin defects** with the same encoder and weights. The
+  overall defect difference is not conclusive.
+- **Defect mIoU is unstable here.** Corrosion appears in only 4 validation images,
+  edge dark in 7 and inactive in 9; one image holds 57% of the inactive pixels.
+  Cracks appear in 34 images and gridline defects in 43, so thin F1 is more reliable.
+- **Fewer parameters did not mean lower GPU latency.** Lite-MNV3-S uses about 17 times
+  fewer operations than DeepLabV3+/ResNet-34 but took 4.45 ms against 2.63 ms. Do not
+  claim it is faster unless batch or CPU measurements show it.
+- **The baselines may not be at their best.** With scratch weights, the focused loss
+  scored lower than CE + Dice for DeepLabV3+ (0.3475 against 0.3964). Pretrained
+  DeepLabV3+ and U-Net++ also need CE + Dice runs.
+
+#### Where false and missed cracks occur
+
+This review used the native masks from five seed-42 runs: the
+two pretrained Lite-MNV3 models, both pretrained DeepLabV3+ models and scratch U-Net++.
+Distance is measured with a square window.
+
+- **Most false crack pixels are beside real cracks.** Between 75% and 83% lie within
+  3 pixels of a labelled crack. About 1% would by chance in images with cracks.
+- **One image matters a lot but does not explain this.** `CFVS_00132_r7_c4.png` holds
+  21% of the crack pixels. Without it, the range is 69-83%.
+- **False cracks in crack-free images are rare:** at most 2% of false crack
+  pixels in the four runs checked (not DeepLabV3+/MNV3-L).
+- **Missed cracks are the larger problem.** With a 3-pixel tolerance, precision is
+  84-90% but recall is only 64-79%. Between 5 and 12 of the 34 cracked images have
+  less than 10% of their crack pixels found.
+
+The models therefore mostly draw real cracks too thick, or miss them completely.
+Whether the labels are too thin or the predictions too wide has not been checked.
+Report tolerance-based crack metrics beside the strict ones.
+
+#### Planned seed confirmation
+
+The [launcher](../ServerTerminalRun/temp.txt) prepares 17 runs with ImageNet
+weights. It repeats the four pretrained focused-loss models with training seeds 7
+and 123, and trains DeepLabV3+/ResNet-34 with CE + Dice and U-Net++ with both
+losses for seeds 42, 7 and 123. It reports three-seed means and measures
+operations, GPU speed at batch 1 and 32, and CPU speed.
 
 ### Ablation Studies
 

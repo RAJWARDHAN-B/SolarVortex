@@ -56,8 +56,17 @@ same check before work starts. The search was not exhaustive; repeat it before s
 - **False cracks are mostly on plain background.** In the focused Lite run, 19,807 of 27,530
   false crack pixels (72%) were labelled background. This weakens the idea that busbars
   and gridlines are the main problem.
-- **Lite's design is not yet proven.** It improved from 0.1910 to 0.2723 EL-10 defect mIoU,
-  but DeepLabV3+ reached 0.3964 with the same split and seed.
+- **Most false crack pixels sit beside real cracks.** Between 75% and 83% are within 3
+  pixels of one, and almost none are in crack-free images. Missed cracks are the larger
+  problem: even with a 3-pixel tolerance, recall is only 64-79%.
+- **A small pretrained Lite is competitive on one seed.** Lite-MNV3-S (1.22M parameters)
+  scored 0.4218 defect mIoU, against 0.4243 for pretrained DeepLabV3+ (22.4M). With the
+  same encoder, Lite-MNV3-L clearly beat DeepLabV3+ on cracks and gridlines, but not
+  conclusively overall. Details are in the
+  [paper](Segmentation_Lite/Paper.md#capacity-and-initialization-study).
+- **Lite is smaller but not faster on our GPU:** 4.45 ms per image against 2.63 ms.
+- **Overall defect mIoU is unstable:** corrosion is in only 4 validation images. Use crack
+  and gridline F1 as the main measure, and decide this before running the test set.
 
 ### Proposed paper
 
@@ -66,23 +75,26 @@ Compact Network*
 
 1. **Fair evaluation.** Measure how much module leakage raises scores, and how far they
    fall on an unseen source.
-2. **Method.** A large teacher labels the unlabelled EL cells, and a small student (under
-   5M parameters) learns from them. The new part is a **crack-aware filter** that keeps or
-   rejects whole predicted cracks by shape, continuity and agreement between predictions,
-   rather than judging each pixel alone. This targets the pseudo-label failure seen in
-   Torpey et al.
+2. **Method.** A small student (under 5M parameters) learns from a large teacher and the
+   unlabelled EL cells. The new part is **edge-tolerant crack training**: pixels beside a
+   crack are treated as uncertain, so training focuses on finding missed cracks instead
+   of matching an exact outline.
 3. **Deployment evidence.** Accuracy, speed and memory on our data and on MSPS.
 
-The filter is a hypothesis, not a result. If it does not beat simpler methods, contribution
-1 and a careful failure analysis become the paper.
+This replaces an earlier idea, a filter that rejects whole false cracks. Our error review
+showed that isolated false cracks are rare, so such a filter would have little to remove.
+
+Edge-tolerant training is a hypothesis, not a result, and tolerance-based ideas exist for
+other thin structures. Search that literature before building it. If it does not beat
+simpler methods, contribution 1 and a careful failure analysis become the paper.
 
 ### Experiments, in order
 
-1. **Finish Optuna, then the nine capacity runs.** Do not extend Optuna: it tunes the 135K
-   model on one 74-image validation set. If Lite-MobileNetV3-L does not beat DeepLabV3+ with
-   the same encoder over three seeds, drop the claim that Lite's architecture is better.
-2. **Analyse false cracks** in saved predictions: near misses, isolated false cracks, or
-   possible label errors.
+1. **Confirm the capacity results with three seeds,** including pretrained DeepLabV3+ and
+   U-Net++ with CE + Dice. If Lite-MobileNetV3-L does not beat DeepLabV3+ with the same
+   encoder over three seeds, drop the claim that Lite's architecture is better.
+2. **Check the crack labels.** Compare them with predictions to see whether labels are too
+   thin or predictions too wide.
 3. **Measure leakage fairly.** Keep the test cells fixed. Train once with other cells from
    their modules and once without, using the same number of training cells. Comparing the
    official and grouped splits directly would also change the test images.
@@ -91,7 +103,7 @@ The filter is a hypothesis, not a result. If it does not beat simpler methods, c
 5. **Prepare the unlabelled images.** Remove every image from a validation or test module,
    and near-duplicates. Otherwise the leakage returns.
 6. **Compare training methods on the same student:** supervised only, plain distillation,
-   PV-S3-style mean teacher, CCT, and ours with and without the filter.
+   PV-S3-style mean teacher, CCT, and ours with and without edge tolerance.
 7. **Confirm** with at least three seeds, module-level confidence intervals, MSPS, speed and
    memory. Run the held-out test once, at the end.
 

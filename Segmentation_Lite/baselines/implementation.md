@@ -108,6 +108,22 @@ when verified results or limitations change.
   masks reproduce the EL-29 confusion matrix against hash-matched validation
   labels. See the [paper](../Paper.md#model-metrics) and
   [server log](../../ServerTerminalRun/solar-vortex-lite-focus.log.K8EvSukd).
+- **Lite Optuna search (2026-12-24):** 270 trials in 48 hours, 86 completed and
+  184 pruned, with no errors in the log. The best trial raised validation defect
+  mIoU from 0.2723 to 0.3162, still below DeepLabV3+ (0.3964). No trial after
+  number 38 scored higher. This is one training seed on a repeatedly used
+  validation split. See the [paper](../Paper.md#balanced-optuna-search) and
+  [server log](../../ServerTerminalRun/solar-vortex-lite-optuna.log.8yPimCsf).
+- **Capacity study (2026-12-24):** all nine 50-epoch runs completed and passed
+  validation. Pretrained Lite-MNV3-S (1.22M parameters) nearly matched pretrained
+  DeepLabV3+/ResNet-34 (22.4M) on defect mIoU: 0.4218 against 0.4243. With the same
+  encoder, Lite's decoder beat DeepLabV3+'s on crack/gridline F1, but the overall
+  defect difference was not conclusive. This is one training seed. See the
+  [paper](../Paper.md#capacity-and-initialization-study) and
+  [server log](../../ServerTerminalRun/solar-vortex-lite-capacity.log.sGKNObbt).
+- **Crack error review (2026-12-24):** most false crack pixels lie within 3 pixels of a
+  real crack, while many cracks are missed completely. See the
+  [paper](../Paper.md#where-false-and-missed-cracks-occur).
 
 ## Artifacts and source
 
@@ -118,9 +134,9 @@ the Python source used in these three runs. All three original source snapshots
 were identical when archived. The live shared runner is
 [training/run.py](../../Segmentation/training/run.py), with its model
 definitions in [training/models.py](../../Segmentation/training/models.py).
-The [server launcher](../../ServerTerminalRun/temp.txt) prepares the Lite
-capacity and initialization study in a separate archive directory; the
-balanced Optuna launcher is preserved in commit `10b8bea`. The completed repeat
+The [server launcher](../../ServerTerminalRun/temp.txt) prepares the pretrained
+seed confirmation in a separate archive directory. The capacity launcher is
+preserved in commit `d10a3f5` and the Optuna launcher in commit `10b8bea`. The completed repeat
 workflow is recorded in its server log; training and validation commands are
 recorded in each run's environment.
 
@@ -158,21 +174,16 @@ The target is a paper at ICIP 2027, due 31 March 2027. See the
 [revised research direction](../../RESEARCH_AND_PUBLISHING_ROADMAP.md#revised-direction-december-2026)
 and [publication targets](../../PUBLICATION_TARGETS.md).
 
-1. Complete the Optuna search, then review its balance of crack/gridline
-   recall, precision and other classes. Do not modify or repeat the completed
-   baselines.
-2. After Optuna stops, run the capacity and initialization study: Lite-M,
-   Lite-MobileNetV3-S/L and DeepLabV3+/MobileNetV3-L, plus DeepLabV3+/ResNet-34
-   controls, all with the focused loss; see the
-   [paper](../Paper.md#planned-capacity-and-initialization-study). Then train
-   the strongest candidate with the tuned recipe and additional training seeds.
-   Claim an architecture advantage only if Lite-MobileNetV3-L beats
-   DeepLabV3+/MobileNetV3-L over at least three seeds.
-3. Analyse false cracks in the saved predictions, then measure the effect of
-   module leakage and of testing on an unseen source.
+1. Run the pretrained seed confirmation (17 runs). Claim an architecture advantage
+   only if Lite-MobileNetV3-L beats DeepLabV3+/MobileNetV3-L over three seeds.
+   The 135K-parameter Lite and its Optuna recipe are no longer the main candidate,
+   so repeating that recipe with more seeds is optional.
+2. Inspect crack labels and predictions side by side to learn whether the labels are
+   too thin or the predictions too wide. Add tolerance-based crack metrics.
+3. Measure the effect of module leakage and of testing on an unseen source.
 4. Prepare the unlabelled EL cells without validation or test modules. Compare
-   plain distillation, PV-S3-style mean teacher, CCT and the proposed crack
-   filter using the same student model.
+   plain distillation, PV-S3-style mean teacher, CCT and the proposed
+   edge-tolerant crack training using the same student model.
 5. Measure latency, throughput and peak memory using a consistent, separately
    specified benchmark; the existing epoch times and the capacity study's
    preliminary batch-1 latency do not provide those measurements.

@@ -112,7 +112,7 @@ run.
 ## Optuna search
 
 The Optuna launcher, now preserved in commit `10b8bea`
-(`git show 10b8bea:ServerTerminalRun/temp.txt`), runs a 48-hour
+(`git show 10b8bea:ServerTerminalRun/temp.txt`), ran a 48-hour
 single-worker search of learning rate, focused CE weight and Dice weight.
 It ranks each trial's minimum-validation-CE checkpoint by the mean EL-10
 crack and gridline F1, with pruning of weaker trials. It trains only Lite,
@@ -130,10 +130,16 @@ the original deadline and refuses changed source, dataset, environment or
 protocol. The capacity-study commit changes hashed Python source, so do not
 pull it on the server until `summary.json` reports `"status": "stopped"`. A
 crashed trial is marked failed and kept; it is not resumed mid-epoch.
-See the [paper](../Paper.md#planned-balanced-optuna-search) for the protocol
+See the [paper](../Paper.md#balanced-optuna-search) for the protocol
 and limitations.
 
-## Planned capacity study
+The study finished on 2026-12-24 after 270 trials. Its best recipe (learning
+rate 0.000184, additional focused CE weight 4.80, Dice weight 1.64) raised
+validation defect mIoU from 0.2723 to 0.3162 and the mean crack/gridline F1 from
+0.3425 to 0.3816. This is one training seed and the best of many trials, so
+repeat it with seeds 7 and 123 before relying on it.
+
+## Capacity study
 
 The original Lite has 135,155 parameters, about 0.6% of
 DeepLabV3+/ResNet-34. Three larger candidates in
@@ -146,12 +152,12 @@ keep its detail branch and context module:
 | `solar-vortex-lite-mnv3s` | MobileNetV3-Small, scratch or ImageNet | 1,222,634 |
 | `solar-vortex-lite-mnv3l` | MobileNetV3-Large, scratch or ImageNet | 3,350,906 |
 
-The [server launcher](../../ServerTerminalRun/temp.txt) trains these and
+The capacity launcher, preserved in commit `d10a3f5`, trained these and
 DeepLabV3+ with MobileNetV3-Large and ResNet-34 controls, from scratch and
 with ImageNet weights where available: nine runs using the focused-loss
-recipe unchanged. It refuses to start until the Optuna summary reports
-`stopped`, unless `--allow-unfinished-optuna` is given deliberately. It
-checks the dataset, environment, original-Lite and loss reproducibility,
+recipe unchanged. It refused to start until the Optuna summary reports
+`stopped`, unless `--allow-unfinished-optuna` was given deliberately. It
+checked the dataset, environment, original-Lite and loss reproducibility,
 tests and CUDA smoke tests before training. Expect about 15-25 minutes per
 run.
 
@@ -162,5 +168,19 @@ the focused Lite and CE + Dice baselines, plus preliminary batch-1 FP32 GPU
 latency. Rerunning the launcher skips archived runs and resumes interrupted
 ones from `last.pt`. A pretrained run is skipped, not substituted, if its
 weights cannot be downloaded. No held-out test evaluation is run. See the
-[paper](../Paper.md#planned-capacity-and-initialization-study) for the
+[paper](../Paper.md#capacity-and-initialization-study) for the
 protocol.
+
+**Result (2026-12-24, one seed):** all nine runs completed. ImageNet-pretrained
+Lite-MNV3-S reached 0.4218 validation defect mIoU with 1.22M parameters, against
+0.4243 for pretrained DeepLabV3+/ResNet-34 with 22.4M. Lite-MNV3-L had the best
+mean crack/gridline F1 of the nine (0.4730). Lite was slower per image on the GPU.
+Files are in [the archive](results/lite-capacity-focus-b8-seed42/).
+
+## Planned seed confirmation
+
+The current [server launcher](../../ServerTerminalRun/temp.txt) repeats the
+pretrained models with seeds 7 and 123 and adds pretrained DeepLabV3+ and U-Net++
+baselines: 17 runs. It writes `per_seed.csv`, `summary.csv` and `speed.csv` to
+`results/lite-confirm-pretrained-b8/`. Rerunning it skips archived runs and resumes
+interrupted ones.

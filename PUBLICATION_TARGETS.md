@@ -105,7 +105,7 @@ These are target dates, set backwards from the deadline.
 
 | By | Goal | Decision |
 |---|---|---|
-| 3 Jan 2027 | Optuna and the nine capacity runs finished and analysed | Choose the small model and the teacher |
+| 3 Jan 2027 | Three-seed confirmation finished and analysed (Optuna and the capacity runs are done) | Choose the small model and the teacher |
 | 17 Jan | Leakage and unseen-source experiments done | Is the effect large enough to be a main result? |
 | 24 Jan | Unlabelled images downloaded, checked and de-duplicated | Are there enough safe images? |
 | 1 Feb | Optional EU PVSEC abstract | Submit only if ICIP allows it |
