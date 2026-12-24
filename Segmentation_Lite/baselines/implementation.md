@@ -124,6 +124,11 @@ when verified results or limitations change.
 - **Crack error review (2026-12-24):** most false crack pixels lie within 3 pixels of a
   real crack, while many cracks are missed completely. See the
   [paper](../Paper.md#where-false-and-missed-cracks-occur).
+- **Label review (2026-12-24):** crack labels are thinner than the visible dark lines
+  (median 2.5 against 4 px), and 8 of 623 training and validation masks are misaligned,
+  two of them in validation. Neither the dataset nor the split was changed. See
+  [crack label width](../Paper.md#crack-label-width) and
+  [misaligned masks](../Paper.md#misaligned-label-masks).
 
 ## Artifacts and source
 
@@ -178,9 +183,14 @@ and [publication targets](../../PUBLICATION_TARGETS.md).
    only if Lite-MobileNetV3-L beats DeepLabV3+/MobileNetV3-L over three seeds.
    The 135K-parameter Lite and its Optuna recipe are no longer the main candidate,
    so repeating that recipe with more seeds is optional.
-2. Inspect crack labels and predictions side by side to learn whether the labels are
-   too thin or the predictions too wide. Add tolerance-based crack metrics.
-3. Measure the effect of module leakage and of testing on an unseen source.
+2. Decide how to handle the misaligned masks. Report strict and 2 px tolerant crack
+   scores, with and without the two misaligned validation images.
+3. Create fresh module-grouped splits (decided 2026-12-24, not started), preferably
+   five folds, after settling the misaligned masks. Fix the folds before looking at
+   any scores. **Retrain every compared model on each fold:** existing checkpoints
+   may have trained on cells that land in a new test fold. Use the 17-run seed
+   confirmation to shortlist which models to retrain. Then measure the effect of
+   module leakage and of testing on an unseen source.
 4. Prepare the unlabelled EL cells without validation or test modules. Compare
    plain distillation, PV-S3-style mean teacher, CCT and the proposed
    edge-tolerant crack training using the same student model.

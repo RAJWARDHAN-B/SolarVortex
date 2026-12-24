@@ -276,6 +276,10 @@ Documented in [`README.md`](./README.md) and [`Raj_Paper/solarvortexpaperv2.md`]
      shared. Report official-split results separately.
    - **Labelled cells by source prefix:** CSIR 231, ARTS 194, CFVS 187, BMRK 65, SDLE 18.
      The three largest can each be held out to test on an unseen source.
+   - **Misaligned masks:** at least 8 of the 623 training and validation cells have label
+     masks that do not line up with the image. The list is in
+     [`summary.json`](Segmentation_Lite/analysis/label_alignment/summary.json). The test
+     split has not been checked.
 
 3. **No test-time leakage from pre-baked augmentations:**
    - In `BenchmarkELimages`, `flip_180_`, `mirror_180_`, and `rotate_180_` files belong

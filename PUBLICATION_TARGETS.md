@@ -90,7 +90,7 @@ Reviewers can reject the paper if any of these is missing:
 1. **Something new.** "A small U-Net with attention" is not enough. The planned
    contributions are in the [roadmap](RESEARCH_AND_PUBLISHING_ROADMAP.md#revised-direction-december-2026).
 2. **The closest methods as baselines:** PV-S3-style mean teacher, CCT, and plain
-   distillation, as well as standard supervised networks.
+   distillation, SemiCurv and Skeleton Recall Loss, as well as standard supervised networks.
 3. **At least three training seeds**, with mean and spread.
 4. **No module leakage**, including in the unlabelled images.
 5. **A second source of data**, such as an unseen source or MSPS.
@@ -105,7 +105,7 @@ These are target dates, set backwards from the deadline.
 
 | By | Goal | Decision |
 |---|---|---|
-| 3 Jan 2027 | Three-seed confirmation finished and analysed (Optuna and the capacity runs are done) | Choose the small model and the teacher |
+| 3 Jan 2027 | Three-seed confirmation finished and analysed (Optuna and the capacity runs are done) | Choose the small model, the teacher and how to handle misaligned labels |
 | 17 Jan | Leakage and unseen-source experiments done | Is the effect large enough to be a main result? |
 | 24 Jan | Unlabelled images downloaded, checked and de-duplicated | Are there enough safe images? |
 | 1 Feb | Optional EU PVSEC abstract | Submit only if ICIP allows it |
@@ -116,5 +116,5 @@ These are target dates, set backwards from the deadline.
 | **31 Mar** | **Submit to ICIP** | |
 
 If the new method does not beat the simpler ones by 28 February, switch to the evaluation
-paper: how leakage and unseen sources change EL segmentation results, and which model
-sizes hold up. It relies on experiments that will already be finished.
+paper: how leakage, label errors and unseen sources change EL segmentation results, and
+which model sizes hold up. It relies on experiments that will already be finished.

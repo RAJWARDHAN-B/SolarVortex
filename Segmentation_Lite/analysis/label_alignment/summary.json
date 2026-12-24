@@ -1,0 +1,285 @@
+{
+  "originals_checked": 623,
+  "originals_with_padding": 355,
+  "flagged": [
+    {
+      "image": "SDLE_00852_A11-DH3000-500h-PT-cell27.png",
+      "split": "train",
+      "difference_px": 127,
+      "confirmed_misaligned": false,
+      "crack_pixels": 208
+    },
+    {
+      "image": "CSIR_00092_r12_c5.png",
+      "split": "val",
+      "difference_px": 39,
+      "confirmed_misaligned": true,
+      "crack_pixels": 531
+    },
+    {
+      "image": "ARTS_00023_r8_c1.png",
+      "split": "train",
+      "difference_px": 31,
+      "confirmed_misaligned": true,
+      "crack_pixels": 688
+    },
+    {
+      "image": "ARTS_00008_r4_c1.png",
+      "split": "train",
+      "difference_px": 25,
+      "confirmed_misaligned": true,
+      "crack_pixels": 0
+    },
+    {
+      "image": "ARTS_00059_r1_c1.png",
+      "split": "train",
+      "difference_px": 18,
+      "confirmed_misaligned": true,
+      "crack_pixels": 0
+    },
+    {
+      "image": "CSIR_00057_r8_c6.png",
+      "split": "train",
+      "difference_px": 15,
+      "confirmed_misaligned": true,
+      "crack_pixels": 610
+    },
+    {
+      "image": "CSIR_00117_r8_c1.png",
+      "split": "train",
+      "difference_px": 13,
+      "confirmed_misaligned": true,
+      "crack_pixels": 0
+    },
+    {
+      "image": "CSIR_00094_r16_c5.png",
+      "split": "val",
+      "difference_px": 13,
+      "confirmed_misaligned": true,
+      "crack_pixels": 1584
+    },
+    {
+      "image": "ARTS_00040_r10_c6.png",
+      "split": "train",
+      "difference_px": 10,
+      "confirmed_misaligned": true,
+      "crack_pixels": 0
+    },
+    {
+      "image": "SDLE_00514_A10-DH3000-3000h-PT-cell46.png",
+      "split": "train",
+      "difference_px": 8,
+      "confirmed_misaligned": false,
+      "crack_pixels": 0
+    },
+    {
+      "image": "SDLE_00224_A1-DH3000-3000h-PT-cell52.png",
+      "split": "train",
+      "difference_px": 7,
+      "confirmed_misaligned": false,
+      "crack_pixels": 0
+    },
+    {
+      "image": "SDLE_00189_A1-DH3000-3000h-PT-cell19.png",
+      "split": "train",
+      "difference_px": 5,
+      "confirmed_misaligned": false,
+      "crack_pixels": 0
+    },
+    {
+      "image": "SDLE_00195_A1-DH3000-3000h-PT-cell25.png",
+      "split": "train",
+      "difference_px": 5,
+      "confirmed_misaligned": false,
+      "crack_pixels": 0
+    },
+    {
+      "image": "SDLE_00198_A1-DH3000-3000h-PT-cell28.png",
+      "split": "train",
+      "difference_px": 5,
+      "confirmed_misaligned": false,
+      "crack_pixels": 0
+    },
+    {
+      "image": "SDLE_00213_A1-DH3000-3000h-PT-cell42.png",
+      "split": "train",
+      "difference_px": 5,
+      "confirmed_misaligned": false,
+      "crack_pixels": 0
+    },
+    {
+      "image": "SDLE_00234_A1-DH3000-3000h-PT-cell7.png",
+      "split": "train",
+      "difference_px": 5,
+      "confirmed_misaligned": false,
+      "crack_pixels": 0
+    },
+    {
+      "image": "SDLE_00513_A10-DH3000-3000h-PT-cell45.png",
+      "split": "train",
+      "difference_px": 5,
+      "confirmed_misaligned": false,
+      "crack_pixels": 195
+    },
+    {
+      "image": "SDLE_00533_A10-DH3000-3000h-PT-cell9.png",
+      "split": "train",
+      "difference_px": 5,
+      "confirmed_misaligned": false,
+      "crack_pixels": 0
+    },
+    {
+      "image": "SDLE_00764_A11-DH3000-2500h-PT-cell33.png",
+      "split": "train",
+      "difference_px": 5,
+      "confirmed_misaligned": false,
+      "crack_pixels": 0
+    },
+    {
+      "image": "SDLE_00776_A11-DH3000-3000h-PT-cell10.png",
+      "split": "train",
+      "difference_px": 5,
+      "confirmed_misaligned": false,
+      "crack_pixels": 0
+    },
+    {
+      "image": "SDLE_00779_A11-DH3000-3000h-PT-cell13.png",
+      "split": "train",
+      "difference_px": 5,
+      "confirmed_misaligned": false,
+      "crack_pixels": 0
+    },
+    {
+      "image": "SDLE_00781_A11-DH3000-3000h-PT-cell15.png",
+      "split": "train",
+      "difference_px": 5,
+      "confirmed_misaligned": false,
+      "crack_pixels": 0
+    },
+    {
+      "image": "SDLE_00796_A11-DH3000-3000h-PT-cell30.png",
+      "split": "train",
+      "difference_px": 5,
+      "confirmed_misaligned": false,
+      "crack_pixels": 0
+    },
+    {
+      "image": "SDLE_00822_A11-DH3000-3000h-PT-cell54.png",
+      "split": "train",
+      "difference_px": 5,
+      "confirmed_misaligned": false,
+      "crack_pixels": 0
+    },
+    {
+      "image": "SDLE_00849_A11-DH3000-500h-PT-cell24.png",
+      "split": "train",
+      "difference_px": 5,
+      "confirmed_misaligned": false,
+      "crack_pixels": 197
+    },
+    {
+      "image": "SDLE_00218_A1-DH3000-3000h-PT-cell47.png",
+      "split": "val",
+      "difference_px": 5,
+      "confirmed_misaligned": false,
+      "crack_pixels": 0
+    }
+  ],
+  "confirmed": {
+    "train": 6,
+    "val": 2
+  },
+  "augmented_training_copies_of_confirmed": 18,
+  "validation_pixel_share_of_misaligned": {
+    "crack": 0.075,
+    "inactive": 0.601,
+    "gridline": 0.0
+  },
+  "score_note": "Native argmax masks mapped to EL-10; differs slightly from reported summed-probability scores",
+  "effect_on_validation_scores": {
+    "DeepLabV3+/R34 pretrained": {
+      "all_74": {
+        "defect_miou": 0.4253,
+        "thin_f1": 0.4161,
+        "crack_f1": 0.3604,
+        "inactive_iou": 0.4473
+      },
+      "without_2_misaligned": {
+        "defect_miou": 0.4436,
+        "thin_f1": 0.4246,
+        "crack_f1": 0.3774,
+        "inactive_iou": 0.5379
+      }
+    },
+    "Lite-MNV3-S pretrained": {
+      "all_74": {
+        "defect_miou": 0.4212,
+        "thin_f1": 0.4441,
+        "crack_f1": 0.4144,
+        "inactive_iou": 0.4432
+      },
+      "without_2_misaligned": {
+        "defect_miou": 0.4472,
+        "thin_f1": 0.4575,
+        "crack_f1": 0.4412,
+        "inactive_iou": 0.5453
+      }
+    },
+    "Lite-MNV3-L pretrained": {
+      "all_74": {
+        "defect_miou": 0.3988,
+        "thin_f1": 0.4729,
+        "crack_f1": 0.4301,
+        "inactive_iou": 0.2304
+      },
+      "without_2_misaligned": {
+        "defect_miou": 0.419,
+        "thin_f1": 0.4866,
+        "crack_f1": 0.4575,
+        "inactive_iou": 0.3246
+      }
+    },
+    "DeepLabV3+/MNV3-L pretrained": {
+      "all_74": {
+        "defect_miou": 0.3487,
+        "thin_f1": 0.4073,
+        "crack_f1": 0.3647,
+        "inactive_iou": 0.1995
+      },
+      "without_2_misaligned": {
+        "defect_miou": 0.3952,
+        "thin_f1": 0.4174,
+        "crack_f1": 0.385,
+        "inactive_iou": 0.4629
+      }
+    },
+    "DeepLabV3+/R34 scratch CE+Dice": {
+      "all_74": {
+        "defect_miou": 0.3964,
+        "thin_f1": 0.3494,
+        "crack_f1": 0.2776,
+        "inactive_iou": 0.386
+      },
+      "without_2_misaligned": {
+        "defect_miou": 0.3666,
+        "thin_f1": 0.3568,
+        "crack_f1": 0.2925,
+        "inactive_iou": 0.1967
+      }
+    },
+    "U-Net++ scratch CE+Dice": {
+      "all_74": {
+        "defect_miou": 0.3714,
+        "thin_f1": 0.4691,
+        "crack_f1": 0.4313,
+        "inactive_iou": 0.1916
+      },
+      "without_2_misaligned": {
+        "defect_miou": 0.4109,
+        "thin_f1": 0.478,
+        "crack_f1": 0.4491,
+        "inactive_iou": 0.3676
+      }
+    }
+  }
+}

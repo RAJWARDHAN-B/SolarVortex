@@ -14,9 +14,11 @@ These are hypotheses, not results. The reasoning and experiment order are in the
 venue plan is in [PUBLICATION_TARGETS.md](../PUBLICATION_TARGETS.md).
 
 1. Measure how module leakage and unseen image sources affect EL defect segmentation.
-2. Train a compact student with help from a larger teacher and unlabelled EL cells, using
+2. Show how thin and misaligned crack labels distort scores, and evaluate with a small
+   edge tolerance as well as strictly.
+3. Train a compact student with help from a larger teacher and unlabelled EL cells, using
    crack labels that tolerate small edge errors, to recover missed cracks.
-3. Report accuracy, speed and memory on this dataset and on MSPS.
+4. Report accuracy, speed and memory on this dataset and on MSPS.
 
 ### Related Work
 
@@ -32,6 +34,12 @@ Notes for the final text; read each paper in full before citing its results.
   [arXiv:2603.13337](https://arxiv.org/abs/2603.13337).
 - **MSPS dataset and lightweight model:** DACN and DACN-Lite 2026,
   [dataset page](https://github.com/wch313/MSPS-Dataset).
+- **Semi-supervised thin structures:** SemiCurv 2022,
+  [arXiv:2205.08706](https://arxiv.org/abs/2205.08706).
+- **Training on centre lines:** Skeleton Recall Loss 2024,
+  [arXiv:2404.03010](https://arxiv.org/abs/2404.03010).
+- **Label errors in thin crack detection:**
+  [IEEE conference paper 10208334](https://ieeexplore.ieee.org/document/10208334).
 - **Distillation for solar-cell classification:**
   [dual-teacher distillation, 2026](https://www.sciencedirect.com/science/article/pii/S0038092X2600811X).
 
@@ -569,9 +577,67 @@ Distance is measured with a square window.
   84-90% but recall is only 64-79%. Between 5 and 12 of the 34 cracked images have
   less than 10% of their crack pixels found.
 
-The models therefore mostly draw real cracks too thick, or miss them completely.
-Whether the labels are too thin or the predictions too wide has not been checked.
-Report tolerance-based crack metrics beside the strict ones.
+The models therefore mostly draw cracks wider than the labels, or miss them
+completely. The next two sections check the labels themselves.
+
+#### Crack label width
+
+[crack_label_width.py](analysis/crack_label_width.py) compared 3,927 cross-sections of
+straight, isolated cracks from 27 validation images, excluding the two misaligned
+masks described below. [Full results](analysis/crack_label_width/summary.json),
+[example crops](analysis/crack_label_width/examples.png).
+
+- **Labels are thinner than the visible dark line.** The median width is 2.5 px for
+  labels and 4 px for the dark line at half depth. Synthetic cracks 2, 3 and 4 px wide
+  measured 2, 3.5 and 4.5 px, so the method explains at most about 0.5 px of the gap.
+- **Predictions are closer to the image than to the labels:** median 3.5-5.5 px.
+- **The gap depends on the source:** 2 against 3 px for ARTS, 2 against 5 px for CFVS and
+  4 against 5 px for CSIR.
+- **Strict crack scores have a low ceiling.** A prediction covering every labelled crack
+  with just 1 extra pixel on each side would score an F1 of only 0.60.
+- **Many missed cracks are visible.** 74-81% of missed cross-sections have a clear dark
+  line, although in five of six runs they are fainter than the cracks that were found.
+
+Image blur may widen the dark line, so this does not prove the crack's physical width
+or that annotators made mistakes; they may have traced centre lines on purpose.
+
+| Model (72 validation images, seed 42) | Strict crack F1 | F1 with 2 px tolerance |
+|---|---:|---:|
+| Lite-MNV3-L, ImageNet | **0.458** | **0.824** |
+| U-Net++, scratch CE + Dice | 0.449 | 0.759 |
+| Lite-MNV3-S, ImageNet | 0.441 | 0.765 |
+| DeepLabV3+/MNV3-L, ImageNet | 0.385 | 0.767 |
+| DeepLabV3+/ResNet-34, ImageNet | 0.377 | 0.767 |
+
+Lite-MNV3-L leads either way. Lite-MNV3-S's strict lead over DeepLabV3+ disappears with
+tolerance, so it came from thinner outlines, not from finding more cracks. Tolerance
+favours thick predictions slightly, so report both.
+
+#### Misaligned label masks
+
+[label_alignment.py](analysis/label_alignment.py) compared the blank border of each
+image with the padding in its mask, and the largest mismatches were checked by eye.
+**Eight of 623 training and validation masks do not line up with their image**, six in
+training and two in validation ([figure](analysis/label_alignment/misaligned.png),
+[details](analysis/label_alignment/summary.json)). The six training masks also have 18
+augmented copies. Images without padding (268) could not be checked this way, and the
+held-out test split was not inspected.
+
+The two validation masks hold 7.5% of crack pixels and 60% of inactive pixels.
+Without them, using native masks mapped to EL-10:
+
+| Model | Defect mIoU, all 74 | Defect mIoU, 72 | Thin F1, all 74 | Thin F1, 72 |
+|---|---:|---:|---:|---:|
+| Lite-MNV3-S, ImageNet | 0.4212 | **0.4472** | 0.4441 | 0.4575 |
+| DeepLabV3+/ResNet-34, ImageNet | **0.4253** | 0.4436 | 0.4161 | 0.4246 |
+| Lite-MNV3-L, ImageNet | 0.3988 | 0.4190 | **0.4729** | **0.4866** |
+| U-Net++, scratch CE + Dice | 0.3714 | 0.4109 | 0.4691 | 0.4780 |
+| DeepLabV3+/MNV3-L, ImageNet | 0.3487 | 0.3952 | 0.4073 | 0.4174 |
+| DeepLabV3+/ResNet-34, scratch CE + Dice | 0.3964 | 0.3666 | 0.3494 | 0.3568 |
+
+Two images are enough to change the defect mIoU order, but not the thin F1 order. The
+dataset and split have not been changed. Decide how to handle these masks, and check
+the test masks for alignment, before any test evaluation. Report both versions.
 
 #### Planned seed confirmation
 

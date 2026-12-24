@@ -64,6 +64,11 @@ same check before work starts. The search was not exhaustive; repeat it before s
   same encoder, Lite-MNV3-L clearly beat DeepLabV3+ on cracks and gridlines, but not
   conclusively overall. Details are in the
   [paper](Segmentation_Lite/Paper.md#capacity-and-initialization-study).
+- **Crack labels are thinner than the visible cracks:** a median of 2.5 px against 4 px. A
+  prediction just 1 px too wide on each side could score at most 0.60 F1.
+- **Eight of 623 checked label masks do not line up with their image,** two of them in
+  validation. Those two alone change which model has the best defect mIoU. See the
+  [paper](Segmentation_Lite/Paper.md#misaligned-label-masks).
 - **Lite is smaller but not faster on our GPU:** 4.45 ms per image against 2.63 ms.
 - **Overall defect mIoU is unstable:** corrosion is in only 4 validation images. Use crack
   and gridline F1 as the main measure, and decide this before running the test set.
@@ -73,8 +78,8 @@ same check before work starts. The search was not exhaustive; repeat it before s
 **Working title:** *Leakage-Free, Label-Efficient Segmentation of Solar-Cell Defects with a
 Compact Network*
 
-1. **Fair evaluation.** Measure how much module leakage raises scores, and how far they
-   fall on an unseen source.
+1. **Fair evaluation, now the strongest part.** Measure how module leakage, thin crack
+   labels, misaligned masks and unseen sources change scores and model rankings.
 2. **Method.** A small student (under 5M parameters) learns from a large teacher and the
    unlabelled EL cells. The new part is **edge-tolerant crack training**: pixels beside a
    crack are treated as uncertain, so training focuses on finding missed cracks instead
@@ -84,17 +89,19 @@ Compact Network*
 This replaces an earlier idea, a filter that rejects whole false cracks. Our error review
 showed that isolated false cracks are rare, so such a filter would have little to remove.
 
-Edge-tolerant training is a hypothesis, not a result, and tolerance-based ideas exist for
-other thin structures. Search that literature before building it. If it does not beat
-simpler methods, contribution 1 and a careful failure analysis become the paper.
+Edge-tolerant training is a hypothesis, not a result, and is **not new by itself**.
+[Skeleton Recall Loss](https://arxiv.org/abs/2404.03010) already trains on crack centre
+lines, and [SemiCurv](https://arxiv.org/abs/2205.08706) already does semi-supervised
+learning for thin structures. Both must be baselines. If our version does not beat
+them, contribution 1 becomes the paper.
 
 ### Experiments, in order
 
 1. **Confirm the capacity results with three seeds,** including pretrained DeepLabV3+ and
    U-Net++ with CE + Dice. If Lite-MobileNetV3-L does not beat DeepLabV3+ with the same
    encoder over three seeds, drop the claim that Lite's architecture is better.
-2. **Check the crack labels.** Compare them with predictions to see whether labels are too
-   thin or predictions too wide.
+2. **Decide how to handle the misaligned masks,** then apply the same alignment check to
+   the test set before any test run. Checking labels does not involve model scores.
 3. **Measure leakage fairly.** Keep the test cells fixed. Train once with other cells from
    their modules and once without, using the same number of training cells. Comparing the
    official and grouped splits directly would also change the test images.
