@@ -262,10 +262,13 @@ python -m training.run train --model solar-unet --variant dynamic --init scratch
 
 These two CE runs compare the internal control and full architecture without changing
 the baseline objective. Test `--variant detail`, `context`, and `fixed` to isolate
-individual additions. `solar-unet` accepts `detail` and `context`; the separate
-`solar-vortex-lite` model accepts `plain`, `detail`, and `detail-context`. See the
+individual additions. `solar-unet` accepts `detail` and `context`; the
+`solar-vortex-lite`, `solar-vortex-lite-m`, `solar-vortex-lite-mnv3s` and
+`solar-vortex-lite-mnv3l` models accept `plain`, `detail`, and
+`detail-context`. The two MobileNetV3 Lite models and `deeplabv3plus-mnv3l`
+also accept `--init pretrained`. See the
 [Lite workspace](../Segmentation_Lite/SolarVortex_Lite/README.md) for its
-controlled detail-branch experiment.
+controlled experiments and planned capacity study.
 
 Optional `--loss ce-dice` is supported for every model. It adds CE and batch soft
 foreground Dice loss over GT-present classes; target 255 is masked in both. It is

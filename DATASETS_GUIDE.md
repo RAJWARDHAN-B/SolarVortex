@@ -79,6 +79,13 @@ Leakage Warnings)** — several EL benchmarks share source images.
     regularization) to train **SolarVortex-Lite** from a stronger teacher ensemble.
   - **Foundation model / VLM domain adaptation** (unsupervised visual representation
     alignment on real EL cell distributions).
+- **Already used in published work:** Torpey et al.
+  ([arXiv:2402.17611](https://arxiv.org/abs/2402.17611)) used 64,000 unlabelled EL images
+  and planned to release 22,000. Training on unlabelled EL images is not new by itself.
+- **Leakage risk:** these cells may come from the same modules as our labelled validation
+  and test cells. Remove those modules and near-duplicates before any training.
+- **Limited variety:** over 2,000 of the 2,573 modules came from one supplier, so the
+  images may not represent other factories.
 
 ### 2.3 MSPS — External Production-Line Segmentation Validation
 
@@ -95,6 +102,13 @@ Leakage Warnings)** — several EL benchmarks share source images.
     segmentation, 1,500 cells) eliminates the single-dataset criticism common in PV papers.
   - Testing zero-shot / few-shot fine-tuning transfer of models pretrained on
     `BenchmarkELimages` (or unlabelled EL) to an unseen factory camera and cell layout.
+- **Limits:** defects cover only about 0.05% of pixels, with a mean size of 128 pixels.
+  Labels are defect/no defect, so our classes must be merged before testing, and the
+  merging rule fixed in advance. Report results without and with MSPS fine-tuning
+  separately.
+- **Published reference:** the authors report 87.4% mIoU for DACN-Lite and 89.3% for DACN
+  ([dataset page](https://github.com/wch313/MSPS-Dataset)). They are not comparable with
+  our EL-10 defect mIoU, which covers different classes and data.
 
 ### 2.4 UCF-EL-Defect — Secondary Multi-Class EL Segmentation Benchmark
 
@@ -257,6 +271,11 @@ Documented in [`README.md`](./README.md) and [`Raj_Paper/solarvortexpaperv2.md`]
    - Always split by **physical module ID** (e.g., `SOURCE_MODULE` prefix), never randomly
      by cell filename. Cells from the same module share camera gain, illumination, wafer
      batch, and degradation history.
+   - **Measured leakage in the official `dataset_20221008` split:** 36 of 72 test cells and
+     26 of 70 validation cells come from modules also in training. No identical cells are
+     shared. Report official-split results separately.
+   - **Labelled cells by source prefix:** CSIR 231, ARTS 194, CFVS 187, BMRK 65, SDLE 18.
+     The three largest can each be held out to test on an unseen source.
 
 3. **No test-time leakage from pre-baked augmentations:**
    - In `BenchmarkELimages`, `flip_180_`, `mirror_180_`, and `rotate_180_` files belong

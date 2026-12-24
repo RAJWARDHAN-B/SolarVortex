@@ -109,9 +109,10 @@ Ignored checkpoints were not pulled here; preserve and back them up on the
 server. The new search uses a separate directory and will not overwrite this
 run.
 
-## Planned Optuna search
+## Optuna search
 
-The [server launcher](../../ServerTerminalRun/temp.txt) prepares a 48-hour
+The Optuna launcher, now preserved in commit `10b8bea`
+(`git show 10b8bea:ServerTerminalRun/temp.txt`), runs a 48-hour
 single-worker search of learning rate, focused CE weight and Dice weight.
 It ranks each trial's minimum-validation-CE checkpoint by the mean EL-10
 crack and gridline F1, with pruning of weaker trials. It trains only Lite,
@@ -124,8 +125,42 @@ The summary is updated after each trial in
 directory `Segmentation/results/optuna/lite-balanced-v1/` contains the SQLite
 database, full trial histories, source snapshots and checkpoints; back it up.
 If interrupted, first verify no study process is running, then use
-`bash ServerTerminalRun/temp.txt --resume`. Resume keeps the original
-deadline and refuses changed source, dataset, environment or protocol. A
+`bash ServerTerminalRun/temp.txt --resume` from commit `10b8bea`. Resume keeps
+the original deadline and refuses changed source, dataset, environment or
+protocol. The capacity-study commit changes hashed Python source, so do not
+pull it on the server until `summary.json` reports `"status": "stopped"`. A
 crashed trial is marked failed and kept; it is not resumed mid-epoch.
 See the [paper](../Paper.md#planned-balanced-optuna-search) for the protocol
 and limitations.
+
+## Planned capacity study
+
+The original Lite has 135,155 parameters, about 0.6% of
+DeepLabV3+/ResNet-34. Three larger candidates in
+[solar_vortex_lite_v2.py](../../Segmentation/models/custom/solar_vortex_lite_v2.py)
+keep its detail branch and context module:
+
+| Runner name | Encoder | Parameters (detail + context) |
+|---|---|---:|
+| `solar-vortex-lite-m` | GroupNorm inverted residual, scratch only | 1,110,002 |
+| `solar-vortex-lite-mnv3s` | MobileNetV3-Small, scratch or ImageNet | 1,222,634 |
+| `solar-vortex-lite-mnv3l` | MobileNetV3-Large, scratch or ImageNet | 3,350,906 |
+
+The [server launcher](../../ServerTerminalRun/temp.txt) trains these and
+DeepLabV3+ with MobileNetV3-Large and ResNet-34 controls, from scratch and
+with ImageNet weights where available: nine runs using the focused-loss
+recipe unchanged. It refuses to start until the Optuna summary reports
+`stopped`, unless `--allow-unfinished-optuna` is given deliberately. It
+checks the dataset, environment, original-Lite and loss reproducibility,
+tests and CUDA smoke tests before training. Expect about 15-25 minutes per
+run.
+
+Each completed run is evaluated on validation and archived to
+`results/lite-capacity-focus-b8-seed42/<model>-<initialization>/` with six
+qualitative panels. `comparison.csv` there compares EL-10 defect mIoU with
+the focused Lite and CE + Dice baselines, plus preliminary batch-1 FP32 GPU
+latency. Rerunning the launcher skips archived runs and resumes interrupted
+ones from `last.pt`. A pretrained run is skipped, not substituted, if its
+weights cannot be downloaded. No held-out test evaluation is run. See the
+[paper](../Paper.md#planned-capacity-and-initialization-study) for the
+protocol.

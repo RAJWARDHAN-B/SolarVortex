@@ -21,7 +21,7 @@ from evaluation.metrics import confusion_matrix, summarize_confusion
 from evaluation.reporting import plot_history, save_evaluation, save_prediction, write_csv, write_json
 from training.data import audit_datasets, load_datasets, prepare_manifest
 from training.losses import SegmentationObjective
-from training.models import MODEL_NAMES, build_model
+from training.models import LITE_MODELS, LITE_VARIANTS, MOBILENET_CHECKPOINTS, MODEL_NAMES, build_model, initialization_source
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -240,8 +240,8 @@ def train(args, epoch_callback=None):
             "weight_decay": 0.01, "data_root": str(root), "num_classes": NUM_CLASSES,
             "class_names": list(CLASS_NAMES), "ignore_index": 255,
             "split_sample_list_sha256": manifest["sample_list_sha256"], "checkpoint_selection": "minimum validation cross-entropy",
-            "input": "PIL grayscale, float32 /255; no resizing; SegFormer ImageNet RGB normalization; pretrained ResNet grayscale (x-0.449)/0.226",
-            "initialization_source": ("random" if args.initialization == "scratch" else "nvidia/segformer-b0-finetuned-ade-512-512" if args.model == "segformer-b0" else "ImageNet ResNet-34; SMP/timm default pretrained weights"),
+            "input": "PIL grayscale, float32 /255; no resizing; SegFormer ImageNet RGB normalization; pretrained ResNet/MobileNetV3 encoders grayscale (x-0.449)/0.226; Lite detail branches use unnormalized pixels",
+            "initialization_source": initialization_source(args.model, args.initialization),
         }
         if args.loss == "ce-dice-focus":
             config["focus_extra"] = args.focus_extra
@@ -408,20 +408,22 @@ def main(argv=None, default_model=None, epoch_callback=None):
     parser.add_argument("--figures", type=int, default=12, help="Number of qualitative image panels; all indexed predictions are saved")
     args = parser.parse_args(argv)
     if args.variant is None:
-        args.variant = "plain" if args.model == "solar-vortex-lite" else "dynamic"
+        args.variant = "plain" if args.model in LITE_MODELS else "dynamic"
     if args.workers < 0 or args.figures < 0 or (args.batch_size is not None and args.batch_size <= 0) or (args.epochs is not None and args.epochs <= 0):
         parser.error("Workers/figures must be nonnegative; batch size and epochs must be positive")
     if not math.isfinite(args.focus_extra) or args.focus_extra < 0 or not math.isfinite(args.dice_weight) or args.dice_weight < 0:
         parser.error("Loss weights must be finite and nonnegative")
     if args.loss != "ce-dice-focus" and (args.focus_extra != 3.0 or args.dice_weight != 1.0):
         parser.error("Custom loss weights require --loss ce-dice-focus")
-    if args.action in ("train", "smoke") and not args.resume and args.model == "solar-vortex-lite":
-        if args.initialization != "scratch" or args.variant not in ("plain", "detail", "detail-context"):
-            parser.error("solar-vortex-lite supports scratch initialization and plain/detail/detail-context variants only")
-    if args.action in ("train", "smoke") and not args.resume and args.variant == "detail-context" and args.model != "solar-vortex-lite":
-        parser.error("detail-context requires --model solar-vortex-lite")
-    if args.action in ("train", "smoke") and not args.resume and args.model not in ("solar-unet", "solar-vortex-lite") and args.variant in ("detail", "context"):
-        parser.error("detail/context variants require --model solar-unet or solar-vortex-lite")
+    if args.action in ("train", "smoke") and not args.resume and args.model in LITE_MODELS:
+        if args.initialization != "scratch" and args.model not in MOBILENET_CHECKPOINTS:
+            parser.error(f"{args.model} supports scratch initialization only")
+        if args.variant not in LITE_VARIANTS:
+            parser.error(f"{args.model} supports plain/detail/detail-context variants only")
+    if args.action in ("train", "smoke") and not args.resume and args.variant == "detail-context" and args.model not in LITE_MODELS:
+        parser.error("detail-context requires a SolarVortex Lite model")
+    if args.action in ("train", "smoke") and not args.resume and args.model not in ("solar-unet", *LITE_MODELS) and args.variant in ("detail", "context"):
+        parser.error("detail/context variants require --model solar-unet or a SolarVortex Lite model")
     if args.action == "cleanup":
         return cleanup_legacy(args.output_root)
     if args.action == "smoke":

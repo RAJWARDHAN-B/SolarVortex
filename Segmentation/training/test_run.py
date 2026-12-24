@@ -210,6 +210,37 @@ class PipelineTests(unittest.TestCase):
         finally:
             torch.set_num_threads(previous_threads)
 
+    def test_lite_m_focus_training_and_validation_reload(self):
+        arguments = self.arguments("lite-m-integration")
+        arguments[arguments.index("--model") + 1] = "solar-vortex-lite-m"
+        previous_threads = torch.get_num_threads()
+        torch.set_num_threads(2)
+        try:
+            run_dir = main([*arguments, "--variant", "detail-context", "--loss", "ce-dice-focus"])
+            config = json.loads((run_dir / "config.json").read_text())
+            self.assertEqual((config["architecture_version"], config["initialization_source"]), ("solar-vortex-lite-m", "random"))
+            self.assertTrue((run_dir / "source/models/custom/solar_vortex_lite_v2.py").is_file())
+            evaluation = main(["evaluate", "--run-dir", str(run_dir), "--eval-split", "val", "--workers", "0", "--device", "cpu", "--figures", "0"])
+            self.assertEqual(json.loads((evaluation / "metrics.json").read_text())["epoch"], 1)
+        finally:
+            torch.set_num_threads(previous_threads)
+        rejected = self.arguments("lite-m-pretrained")
+        rejected[rejected.index("--model") + 1] = "solar-vortex-lite-m"
+        with patch("sys.stderr"), self.assertRaises(SystemExit):
+            main([*rejected, "--init", "pretrained"])
+
+    @patch("training.run.build_model", side_effect=tiny_model)
+    def test_mobilenet_lite_pretrained_cli_records_weight_source(self, factory):
+        arguments = self.arguments("mnv3l-pretrained")
+        arguments[arguments.index("--model") + 1] = "solar-vortex-lite-mnv3l"
+        run_dir = main([*arguments, "--init", "pretrained", "--variant", "detail-context", "--loss", "ce-dice-focus"])
+        config = json.loads((run_dir / "config.json").read_text())
+        self.assertEqual(config["initialization_source"], "ImageNet-1k timm mobilenetv3_large_100.ra_in1k")
+        self.assertEqual(factory.call_args.args, ("solar-vortex-lite-mnv3l", "pretrained", "detail-context"))
+        self.assertTrue(factory.call_args.kwargs["load_pretrained"])
+        main(["evaluate", "--run-dir", str(run_dir), "--eval-split", "val", "--workers", "0", "--device", "cpu", "--figures", "0"])
+        self.assertFalse(factory.call_args.kwargs["load_pretrained"])
+
     @patch("training.run.build_model", side_effect=tiny_model)
     def test_focus_loss_training_resume_and_validation(self, factory):
         for split in ("train", "val", "test"):

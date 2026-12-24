@@ -1,49 +1,140 @@
 #!/usr/bin/env bash
 
-# Run in a persistent server terminal: bash ServerTerminalRun/temp.txt [--resume]
+# Run ONLY after the Optuna study has stopped, inside tmux: bash ServerTerminalRun/temp.txt
+# Capacity study: larger scratch and ImageNet-initialized Lite candidates against same-recipe DeepLabV3+ controls.
+# Validation only; no held-out test evaluation. Safe to rerun: archived runs are skipped,
+# interrupted runs resume from checkpoints/last.pt and finished runs are only evaluated and archived.
+# The previous Optuna launcher is preserved in Git: git show 10b8bea:ServerTerminalRun/temp.txt
 set -Eeuo pipefail
+export LC_COLLATE=C
 
-if [ "$#" -gt 1 ] || { [ "$#" -eq 1 ] && [ "$1" != "--resume" ]; }; then
-    echo "Usage: bash ServerTerminalRun/temp.txt [--resume]" >&2
+if [ "$#" -gt 1 ] || { [ "$#" -eq 1 ] && [ "$1" != "--allow-unfinished-optuna" ]; }; then
+    echo "Usage: bash ServerTerminalRun/temp.txt [--allow-unfinished-optuna]" >&2
     exit 2
 fi
+allow_unfinished_optuna="${1:-}"
 
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 repo_root="$(git -C "$script_dir" rev-parse --show-toplevel)"
 lock_dir="$script_dir/.solar-vortex-lite.lock"
-study_dir="$repo_root/Segmentation/results/optuna/lite-balanced-v1"
-export_dir="$repo_root/Segmentation_Lite/SolarVortex_Lite/results/lite-optuna-balanced-v1"
-baseline="$repo_root/Segmentation/results/runs/solar-vortex-lite/lite-detail-context-focus-cedice-b8-seed42"
+archive_root="$repo_root/Segmentation_Lite/SolarVortex_Lite/results/lite-capacity-focus-b8-seed42"
+# model:initialization:variant in priority order. Lite-MNV3-L and DeepLabV3+/MNV3-L share one ImageNet encoder.
+runs=(
+    "solar-vortex-lite-mnv3l:pretrained:detail-context"
+    "deeplabv3plus-mnv3l:pretrained:dynamic"
+    "solar-vortex-lite-mnv3l:scratch:detail-context"
+    "deeplabv3plus-mnv3l:scratch:dynamic"
+    "solar-vortex-lite-m:scratch:detail-context"
+    "solar-vortex-lite-mnv3s:pretrained:detail-context"
+    "solar-vortex-lite-mnv3s:scratch:detail-context"
+    "deeplabv3plus:scratch:dynamic"
+    "deeplabv3plus:pretrained:dynamic"
+)
 
 if ! mkdir "$lock_dir"; then
-    echo "ERROR: Another Lite process may be running: $lock_dir" >&2
+    echo "ERROR: Another Lite process (possibly the Optuna study) may be running: $lock_dir" >&2
     echo "If a previous process was killed, verify it is stopped before removing the empty lock directory." >&2
     exit 1
 fi
 trap 'rmdir "$lock_dir" || echo "ERROR: Could not remove $lock_dir" >&2' EXIT
-log="$(mktemp "$script_dir/solar-vortex-lite-optuna.log.XXXXXXXX")"
+log="$(mktemp "$script_dir/solar-vortex-lite-capacity.log.XXXXXXXX")"
 echo "Live output will also be saved to: $log"
 
-run_study() {
-    local conda_executable file
-    local resume_args=()
-    if [ "$#" -eq 1 ]; then
-        resume_args=(--resume)
-        if [ ! -f "$study_dir/protocol.json" ] || [ ! -f "$study_dir/study.sqlite3" ]; then
-            echo "ERROR: Missing saved protocol or database; nothing was resumed." >&2
-            return 1
+py() {
+    "$conda_executable" run --no-capture-output -n raj python -u "$@"
+}
+
+run_one() {
+    local model="$1" initialization="$2" variant="$3"
+    local name="capacity-$initialization-focus-b8-seed42"
+    local run_dir="$PWD/results/runs/$model/$name"
+    local destination="$archive_root/$model-$initialization"
+    local state="" report file aside count
+    local reports=()
+    echo
+    echo "===== $model | $initialization | $variant | $(date -Iseconds) ====="
+    if [ -e "$destination" ]; then
+        echo "Already archived; skipping: $destination"
+        return 0
+    fi
+    if [ -f "$run_dir/status.json" ]; then
+        state="$(py -c 'import json, sys; print(json.load(open(sys.argv[1]))["state"])' "$run_dir/status.json")"
+    fi
+    if [ "$state" = "completed" ]; then
+        echo "Training already completed: $run_dir"
+    elif [ -f "$run_dir/checkpoints/last.pt" ]; then
+        echo "Resuming interrupted run (state: ${state:-unknown}) from $run_dir/checkpoints/last.pt"
+        py -m training.run train --resume "$run_dir/checkpoints/last.pt" --device cuda
+    else
+        if [ -e "$run_dir" ]; then
+            aside="$run_dir.incomplete-$(date +%Y%m%dT%H%M%S)"
+            echo "WARNING: $run_dir has no checkpoint; keeping it as $aside and starting again"
+            mv "$run_dir" "$aside"
         fi
-    elif [ -e "$study_dir" ] || [ -e "$export_dir" ]; then
-        echo "ERROR: Study or export already exists; nothing will be overwritten." >&2
-        echo "If no study process is running and it was interrupted, use: bash ServerTerminalRun/temp.txt --resume" >&2
+        py -m training.run train --model "$model" --init "$initialization" --variant "$variant" \
+            --loss ce-dice-focus --focus-extra 3 --dice-weight 1 --split module_grouped --split-seed 42 --seed 42 \
+            --epochs 50 --batch-size 8 --learning-rate 0.0001 --device cuda --run-name "$name"
+    fi
+
+    shopt -s nullglob
+    reports=("$run_dir"/evaluation/val-*/palette.json)
+    shopt -u nullglob
+    if [ "${#reports[@]}" -eq 0 ]; then
+        echo "[Evaluating the selected checkpoint on validation]"
+        py -m training.run evaluate --run-dir "$run_dir" --eval-split val --batch-size 8 --device cuda --figures 20
+        shopt -s nullglob
+        reports=("$run_dir"/evaluation/val-*/palette.json)
+        shopt -u nullglob
+    fi
+    if [ "${#reports[@]}" -ne 1 ]; then
+        echo "ERROR: Expected exactly one complete validation report in $run_dir/evaluation; found ${#reports[@]}." >&2
         return 1
     fi
-    echo "SolarVortex Lite Optuna balanced validation-only study"
+    report="$(dirname "${reports[0]}")"
+
+    # The partial folder holds copies only; the full run stays in $run_dir.
+    rm -rf "$destination.partial"
+    mkdir -p "$destination.partial/validation/qualitative"
+    for file in config.json splits.json dataset_audit.json environment.json model_stats.json \
+        status.json history.csv best_validation.json; do
+        cp "$run_dir/$file" "$destination.partial/$file"
+    done
+    shopt -s nullglob
+    for file in "$run_dir"/resume_environment_*.json; do
+        cp "$file" "$destination.partial/"
+    done
+    count=0
+    for file in "$report"/qualitative/*.png; do
+        if [ "$count" -ge 6 ]; then
+            break
+        fi
+        cp "$file" "$destination.partial/validation/qualitative/"
+        count=$((count + 1))
+    done
+    shopt -u nullglob
+    cp -R "$run_dir/source" "$run_dir/plots" "$destination.partial/"
+    for file in "$report"/*; do
+        case "$(basename "$file")" in
+            predictions|qualitative) ;;
+            *) cp -R "$file" "$destination.partial/validation/" ;;
+        esac
+    done
+    mv "$destination.partial" "$destination"
+    echo "Archived: $destination"
+}
+
+run_capacity() {
+    local conda_executable file spec model initialization variant
+    local available_file
+    local skipped=()
+    echo "SolarVortex Lite capacity and initialization study"
     echo "Started: $(date -Iseconds)"
-    echo "Repository commit: $(git -C "$repo_root" rev-parse HEAD)"
-    echo "48-hour wall-clock budget starts after these checks; a trial already running may finish after the deadline."
-    echo "No baseline retraining or held-out test evaluation. Keep the full study and checkpoints backed up."
+    echo "Repository commit: $(git -C "$repo_root" log -1 --format='%H %s')"
+    echo "Nine validation-only runs with the focused recipe: CE + Dice + 3x focus CE, 50 epochs, batch size 8,"
+    echo "learning rate 1e-4, seed 42, grouped split seed 42. Expect roughly 15-25 minutes per run."
+    echo "No held-out test evaluation and no repeat of the existing CE + Dice baseline runs."
     df -h "$repo_root"
+    nvidia-smi || echo "WARNING: nvidia-smi failed"
 
     if conda_executable="$(command -v conda)"; then
         :
@@ -55,36 +146,56 @@ run_study() {
         echo "ERROR: conda was not found." >&2
         return 1
     fi
-    if ! "$conda_executable" run --no-capture-output -n raj python -c \
-        'import optuna; from packaging.version import Version; assert Version("3.6") <= Version(optuna.__version__) < Version("5"), optuna.__version__; print("Optuna", optuna.__version__)'; then
-        echo "ERROR: Optuna 3.6 to <5 is required in the raj environment." >&2
-        echo "Install it, then rerun: conda run -n raj python -m pip install 'optuna>=3.6.0,<5'" >&2
-        return 1
-    fi
     cd "$repo_root/Segmentation"
-    for file in training/data.py training/models.py datasets/data_loader.py \
-        datasets/module_split.py datasets/el_classes.py evaluation/metrics.py evaluation/reporting.py \
-        models/custom/solar_unet.py models/custom/solar_vortex_lite.py; do
-        if ! cmp -s "$file" "$baseline/source/$file"; then
+
+    if [ "$allow_unfinished_optuna" != "--allow-unfinished-optuna" ]; then
+        echo "[Checking that the Optuna study has stopped]"
+        py - <<'PY'
+import json
+from pathlib import Path
+
+path = Path("../Segmentation_Lite/SolarVortex_Lite/results/lite-optuna-balanced-v1/summary.json")
+if not path.is_file():
+    raise SystemExit(f"ERROR: Optuna summary not found: {path}")
+summary = json.loads(path.read_text())
+if summary.get("status") != "stopped":
+    raise SystemExit(
+        f"ERROR: Optuna status is {summary.get('status')!r}, not 'stopped'. Let it finish first. "
+        "Only if you deliberately abandon it, rerun with --allow-unfinished-optuna."
+    )
+print(f"Optuna study stopped ({summary.get('stop_reason')}).", flush=True)
+PY
+    else
+        echo "WARNING: Skipping the Optuna completion check by request."
+    fi
+
+    focused="results/runs/solar-vortex-lite/lite-detail-context-focus-cedice-b8-seed42"
+    for file in training/data.py datasets/data_loader.py datasets/module_split.py datasets/el_classes.py \
+        evaluation/metrics.py evaluation/reporting.py models/custom/solar_unet.py models/custom/solar_vortex_lite.py; do
+        if ! cmp -s "$file" "$focused/source/$file"; then
             echo "ERROR: Shared source differs from the focused Lite run: $file" >&2
             return 1
         fi
     done
-    echo "[Checking focused-run dataset, split, packages, GPU and existing objective]"
-    "$conda_executable" run --no-capture-output -n raj python -u - <<'PY'
+
+    echo "[Checking dataset, split, packages, GPU, disk, original Lite and focused objective]"
+    py - <<'PY'
 import importlib.metadata
 import importlib.util
 import json
 from pathlib import Path
+import shutil
+
 import torch
 from training.data import audit_datasets, load_datasets, prepare_manifest
 from training.losses import SegmentationObjective
+from training.models import build_model
 
-baseline = Path("results/runs/solar-vortex-lite/lite-detail-context-focus-cedice-b8-seed42")
-config = json.loads((baseline / "config.json").read_text())
-old_audit = json.loads((baseline / "dataset_audit.json").read_text())
-old_env = json.loads((baseline / "environment.json").read_text())
-status = json.loads((baseline / "status.json").read_text())
+focused = Path("results/runs/solar-vortex-lite/lite-detail-context-focus-cedice-b8-seed42")
+config = json.loads((focused / "config.json").read_text())
+old_audit = json.loads((focused / "dataset_audit.json").read_text())
+old_env = json.loads((focused / "environment.json").read_text())
+status = json.loads((focused / "status.json").read_text())
 root = Path("data/BenchmarkELimages/dataset_20221008")
 manifest = prepare_manifest(root, "module_grouped", 42)
 audit = audit_datasets(load_datasets(root, manifest))
@@ -106,31 +217,192 @@ for package, recorded in old_env["packages"].items():
         raise SystemExit(f"ERROR: {package} differs from the focused run")
 if old_env["cuda_runtime"] != torch.version.cuda or old_env["gpu"] != torch.cuda.get_device_name(0):
     raise SystemExit("ERROR: CUDA runtime or GPU differs from the focused run")
-spec = importlib.util.spec_from_file_location("previous_losses", baseline / "source/training/losses.py")
-if spec is None or spec.loader is None:
-    raise SystemExit("ERROR: Cannot load the saved loss source")
-old_losses = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(old_losses)
+free_gib = shutil.disk_usage(".").free / 2**30
+if free_gib < 10:
+    raise SystemExit(f"ERROR: Only {free_gib:.1f} GiB free; keep at least 10 GiB for nine runs")
+
+def load_saved(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    if spec is None or spec.loader is None:
+        raise SystemExit(f"ERROR: Cannot load saved source {path}")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+old_models = load_saved("focused_models", focused / "source/training/models.py")
+for variant in ("plain", "detail", "detail-context"):
+    torch.manual_seed(1)
+    original = old_models.build_model("solar-vortex-lite", "scratch", variant).eval()
+    torch.manual_seed(1)
+    current = build_model("solar-vortex-lite", "scratch", variant).eval()
+    original_state, current_state = original.state_dict(), current.state_dict()
+    if list(original_state) != list(current_state):
+        raise SystemExit(f"ERROR: Original Lite {variant} parameters changed")
+    for key, value in original_state.items():
+        torch.testing.assert_close(current_state[key], value, rtol=0, atol=0)
+    images = torch.rand(1, 1, 65, 97)
+    torch.testing.assert_close(current(images), original(images), rtol=0, atol=0)
+old_losses = load_saved("focused_losses", focused / "source/training/losses.py")
 logits = torch.randn(1, 29, 2, 3)
 target = torch.tensor([[[0, 10, 14], [15, 23, 255]]])
 for name in ("ce", "ce-dice", "ce-dice-focus"):
     torch.testing.assert_close(SegmentationObjective(name)(logits, target),
                                old_losses.SegmentationObjective(name)(logits, target), rtol=0, atol=0)
-print("Dataset, software, GPU and existing objectives verified.", flush=True)
+print("Dataset, software, GPU, disk, original Lite and focused objective verified.", flush=True)
 print("CUDA operation:", (torch.ones(2, 2, device="cuda") @ torch.ones(2, 2, device="cuda")).cpu(), flush=True)
 PY
+
+    echo "[Downloading and checking ImageNet weights; failures skip only the affected pretrained runs]"
+    available_file="$(mktemp)"
+    py - "$available_file" <<'PY'
+import sys
+
+import torch
+from training.models import build_model
+
+candidates = {"solar-vortex-lite-mnv3l": "detail-context", "deeplabv3plus-mnv3l": "dynamic",
+              "solar-vortex-lite-mnv3s": "detail-context", "deeplabv3plus": "dynamic"}
+models = {}
+for name, variant in candidates.items():
+    try:
+        models[name] = build_model(name, "pretrained", variant)
+        print(f"Pretrained weights loaded: {name}", flush=True)
+    except Exception as error:
+        print(f"WARNING: Pretrained weights unavailable for {name}; its pretrained run will be skipped: {error!r}", flush=True)
+if "solar-vortex-lite-mnv3l" in models and "deeplabv3plus-mnv3l" in models:
+    lite = models["solar-vortex-lite-mnv3l"].encoder.network.state_dict()
+    control = models["deeplabv3plus-mnv3l"].network.encoder.model.state_dict()
+    if lite.keys() != control.keys() or any(not torch.equal(lite[key], control[key]) for key in lite):
+        raise SystemExit("ERROR: Lite-MNV3-L and DeepLabV3+/MNV3-L did not load identical ImageNet encoders")
+    print(f"Lite-MNV3-L and DeepLabV3+/MNV3-L share identical ImageNet encoder tensors ({len(lite)}).", flush=True)
+with open(sys.argv[1], "w") as stream:
+    stream.write("".join(f"{name}\n" for name in models))
+PY
+
     echo "[Running tests]"
-    "$conda_executable" run --no-capture-output -n raj \
-        python -u -m unittest evaluation.test_metrics training.test_run training.test_models training.test_optuna_lite -v
-    echo "[Batch-size-8 GPU smoke test]"
-    "$conda_executable" run --no-capture-output -n raj \
-        python -u -m training.run smoke --model solar-vortex-lite --variant detail-context --init scratch --loss ce-dice-focus \
-        --focus-extra 3 --dice-weight 1 --split module_grouped --split-seed 42 --seed 42 --batch-size 8 --device cuda
-    echo "[Starting or resuming Optuna]"
-    "$conda_executable" run --no-capture-output -n raj python -u -m training.optuna_lite "${resume_args[@]}"
-    echo "Study stopped; inspect its stop reason and results: $export_dir/summary.json"
-    echo "Back up the full study, database and checkpoints: $study_dir"
-    echo "Review output for sensitive paths before sharing the log and compact summary."
+    py -m unittest evaluation.test_metrics training.test_run training.test_models training.test_optuna_lite -v
+
+    echo "[Batch-size-8 GPU smoke tests]"
+    for spec in "${runs[@]}"; do
+        IFS=: read -r model initialization variant <<< "$spec"
+        if [ -e "$archive_root/$model-$initialization" ]; then
+            continue
+        fi
+        if [ "$initialization" = "pretrained" ] && ! grep -qx "$model" "$available_file"; then
+            continue
+        fi
+        py -m training.run smoke --model "$model" --init "$initialization" --variant "$variant" --loss ce-dice-focus \
+            --focus-extra 3 --dice-weight 1 --split module_grouped --split-seed 42 --seed 42 --batch-size 8 --device cuda
+    done
+
+    echo "[Training, validating and archiving]"
+    for spec in "${runs[@]}"; do
+        IFS=: read -r model initialization variant <<< "$spec"
+        if [ "$initialization" = "pretrained" ] && [ ! -e "$archive_root/$model-$initialization" ] \
+            && ! grep -qx "$model" "$available_file"; then
+            echo "SKIPPED (no pretrained weights): $model $initialization"
+            skipped+=("$model-$initialization")
+            continue
+        fi
+        run_one "$model" "$initialization" "$variant"
+    done
+    rm -f "$available_file"
+
+    echo
+    echo "[Comparison against the focused Lite and CE + Dice baselines; also measuring batch-1 GPU latency]"
+    py - <<'PY'
+import csv
+import json
+from pathlib import Path
+import statistics
+import time
+
+import torch
+from training.models import build_model
+
+results = Path("../Segmentation_Lite/SolarVortex_Lite/results")
+capacity = results / "lite-capacity-focus-b8-seed42"
+capacity.mkdir(parents=True, exist_ok=True)
+baselines = Path("../Segmentation_Lite/baselines/results/lite-explore-cedice-b8-seed42")
+entries = [("reference", "solar-vortex-lite focus", results / "lite-detail-context-focus-cedice-b8-seed42",
+            results / "lite-detail-context-focus-cedice-b8-seed42/validation/metrics.json")]
+for name in ("deeplabv3plus", "unet-resnet34", "segformer-b0"):
+    reports = sorted((baselines / name).glob("validation-val-*/metrics.json"))
+    if len(reports) != 1:
+        raise SystemExit(f"ERROR: Expected one validation report for baseline {name}")
+    entries.append(("reference", f"{name} CE+Dice", baselines / name, reports[0]))
+for directory in sorted(path for path in capacity.iterdir() if (path / "validation/metrics.json").is_file()):
+    entries.append(("capacity", directory.name, directory, directory / "validation/metrics.json"))
+
+def latency(config):
+    model = build_model(config["model"], config["initialization"], config["variant"], load_pretrained=False).cuda().eval()
+    images = torch.rand(1, 1, 512, 512, device="cuda")
+    torch.cuda.empty_cache()
+    torch.cuda.reset_peak_memory_stats()
+    timings = []
+    with torch.inference_mode():
+        for _ in range(20):
+            model(images)
+        torch.cuda.synchronize()
+        for _ in range(100):
+            start = time.perf_counter()
+            model(images)
+            torch.cuda.synchronize()
+            timings.append(time.perf_counter() - start)
+    peak = torch.cuda.max_memory_allocated() / 2**20
+    del model
+    return statistics.median(timings) * 1000, peak
+
+rows = []
+for group, label, directory, metrics_path in entries:
+    metrics = json.loads(metrics_path.read_text())
+    config = json.loads((directory / "config.json").read_text())
+    with (directory / "history.csv").open() as stream:
+        history = list(csv.DictReader(stream))
+    classes = {entry["name"]: entry for entry in metrics["el10"]["per_class"]}
+    milliseconds, peak = latency(config)
+    row = {
+        "group": group, "run": label, "model": config["model"], "initialization": config["initialization"],
+        "variant": config["variant"], "loss": config["loss"],
+        "parameters": json.loads((directory / "model_stats.json").read_text())["parameters"],
+        "batch1_fp32_ms": round(milliseconds, 2), "batch1_peak_mib": round(peak, 1),
+        "train_seconds_per_epoch": round(statistics.mean(float(item["train_seconds"]) for item in history), 1),
+        "best_epoch": metrics["epoch"], "val_ce": metrics["cross_entropy"],
+        "el29_miou": metrics["el29"]["macro_iou"], "el10_miou": metrics["el10"]["macro_iou"],
+        "el10_defect_miou": metrics["el10"]["defect_macro_iou"],
+    }
+    for name in ("crack", "gridline"):
+        for key in ("dice", "precision", "recall"):
+            row[f"{name}_{'f1' if key == 'dice' else key}"] = classes[name][key]
+    rows.append(row)
+
+rows.sort(key=lambda row: -row["el10_defect_miou"])
+with (capacity / "comparison.csv").open("w", newline="") as stream:
+    writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
+    writer.writeheader()
+    writer.writerows(rows)
+
+def number(value, digits=4):
+    return "n/a" if value is None else f"{value:.{digits}f}"
+
+print(f"{'set':4s} {'run':34s} {'params':>11s} {'ms':>7s} {'ep':>3s} {'valCE':>7s} {'EL10def':>8s} {'EL10':>7s} "
+      f"{'crackF1':>8s} {'crackP':>7s} {'crackR':>7s} {'gridF1':>7s} {'gridP':>7s} {'gridR':>7s}")
+for row in rows:
+    print(f"{'new' if row['group'] == 'capacity' else 'ref':4s} {row['run']:34s} {row['parameters']:>11,} "
+          f"{row['batch1_fp32_ms']:>7.2f} {row['best_epoch']:>3d} "
+          f"{number(row['val_ce']):>7s} {number(row['el10_defect_miou']):>8s} {number(row['el10_miou']):>7s} "
+          f"{number(row['crack_f1']):>8s} {number(row['crack_precision']):>7s} {number(row['crack_recall']):>7s} "
+          f"{number(row['gridline_f1']):>7s} {number(row['gridline_precision']):>7s} {number(row['gridline_recall']):>7s}")
+print("Validation only, one seed. Latency: batch 1, FP32, 512x512, median of 100 after 20 warm-up passes.", flush=True)
+print(f"Saved: {capacity / 'comparison.csv'}", flush=True)
+PY
+    if [ "${#skipped[@]}" -gt 0 ]; then
+        echo "WARNING: Skipped because ImageNet weights could not be downloaded: ${skipped[*]}"
+        echo "Fix internet or Hugging Face access on the server, then rerun this script to add them."
+    fi
+    echo "COMPLETE: $(date -Iseconds). Compact archives: $archive_root"
+    echo "Back up the full server runs, including ignored checkpoints: $repo_root/Segmentation/results/runs"
+    echo "Commit and push the log, archives and the Optuna export; do not delete any run directory."
 }
 
-run_study "$@" 2>&1 | tee "$log"
+run_capacity 2>&1 | tee "$log"

@@ -23,11 +23,90 @@ For full details, verified URLs, class counts, overlap warnings, and download in
 for every public and internal dataset referenced below, see
 [`DATASETS_GUIDE.md`](./DATASETS_GUIDE.md).
 
+For venues, deadlines and the submission schedule, see
+[`PUBLICATION_TARGETS.md`](./PUBLICATION_TARGETS.md).
+
+---
+
+## Revised direction (December 2026)
+
+A literature check on 24 December 2026 showed that the original Paper 1 idea, a small
+network with a detail branch and strip context, is not novel enough alone. This section
+**replaces Paper 1's novelty claims below**. The other papers are unchanged, but need the
+same check before work starts. The search was not exhaustive; repeat it before submission.
+
+### What already exists
+
+| Work | What it did | What it means for us |
+|---|---|---|
+| [Pratt et al. 2023](https://www.sciencedirect.com/science/article/pii/S2772941923000017) | Created our dataset; benchmarked U-Net, PSPNet and DeepLabV3+ | Another supervised benchmark is not new |
+| [Torpey et al. 2024](https://arxiv.org/abs/2402.17611) | On an earlier version of this dataset, compared ImageNet, COCO, self-supervised and semi-supervised training | Using unlabelled EL images is not new. CCT had the best mIoU (0.550). U2PL, which uses pseudo-labels, did worse than random initialisation (0.448). |
+| [PV-S3, 2025](https://arxiv.org/abs/2404.13693) | Mean-teacher semi-supervised segmentation with DeepLabV3+/ResNet-50 on UCF-EL and data related to ours | **Closest method. Must be a baseline.** |
+| [MultiSolSegment, 2026](https://arxiv.org/abs/2603.13337) | Lets cracks and busbars overlap by predicting several labels per pixel | Separating cracks from busbars is not new |
+| [DACN and DACN-Lite, 2026](https://github.com/wch313/MSPS-Dataset) | Segmentation on MSPS, with a lightweight version | "First lightweight EL segmentation model" would be false |
+| [Distillation for solar cells, 2026](https://www.sciencedirect.com/science/article/pii/S0038092X2600811X) | Trained small **classifiers** from large teachers | Distillation alone is not new |
+
+### Our own evidence
+
+- **The official split leaks modules.** 36 of its 72 test cells (50%) and 26 of 70
+  validation cells come from modules also used in training. No identical cells are shared.
+  Scores on that split may therefore be optimistic; the size of the effect is not measured.
+- **The labelled cells come from five sources:** CSIR 231, ARTS 194, CFVS 187, BMRK 65 and
+  SDLE 18. We can train on some and test on an unseen one without new data.
+- **False cracks are mostly on plain background.** In the focused Lite run, 19,807 of 27,530
+  false crack pixels (72%) were labelled background. This weakens the idea that busbars
+  and gridlines are the main problem.
+- **Lite's design is not yet proven.** It improved from 0.1910 to 0.2723 EL-10 defect mIoU,
+  but DeepLabV3+ reached 0.3964 with the same split and seed.
+
+### Proposed paper
+
+**Working title:** *Leakage-Free, Label-Efficient Segmentation of Solar-Cell Defects with a
+Compact Network*
+
+1. **Fair evaluation.** Measure how much module leakage raises scores, and how far they
+   fall on an unseen source.
+2. **Method.** A large teacher labels the unlabelled EL cells, and a small student (under
+   5M parameters) learns from them. The new part is a **crack-aware filter** that keeps or
+   rejects whole predicted cracks by shape, continuity and agreement between predictions,
+   rather than judging each pixel alone. This targets the pseudo-label failure seen in
+   Torpey et al.
+3. **Deployment evidence.** Accuracy, speed and memory on our data and on MSPS.
+
+The filter is a hypothesis, not a result. If it does not beat simpler methods, contribution
+1 and a careful failure analysis become the paper.
+
+### Experiments, in order
+
+1. **Finish Optuna, then the nine capacity runs.** Do not extend Optuna: it tunes the 135K
+   model on one 74-image validation set. If Lite-MobileNetV3-L does not beat DeepLabV3+ with
+   the same encoder over three seeds, drop the claim that Lite's architecture is better.
+2. **Analyse false cracks** in saved predictions: near misses, isolated false cracks, or
+   possible label errors.
+3. **Measure leakage fairly.** Keep the test cells fixed. Train once with other cells from
+   their modules and once without, using the same number of training cells. Comparing the
+   official and grouped splits directly would also change the test images.
+4. **Test on unseen sources.** Hold out CSIR, ARTS and CFVS in turn. BMRK and SDLE are too
+   small for reliable separate scores.
+5. **Prepare the unlabelled images.** Remove every image from a validation or test module,
+   and near-duplicates. Otherwise the leakage returns.
+6. **Compare training methods on the same student:** supervised only, plain distillation,
+   PV-S3-style mean teacher, CCT, and ours with and without the filter.
+7. **Confirm** with at least three seeds, module-level confidence intervals, MSPS, speed and
+   memory. Run the held-out test once, at the end.
+
+U-Net++ should also be a baseline. Its CE + Dice run has the best crack IoU of the runs
+compared here (0.275, against 0.161 for DeepLabV3+ and 0.187 for focused Lite), although it
+used batch size 4 instead of 8.
+
 ---
 
 ## 2. Recommended Paper Portfolio
 
 ## Paper 1: SolarVortex-Lite
+
+> **Superseded in part.** The [revised direction](#revised-direction-december-2026)
+> replaces this section's title, novelty and claim. The deliverables still apply.
 
 ### Working title
 
@@ -758,6 +837,9 @@ Before submitting a paper:
 
 - [ ] Split and seed were frozen before test evaluation.
 - [ ] Training, validation, and test leakage has been checked.
+- [ ] Unlabelled images from validation or test modules have been removed.
+- [ ] PV-S3-style and CCT semi-supervised baselines are included.
+- [ ] The literature search has been repeated shortly before submission.
 - [ ] Multiple seeds have been tested.
 - [ ] Baseline initialization regimes are matched or explicitly disclosed.
 - [ ] Pretrained and scratch models are not combined as identical controls.
@@ -937,6 +1019,11 @@ tmux attach -t solartrain
 ---
 
 ## 10. Recommended Immediate Execution Order
+
+> For Paper 1, follow the experiment order in the
+> [revised direction](#revised-direction-december-2026) and the dates in
+> [`PUBLICATION_TARGETS.md`](./PUBLICATION_TARGETS.md#6-schedule-to-icip). The original
+> list below is kept for the later papers.
 
 The most defensible next 8–12 weeks are:
 

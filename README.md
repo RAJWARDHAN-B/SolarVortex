@@ -64,6 +64,8 @@ taxonomy, verified dataset facts, and the model roadmap.**
 | [`CAFUNet/`](CAFUNet) | Prototype class-aware fusion U-Net. Concept is sound; implementation has known bugs — see [`Segmentation/README.md`](Segmentation/README.md) §6. To be rewritten into `Segmentation/models/custom/`. |
 | [`FFLUNet/`](FFLUNet) | nnU-Net v2 fork for BraTS/KiTS 3D medical segmentation. Reference implementation; its dynamic multi-view feature fusion is the inspiration for the 2D solar variants. |
 | [`Raj_Paper/`](Raj_Paper) | IEEE iSPEC 2026 manuscript and figures. |
+| [`RESEARCH_AND_PUBLISHING_ROADMAP.md`](RESEARCH_AND_PUBLISHING_ROADMAP.md) | Research direction, experiments and paper plans. |
+| [`PUBLICATION_TARGETS.md`](PUBLICATION_TARGETS.md) | Target conferences and journals, deadlines and schedule. |
 | [`frontend/`](frontend) | Demo interface. |
 
 ---

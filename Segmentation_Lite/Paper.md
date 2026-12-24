@@ -7,6 +7,34 @@ comparisons, test evaluation and external validation remain pending.
 
 ## Introduction
 
+### Proposed contributions
+
+These are hypotheses, not results. The reasoning and experiment order are in the
+[roadmap](../RESEARCH_AND_PUBLISHING_ROADMAP.md#revised-direction-december-2026), and the
+venue plan is in [PUBLICATION_TARGETS.md](../PUBLICATION_TARGETS.md).
+
+1. Measure how module leakage and unseen image sources affect EL defect segmentation.
+2. Train a compact student from a larger teacher's labels on unlabelled EL cells, with a
+   filter that accepts or rejects whole predicted cracks.
+3. Report accuracy, speed and memory on this dataset and on MSPS.
+
+### Related Work
+
+Notes for the final text; read each paper in full before citing its results.
+
+- **Dataset and supervised baselines:** Pratt et al. 2023,
+  [benchmark paper](https://www.sciencedirect.com/science/article/pii/S2772941923000017).
+- **Pretraining and semi-supervised learning on related data:** Torpey et al. 2024,
+  [arXiv:2402.17611](https://arxiv.org/abs/2402.17611).
+- **Closest method:** PV-S3 2025, mean-teacher semi-supervised EL segmentation,
+  [arXiv:2404.13693](https://arxiv.org/abs/2404.13693).
+- **Overlapping cracks and busbars:** MultiSolSegment 2026,
+  [arXiv:2603.13337](https://arxiv.org/abs/2603.13337).
+- **MSPS dataset and lightweight model:** DACN and DACN-Lite 2026,
+  [dataset page](https://github.com/wch313/MSPS-Dataset).
+- **Distillation for solar-cell classification:**
+  [dual-teacher distillation, 2026](https://www.sciencedirect.com/science/article/pii/S0038092X2600811X).
+
 ## Dataset
 
 ### Dataset Details
@@ -42,8 +70,16 @@ source-module identifiers.
 Training has no native `belt_mark` pixels; test has no corrosion pixels. The
 test split therefore cannot measure corrosion recall. Check whether the test
 set has previously influenced model or protocol choices before treating it as
-an untouched final test. The three server-run audits match the prior audit's
+an untouched final test. No saved run in this checkout contains a test-set
+evaluation; notebooks and unsaved runs were not checked. The three server-run audits match the prior audit's
 train, validation and test content hashes and report no module overlap.
+
+**Why the official split is not used:** 36 of its 72 test cells and 26 of its 70
+validation cells come from modules that also appear in training, although no
+identical cells are shared. The effect on scores has not been measured yet.
+
+**Image sources:** the 695 original cells carry five filename prefixes: CSIR 231,
+ARTS 194, CFVS 187, BMRK 65 and SDLE 18. This allows testing on an unseen source.
 
 ### Preprocessing and Augmentation
 
@@ -88,9 +124,12 @@ batch-1 GPU latency, throughput and peak memory using a consistent benchmark.
 
 ### Baseline Models
 
-Explored: U-Net with ResNet-34, DeepLabV3+ with ResNet-34 and SegFormer-B0.
-A MobileNet-based segmenter is planned but is not yet supported by the shared
-runner.
+Explored: U-Net with ResNet-34, DeepLabV3+ with ResNet-34 and SegFormer-B0,
+all randomly initialized (scratch), not ImageNet-pretrained. DeepLabV3+ with a
+MobileNetV3-Large encoder (`deeplabv3plus-mnv3l`, 4,715,261 parameters) is now
+supported by the shared runner as a lightweight reference. It is part of the
+[planned capacity study](#planned-capacity-and-initialization-study) and has
+no results yet.
 
 ### Baseline Run Details
 
@@ -191,6 +230,23 @@ context module at the stride-16 bottleneck, with 32 hidden channels. It has
 135,155 parameters. The hypothesis is that broader context may reduce
 confusion between defects and surrounding structures. The validation results
 below show trade-offs; no controlled efficiency measurement is available.
+
+**Capacity candidates (implemented, not yet trained):**
+[solar_vortex_lite_v2.py](../Segmentation/models/custom/solar_vortex_lite_v2.py)
+keeps the earlier Lite detail branch and optional row/column context module,
+but uses a five-level encoder (strides 2 to 32), a 192-channel bottleneck and
+four skip-connected decoder stages of 128, 64, 48 and 32 channels.
+`solar-vortex-lite-m` has a scratch-only GroupNorm inverted-residual encoder
+with 24, 32, 64, 128 and 192 channels. `solar-vortex-lite-mnv3s` and
+`solar-vortex-lite-mnv3l` use single-channel timm MobileNetV3-Small and
+MobileNetV3-Large encoders, either randomly initialized or from pinned
+ImageNet-1k weights (`mobilenetv3_small_100.lamb_in1k` and
+`mobilenetv3_large_100.ra_in1k`). With ImageNet weights, only the encoder
+input is normalized, as (x - 0.449) / 0.226; the detail branch still receives
+unnormalized pixels. With detail + context and 29 classes, these models have
+1,110,002, 1,222,634 and 3,350,906 parameters. All are below the roadmap's
+approximate 5M-parameter Lite target. The original `solar-vortex-lite`, its
+variants and its checkpoints are unchanged.
 
 ### Run Details
 
@@ -399,6 +455,34 @@ training seeds, benchmark efficiency and freeze the protocol before any
 held-out evaluation. Confirm whether prior choices were influenced by test
 data before treating that evaluation as independent.
 
+#### Planned capacity and initialization study
+
+The original Lite has about 0.6% of DeepLabV3+/ResNet-34's parameters, so
+loss and learning-rate tuning alone may not close its validation gap. This
+study asks how much comes from capacity and how much from ImageNet
+initialization. Every run uses the focused-loss recipe unchanged: CE + Dice
+plus 3x focused CE, learning rate 0.0001, batch size 8, 50 epochs, training
+and split seed 42, and minimum-unweighted-validation-CE checkpoint selection.
+The Optuna-tuned recipe is not used, so architectures are not compared with
+settings selected for one of them.
+
+| Model | Parameters | Initializations | Role |
+|---|---:|---|---|
+| Lite-MNV3-L detail + context | 3,350,906 | ImageNet, scratch | Main candidate |
+| DeepLabV3+/MobileNetV3-L | 4,715,261 | ImageNet, scratch | Same encoder weights, standard decoder |
+| Lite-M detail + context | 1,110,002 | scratch | Capacity without pretraining |
+| Lite-MNV3-S detail + context | 1,222,634 | ImageNet, scratch | Smaller pretrained encoder |
+| DeepLabV3+/ResNet-34 | 22,438,381 | scratch, ImageNet | Focused-loss reference and pretraining control |
+
+The DeepLabV3+/ResNet-34 runs separate the focused loss from the
+architecture, and their pretrained run checks whether ImageNet initialization
+also helps the strongest baseline. Existing CE + Dice baselines are compared
+but not retrained. The study evaluates validation only, with one seed, so it
+selects candidates rather than a final model. The winner should next be
+trained with the tuned recipe and repeated with other training seeds, then
+benchmarked for batch-1 and batch-32 latency, throughput, GFLOPs and peak
+memory. Distillation remains an option once the strongest student is known.
+
 ### Ablation Studies
 
 ### CE + Dice ablation
@@ -530,8 +614,10 @@ require multiple seeds and a separately frozen held-out evaluation.
 
 ## External Validation
 
-Candidate: MSPS, subject to verifying provenance, overlap, access and compatible
-defect-label mapping. Binary masks cannot be assumed to provide corrosion labels.
+First, hold out each large source (CSIR, ARTS and CFVS) in turn. Then use MSPS,
+subject to verifying provenance, overlap, access and compatible defect-label
+mapping. Binary masks cannot be assumed to provide corrosion labels. Report MSPS
+results without and with fine-tuning separately.
 
 ## Discussion and Limitations
 

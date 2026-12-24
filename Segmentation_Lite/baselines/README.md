@@ -44,7 +44,7 @@ three models are supported by the shared runner:
 | U-Net with ResNet-34 | `unet-resnet34` | Encoder-decoder reference |
 | DeepLabV3+ with ResNet-34 | `deeplabv3plus` | CNN reference |
 | SegFormer-B0 | `segformer-b0` | Compact transformer reference |
-| MobileNet-based segmenter | Not yet supported | Lightweight reference; add before the final comparison |
+| DeepLabV3+ with MobileNetV3-Large | `deeplabv3plus-mnv3l` | Lightweight reference; in the planned capacity study, no results yet |
 
 The completed initial, scratch-initialized exploration used the
 same grouped split, native 29-class targets, cross-entropy, batch size, and
@@ -140,9 +140,10 @@ The first three exploratory baselines have completed using batch size 8.
 See the [implementation history](implementation.md) for the recorded settings,
 results, source and next steps, and the [paper](../Paper.md#baseline-metrics)
 for selected-checkpoint validation metrics. The
-[server launcher](../../ServerTerminalRun/temp.txt) prepares a balanced Optuna
-Lite search; baseline training and validation commands are
-recorded in each run's environment file. Do not overwrite existing results.
+[server launcher](../../ServerTerminalRun/temp.txt) prepares the Lite capacity
+and initialization study, run after the Optuna search stops; baseline training
+and validation commands are recorded in each run's environment file. Do not
+overwrite existing results.
 
 Each model has its own directory under `results/runs/<model>/<run-name>/`.
 Choose a new run name if it already exists or any setting changes. The runner
@@ -164,8 +165,10 @@ differences. Record findings and links in [Paper.md](../Paper.md).
 
 ## 6. Complete the benchmark
 
-1. Implement and smoke-test a MobileNet-based segmenter with the same runner
-   and evaluation protocol; compare it with the other baselines.
+1. Run the planned capacity study, which trains DeepLabV3+ with
+   MobileNetV3-Large from scratch and with ImageNet weights using the focused
+   Lite loss, and compare it with the other baselines under the same
+   protocol.
 2. Decide the training budget and settings from validation, then run multiple
    training seeds with distinct names. Keep the split fixed unless a separately
    specified grouped cross-validation protocol is used.

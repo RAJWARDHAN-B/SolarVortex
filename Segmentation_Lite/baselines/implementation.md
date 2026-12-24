@@ -118,8 +118,9 @@ the Python source used in these three runs. All three original source snapshots
 were identical when archived. The live shared runner is
 [training/run.py](../../Segmentation/training/run.py), with its model
 definitions in [training/models.py](../../Segmentation/training/models.py).
-The [server launcher](../../ServerTerminalRun/temp.txt) prepares the balanced
-Optuna Lite search in a separate directory. The completed repeat
+The [server launcher](../../ServerTerminalRun/temp.txt) prepares the Lite
+capacity and initialization study in a separate archive directory; the
+balanced Optuna launcher is preserved in commit `10b8bea`. The completed repeat
 workflow is recorded in its server log; training and validation commands are
 recorded in each run's environment.
 
@@ -153,14 +154,29 @@ sharing or committing it.
 
 ## Next steps
 
-1. Run the planned Optuna search, then review its balance of crack/gridline
-   recall, precision and other classes. Rerun selected recipes with additional
-   training seeds. Do not modify or repeat the completed baselines.
-2. Measure latency, throughput and peak memory using a consistent, separately
-   specified benchmark; the existing epoch times do not provide those
-   measurements. A MobileNet-based baseline remains a later comparison and
-   does not block Lite development.
-3. Confirm whether the held-out test set influenced prior choices, freeze the
+The target is a paper at ICIP 2027, due 31 March 2027. See the
+[revised research direction](../../RESEARCH_AND_PUBLISHING_ROADMAP.md#revised-direction-december-2026)
+and [publication targets](../../PUBLICATION_TARGETS.md).
+
+1. Complete the Optuna search, then review its balance of crack/gridline
+   recall, precision and other classes. Do not modify or repeat the completed
+   baselines.
+2. After Optuna stops, run the capacity and initialization study: Lite-M,
+   Lite-MobileNetV3-S/L and DeepLabV3+/MobileNetV3-L, plus DeepLabV3+/ResNet-34
+   controls, all with the focused loss; see the
+   [paper](../Paper.md#planned-capacity-and-initialization-study). Then train
+   the strongest candidate with the tuned recipe and additional training seeds.
+   Claim an architecture advantage only if Lite-MobileNetV3-L beats
+   DeepLabV3+/MobileNetV3-L over at least three seeds.
+3. Analyse false cracks in the saved predictions, then measure the effect of
+   module leakage and of testing on an unseen source.
+4. Prepare the unlabelled EL cells without validation or test modules. Compare
+   plain distillation, PV-S3-style mean teacher, CCT and the proposed crack
+   filter using the same student model.
+5. Measure latency, throughput and peak memory using a consistent, separately
+   specified benchmark; the existing epoch times and the capacity study's
+   preliminary batch-1 latency do not provide those measurements.
+6. Confirm whether the held-out test set influenced prior choices, freeze the
    protocol, and only then plan final testing. Its missing corrosion support
    precludes measuring corrosion recall; consider independent annotated data
    or a separately designed grouped development-data study.

@@ -15,7 +15,7 @@ from training.models import MODEL_NAMES, build_model
 class StubEncoder(torch.nn.Module):
     def __init__(self):
         super().__init__()
-        self.feature_info = types.SimpleNamespace(channels=lambda: [4, 8, 16, 32, 64])
+        self.feature_info = types.SimpleNamespace(channels=lambda: [4, 8, 16, 32, 64], reduction=lambda: [2, 4, 8, 16, 32])
 
     def forward(self, images):
         return [
@@ -153,6 +153,47 @@ class ModelContractTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             build_model("unet", variant="detail-context")
 
+    @unittest.skipUnless(importlib.util.find_spec("timm"), "Install timm to test MobileNet Lite models")
+    def test_solar_vortex_lite_v2_detail_context_odd_shapes_and_gradients(self):
+        previous_threads = torch.get_num_threads()
+        torch.set_num_threads(2)
+        try:
+            for name in ("solar-vortex-lite-m", "solar-vortex-lite-mnv3s", "solar-vortex-lite-mnv3l"):
+                with self.subTest(model=name):
+                    model = build_model(name, variant="detail-context")
+                    logits = model(torch.rand(2, 1, 65, 97))
+                    self.assertEqual(tuple(logits.shape), (2, 29, 65, 97))
+                    torch.nn.functional.cross_entropy(logits, torch.zeros(2, 65, 97, dtype=torch.long)).backward()
+                    encoder_weight = next(model.encoder.parameters())
+                    for parameter in (encoder_weight, model.context.row.weight, model.context.column.weight, model.detail_head.weight, model.head.weight):
+                        self.assertTrue(bool(torch.isfinite(parameter.grad).all()))
+                        self.assertGreater(float(parameter.grad.abs().sum()), 0)
+                    del model, logits
+                    gc.collect()
+        finally:
+            torch.set_num_threads(previous_threads)
+        with self.assertRaisesRegex(ValueError, "scratch"):
+            build_model("solar-vortex-lite-m", initialization="pretrained", load_pretrained=False)
+        with self.assertRaisesRegex(ValueError, "plain, detail and detail-context"):
+            build_model("solar-vortex-lite-mnv3l", variant="dynamic")
+
+    def test_mobilenet_lite_weights_and_normalization_follow_initialization(self):
+        cases = (("pretrained", True, True), ("pretrained", False, False), ("scratch", True, False))
+        for initialization, load_pretrained, downloads in cases:
+            with self.subTest(initialization=initialization, load_pretrained=load_pretrained):
+                with patch("timm.create_model", return_value=StubEncoder()) as constructor:
+                    model = build_model("solar-vortex-lite-mnv3l", initialization, "detail-context", load_pretrained=load_pretrained)
+                self.assertEqual(constructor.call_args.args, ("mobilenetv3_large_100.ra_in1k",))
+                self.assertEqual(constructor.call_args.kwargs, {"pretrained": downloads, "in_chans": 1, "features_only": True})
+                seen = {}
+                model.encoder.register_forward_pre_hook(lambda module, inputs: seen.setdefault("encoder", inputs[0]))
+                model.edge_features.register_forward_pre_hook(lambda module, inputs: seen.setdefault("detail", inputs[0]))
+                images = torch.full((1, 1, 32, 32), 0.449)
+                model(images)
+                expected = torch.zeros_like(images) if initialization == "pretrained" else images
+                torch.testing.assert_close(seen["encoder"], expected)
+                torch.testing.assert_close(seen["detail"], images)
+
     def test_cafunet_contract_with_stub_encoder(self):
         stub = types.ModuleType("timm")
         stub.create_model = lambda *args, **kwargs: StubEncoder()
@@ -184,10 +225,14 @@ class ModelContractTests(unittest.TestCase):
         constructor = unittest.mock.Mock(side_effect=lambda **kwargs: torch.nn.Conv2d(1, kwargs["classes"], 1))
         stub.Unet = stub.UnetPlusPlus = stub.DeepLabV3Plus = constructor
         with patch.dict("sys.modules", {"segmentation_models_pytorch": stub}):
-            for name in ("unet-resnet34", "unetpp", "deeplabv3plus"):
+            for name in ("unet-resnet34", "unetpp", "deeplabv3plus", "deeplabv3plus-mnv3l"):
                 model = build_model(name)
                 self.assertEqual(tuple(model(torch.zeros(1, 1, 32, 32)).shape), (1, 29, 32, 32))
-        self.assertIsNone(constructor.call_args.kwargs["encoder_weights"])
+            self.assertIsNone(constructor.call_args.kwargs["encoder_weights"])
+            self.assertEqual(constructor.call_args.kwargs["encoder_name"], "tu-mobilenetv3_large_100.ra_in1k")
+            pretrained = build_model("deeplabv3plus-mnv3l", "pretrained")
+            self.assertEqual(constructor.call_args.kwargs["encoder_weights"], "imagenet")
+            self.assertEqual(type(pretrained).__name__, "GrayscaleNormalizedModel")
 
 
 if __name__ == "__main__":
