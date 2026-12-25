@@ -639,13 +639,62 @@ Two images are enough to change the defect mIoU order, but not the thin F1 order
 dataset and split have not been changed. Decide how to handle these masks, and check
 the test masks for alignment, before any test evaluation. Report both versions.
 
-#### Planned seed confirmation
+#### Three-seed confirmation of pretrained models
 
-The [launcher](../ServerTerminalRun/temp.txt) prepares 17 runs with ImageNet
-weights. It repeats the four pretrained focused-loss models with training seeds 7
-and 123, and trains DeepLabV3+/ResNet-34 with CE + Dice and U-Net++ with both
-losses for seeds 42, 7 and 123. It reports three-seed means and measures
-operations, GPU speed at batch 1 and 32, and CPU speed.
+All 17 runs completed on 2026-12-25 ([log](../ServerTerminalRun/solar-vortex-lite-confirm.log.wZ1fBvcs),
+[archive](SolarVortex_Lite/results/lite-confirm-pretrained-b8/)). With the earlier seed-42
+runs, each row covers training seeds 7, 42 and 123 on all 74 validation images. The
+checkpoint has the lowest validation CE. Values are mean and sample SD.
+
+| Model | Loss | Parameters | Defect mIoU | Thin F1 | Crack F1 |
+|---|---|---:|---:|---:|---:|
+| U-Net++ | CE + Dice | 26,076,397 | 0.399 ± 0.056 | **0.490 ± 0.013** | 0.449 ± 0.017 |
+| U-Net++ | focused | 26,076,397 | 0.403 ± 0.018 | **0.490 ± 0.011** | **0.463 ± 0.015** |
+| Lite-MNV3-L | focused | 3,350,906 | 0.400 ± 0.001 | 0.472 ± 0.006 | 0.433 ± 0.017 |
+| Lite-MNV3-S | focused | 1,222,634 | 0.396 ± 0.042 | 0.430 ± 0.025 | 0.386 ± 0.039 |
+| DeepLabV3+/ResNet-34 | focused | 22,438,381 | **0.404 ± 0.018** | 0.410 ± 0.007 | 0.351 ± 0.012 |
+| DeepLabV3+/ResNet-34 | CE + Dice | 22,438,381 | 0.388 ± 0.014 | 0.406 ± 0.013 | 0.356 ± 0.017 |
+| DeepLabV3+/MNV3-L | focused | 4,715,261 | 0.354 ± 0.005 | 0.404 ± 0.004 | 0.357 ± 0.007 |
+
+**The checkpoint rule changes the size of Lite's lead.** Lowest validation CE picks
+epochs 9-16 for DeepLabV3+, before its crack and gridline scores finish rising.
+[seed_confirmation.py](analysis/seed_confirmation.py) compared three rules using the
+saved epoch histories ([results](analysis/seed_confirmation/summary.json)).
+
+| Lite-MNV3-L thin F1 minus | Lowest validation CE | Mean of last 10 epochs | Best thin F1 epoch |
+|---|---:|---:|---:|
+| DeepLabV3+/MNV3-L, same encoder | +0.067 | +0.025 | +0.028 |
+| DeepLabV3+/ResNet-34, focused | +0.062 | +0.012 | +0.013 |
+| U-Net++, focused | -0.018 | -0.028 | -0.030 |
+
+- **The order holds for all three seeds under all three rules:** U-Net++, then
+  Lite-MNV3-L, then both focused DeepLabV3+ models.
+- **More than half of Lite's lead came from the checkpoint rule.** Do not quote +0.067 as
+  the architecture's effect. The single-seed capacity results above use the same rule
+  and need the same caution.
+- **The last two rules were added after seeing the results.** Best-epoch selection is also
+  optimistic. Fix one rule before the next experiments.
+- **Overall defect mIoU does not separate the top models.** Module-bootstrap intervals for
+  Lite-MNV3-L against U-Net++ and DeepLabV3+/ResNet-34 all include zero.
+- **Lite-MNV3-S is unstable.** Its thin F1 ranged from 0.401 to 0.445, so its near tie with
+  DeepLabV3+ in the seed-42 run was not reliable.
+- **Removing the two misaligned masks** raises every model's score but not the thin F1 order
+  of the top models.
+
+Speed on the RTX PRO 4500, FP32 at 512 x 512 in eager PyTorch; CPU uses 4 threads:
+
+| Model | GMACs | GPU batch 1, ms | GPU batch 32, images/s | Batch 32 peak MiB | CPU, ms |
+|---|---:|---:|---:|---:|---:|
+| Lite-MNV3-L | 2.67 | 4.76 | 303 | 6,621 | 125 |
+| Lite-MNV3-S | 1.80 | 4.48 | 369 | 6,569 | 128 |
+| DeepLabV3+/MNV3-L | 4.71 | **2.38** | **593** | **2,748** | **57** |
+| DeepLabV3+/ResNet-34 | 31.24 | 2.62 | 428 | 3,287 | 140 |
+| U-Net++ | 74.18 | 7.00 | 127 | 10,677 | 412 |
+
+Compared with U-Net++, Lite-MNV3-L has 7.8 times fewer parameters and 28 times fewer
+operations, and is 1.5 times faster at batch 1, 2.4 times at batch 32 and 3.3 times on
+CPU. It is slower than both DeepLabV3+ models on the GPU and uses about twice their
+memory. The full-resolution detail branch is a likely cause but has not been profiled.
 
 ### Ablation Studies
 

@@ -140,8 +140,8 @@ The first three exploratory baselines have completed using batch size 8.
 See the [implementation history](implementation.md) for the recorded settings,
 results, source and next steps, and the [paper](../Paper.md#baseline-metrics)
 for selected-checkpoint validation metrics. The
-[server launcher](../../ServerTerminalRun/temp.txt) prepares the pretrained
-seed confirmation; baseline training
+[server launcher](../../ServerTerminalRun/temp.txt) contains the completed
+pretrained seed confirmation; baseline training
 and validation commands are recorded in each run's environment file. Do not
 overwrite existing results.
 
@@ -165,9 +165,9 @@ differences. Record findings and links in [Paper.md](../Paper.md).
 
 ## 6. Complete the benchmark
 
-1. Run the planned seed confirmation, which repeats pretrained DeepLabV3+ with
-   MobileNetV3-Large and ResNet-34 and adds pretrained U-Net++, and compare
-   them with Lite over three training seeds.
+1. Retrain the shortlisted models on fresh module-grouped folds. The
+   [three-seed comparison](../Paper.md#three-seed-confirmation-of-pretrained-models)
+   on the current split is complete.
 2. Decide the training budget and settings from validation, then run multiple
    training seeds with distinct names. Keep the split fixed unless a separately
    specified grouped cross-validation protocol is used.

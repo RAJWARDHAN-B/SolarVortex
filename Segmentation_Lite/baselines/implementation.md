@@ -129,6 +129,13 @@ when verified results or limitations change.
   two of them in validation. Neither the dataset nor the split was changed. See
   [crack label width](../Paper.md#crack-label-width) and
   [misaligned masks](../Paper.md#misaligned-label-masks).
+- **Three-seed confirmation (2026-12-25):** all 17 runs completed without errors. On
+  crack/gridline F1, U-Net++ (0.490) beat Lite-MNV3-L (0.472), which beat DeepLabV3+
+  (0.404-0.410), for every seed. Selecting checkpoints by lowest validation CE
+  exaggerated Lite's lead over DeepLabV3+; averaged over the last 10 epochs it falls
+  from 0.067 to 0.025 with the same encoder. Lite-MNV3-S was unstable. See the
+  [paper](../Paper.md#three-seed-confirmation-of-pretrained-models) and
+  [server log](../../ServerTerminalRun/solar-vortex-lite-confirm.log.wZ1fBvcs).
 
 ## Artifacts and source
 
@@ -139,8 +146,8 @@ the Python source used in these three runs. All three original source snapshots
 were identical when archived. The live shared runner is
 [training/run.py](../../Segmentation/training/run.py), with its model
 definitions in [training/models.py](../../Segmentation/training/models.py).
-The [server launcher](../../ServerTerminalRun/temp.txt) prepares the pretrained
-seed confirmation in a separate archive directory. The capacity launcher is
+The [server launcher](../../ServerTerminalRun/temp.txt) contains the completed
+pretrained seed confirmation. The capacity launcher is
 preserved in commit `d10a3f5` and the Optuna launcher in commit `10b8bea`. The completed repeat
 workflow is recorded in its server log; training and validation commands are
 recorded in each run's environment.
@@ -179,17 +186,16 @@ The target is a paper at ICIP 2027, due 31 March 2027. See the
 [revised research direction](../../RESEARCH_AND_PUBLISHING_ROADMAP.md#revised-direction-december-2026)
 and [publication targets](../../PUBLICATION_TARGETS.md).
 
-1. Run the pretrained seed confirmation (17 runs). Claim an architecture advantage
-   only if Lite-MobileNetV3-L beats DeepLabV3+/MobileNetV3-L over three seeds.
-   The 135K-parameter Lite and its Optuna recipe are no longer the main candidate,
-   so repeating that recipe with more seeds is optional.
+1. Fix one checkpoint rule before any new training. Recommended: always use the final
+   epoch (50), which needs no validation data and does not stop DeepLabV3+ early.
 2. Decide how to handle the misaligned masks. Report strict and 2 px tolerant crack
    scores, with and without the two misaligned validation images.
 3. Create fresh module-grouped splits (decided 2026-12-24, not started), preferably
    five folds, after settling the misaligned masks. Fix the folds before looking at
    any scores. **Retrain every compared model on each fold:** existing checkpoints
-   may have trained on cells that land in a new test fold. Use the 17-run seed
-   confirmation to shortlist which models to retrain. Then measure the effect of
+   may have trained on cells that land in a new test fold. Shortlist:
+   U-Net++, Lite-MNV3-L, DeepLabV3+/ResNet-34 and DeepLabV3+/MNV3-L, all
+   ImageNet-pretrained with the focused loss. Then measure the effect of
    module leakage and of testing on an unseen source.
 4. Prepare the unlabelled EL cells without validation or test modules. Compare
    plain distillation, PV-S3-style mean teacher, CCT and the proposed

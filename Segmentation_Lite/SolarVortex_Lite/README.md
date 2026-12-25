@@ -177,10 +177,15 @@ Lite-MNV3-S reached 0.4218 validation defect mIoU with 1.22M parameters, against
 mean crack/gridline F1 of the nine (0.4730). Lite was slower per image on the GPU.
 Files are in [the archive](results/lite-capacity-focus-b8-seed42/).
 
-## Planned seed confirmation
+## Three-seed confirmation
 
-The current [server launcher](../../ServerTerminalRun/temp.txt) repeats the
-pretrained models with seeds 7 and 123 and adds pretrained DeepLabV3+ and U-Net++
-baselines: 17 runs. It writes `per_seed.csv`, `summary.csv` and `speed.csv` to
-`results/lite-confirm-pretrained-b8/`. Rerunning it skips archived runs and resumes
-interrupted ones.
+The current [server launcher](../../ServerTerminalRun/temp.txt) repeated the
+pretrained models with seeds 7 and 123 and added pretrained DeepLabV3+ and U-Net++
+baselines: 17 runs. It wrote `per_seed.csv`, `summary.csv` and `speed.csv` to
+`results/lite-confirm-pretrained-b8/`.
+
+**Result (2026-12-25):** all runs completed. Lite-MNV3-L is the main Lite candidate. It
+beat DeepLabV3+ on cracks and gridlines for every seed, but U-Net++ was better still.
+Part of its lead over DeepLabV3+ came from the checkpoint rule. Lite-MNV3-S was
+unstable across seeds. See the
+[paper](../Paper.md#three-seed-confirmation-of-pretrained-models).

@@ -59,17 +59,19 @@ same check before work starts. The search was not exhaustive; repeat it before s
 - **Most false crack pixels sit beside real cracks.** Between 75% and 83% are within 3
   pixels of one, and almost none are in crack-free images. Missed cracks are the larger
   problem: even with a 3-pixel tolerance, recall is only 64-79%.
-- **A small pretrained Lite is competitive on one seed.** Lite-MNV3-S (1.22M parameters)
-  scored 0.4218 defect mIoU, against 0.4243 for pretrained DeepLabV3+ (22.4M). With the
-  same encoder, Lite-MNV3-L clearly beat DeepLabV3+ on cracks and gridlines, but not
-  conclusively overall. Details are in the
-  [paper](Segmentation_Lite/Paper.md#capacity-and-initialization-study).
+- **Lite-MNV3-L is a good compromise, not the best model.** Over three seeds, crack/gridline
+  F1 was 0.490 for U-Net++, 0.472 for Lite-MNV3-L and 0.404-0.410 for DeepLabV3+. Lite has 7.8
+  times fewer parameters than U-Net++ and 28 times fewer operations. See the
+  [paper](Segmentation_Lite/Paper.md#three-seed-confirmation-of-pretrained-models).
+- **The checkpoint rule changes conclusions.** Choosing the lowest validation loss inflated
+  Lite's lead over DeepLabV3+ with the same encoder from about 0.025 to 0.067.
 - **Crack labels are thinner than the visible cracks:** a median of 2.5 px against 4 px. A
   prediction just 1 px too wide on each side could score at most 0.60 F1.
 - **Eight of 623 checked label masks do not line up with their image,** two of them in
   validation. Those two alone change which model has the best defect mIoU. See the
   [paper](Segmentation_Lite/Paper.md#misaligned-label-masks).
-- **Lite is smaller but not faster on our GPU:** 4.45 ms per image against 2.63 ms.
+- **Lite is faster than U-Net++ but slower than DeepLabV3+ on our GPU:** 4.76 ms per image,
+  against 7.00 and 2.38-2.62 ms.
 - **Overall defect mIoU is unstable:** corrosion is in only 4 validation images. Use crack
   and gridline F1 as the main measure, and decide this before running the test set.
 
@@ -79,7 +81,8 @@ same check before work starts. The search was not exhaustive; repeat it before s
 Compact Network*
 
 1. **Fair evaluation, now the strongest part.** Measure how module leakage, thin crack
-   labels, misaligned masks and unseen sources change scores and model rankings.
+   labels, misaligned masks, checkpoint selection and unseen sources change scores and
+   model rankings.
 2. **Method.** A small student (under 5M parameters) learns from a large teacher and the
    unlabelled EL cells. The new part is **edge-tolerant crack training**: pixels beside a
    crack are treated as uncertain, so training focuses on finding missed cracks instead
@@ -97,9 +100,10 @@ them, contribution 1 becomes the paper.
 
 ### Experiments, in order
 
-1. **Confirm the capacity results with three seeds,** including pretrained DeepLabV3+ and
-   U-Net++ with CE + Dice. If Lite-MobileNetV3-L does not beat DeepLabV3+ with the same
-   encoder over three seeds, drop the claim that Lite's architecture is better.
+1. **Retrain four shortlisted models on five fresh module-grouped folds:** U-Net++,
+   Lite-MNV3-L, DeepLabV3+/ResNet-34 and DeepLabV3+/MNV3-L. Fix the folds and the checkpoint
+   rule first. Three-seed confirmation on the current split is done. U-Net++ is the
+   natural teacher and Lite-MNV3-L the student.
 2. **Decide how to handle the misaligned masks,** then apply the same alignment check to
    the test set before any test run. Checking labels does not involve model scores.
 3. **Measure leakage fairly.** Keep the test cells fixed. Train once with other cells from
