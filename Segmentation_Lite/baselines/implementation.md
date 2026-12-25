@@ -194,8 +194,9 @@ and [publication targets](../../PUBLICATION_TARGETS.md).
 1. Run the five-fold evaluation (20 runs) with the fixed protocol in the
    [paper](../Paper.md#hidden-module-overlap-and-five-folds). Do not change models or
    settings in response to its scores.
-2. Rescore it with and without the 13 misaligned masks, strictly and with a 2 px
-   crack tolerance, using group-level confidence intervals.
+2. Review the scores from [fold_scores.py](../analysis/fold_scores.py), which the
+   launcher runs at the end: with and without the 13 misaligned masks, strict and
+   2 px tolerant crack scores, and group-level confidence intervals.
 3. Measure the effect of module leakage and of testing on an unseen source.
 4. Prepare the unlabelled EL cells without validation or test modules. Compare
    plain distillation, PV-S3-style mean teacher, CCT and the proposed

@@ -192,6 +192,9 @@ if free_gib < 20:
 print(f"All checks passed. folds_v1.json sha256: {hashlib.sha256(FOLDS_PATH.read_bytes()).hexdigest()}", flush=True)
 PY
 
+    echo "[Checking the scoring script loads]"
+    py -c 'import sys; sys.path.insert(0, "../Segmentation_Lite/analysis"); import fold_scores; print("Scoring script ready.")'
+
     echo "[Running tests]"
     py -m unittest evaluation.test_metrics training.test_run training.test_models training.test_optuna_lite -v
 
@@ -267,9 +270,14 @@ for item in pooled:
     print(f"{item['model']:26s}", " ".join(f"{row['thin_f1']:.4f}" for row in rows if row["model"] == item["model"]))
 print("Includes the 13 misaligned masks in the test folds; they were never used for training.", flush=True)
 PY
+    echo
+    echo "[Final scoring with confidence intervals]"
+    if ! py ../Segmentation_Lite/analysis/fold_scores.py; then
+        echo "WARNING: Final scoring failed. All runs are saved; push the results and score them locally."
+    fi
     echo "COMPLETE: $(date -Iseconds). Compact archives: $archive_root"
     echo "Back up the full server runs, including ignored checkpoints: $repo_root/Segmentation/results/runs"
-    echo "Commit and push the log, archives and new run directories; do not delete any run directory."
+    echo "Commit and push the log, archives, fold_scores and new run directories; do not delete any run directory."
 }
 
 run_folds 2>&1 | tee "$log"

@@ -680,7 +680,9 @@ tests an unseen source.
 
 **Fixed protocol:** U-Net++, Lite-MNV3-L, DeepLabV3+/ResNet-34 and DeepLabV3+/MNV3-L; ImageNet
 weights; focused loss; 50 epochs; training seed 42; final epoch always used. The main
-measure is thin F1 pooled over all cells. Do not change models or settings in response to
+measure is thin F1 pooled over all cells, computed from the saved native masks mapped to
+EL-10. [fold_scores.py](analysis/fold_scores.py) fixes the scoring rules, comparisons and
+group-level intervals, and was written before training. Do not change models or settings in response to
 these scores. The shortlist and recipe were chosen on the old split, whose cells reappear
 in the folds, so the folds are not a fully untouched test.
 
