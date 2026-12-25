@@ -1,0 +1,8 @@
+model,parameters,gmacs,gpu_batch1_ms,gpu_batch32_images_per_second,gpu_batch32_peak_mib,cpu_4thread_batch1_ms
+solar-vortex-lite,135155,1.42,2.25,434.0,6808.5,126.7
+solar-vortex-lite-mnv3s,1222634,1.8,4.48,369.0,6568.8,128.1
+solar-vortex-lite-mnv3l,3350906,2.67,4.76,302.8,6621.0,125.0
+deeplabv3plus-mnv3l,4715261,4.71,2.38,593.3,2748.2,56.8
+segformer-b0,3721597,7.88,3.37,404.0,4906.3,114.1
+deeplabv3plus,22438381,31.24,2.62,427.5,3287.3,140.1
+unetpp,26076397,74.18,7.0,127.0,10676.5,411.7
