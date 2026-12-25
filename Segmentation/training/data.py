@@ -9,7 +9,12 @@ from PIL import Image
 
 from datasets.data_loader import BenchmarkELDataset
 from datasets.el_classes import CLASS_NAMES, EL10_LUT, EL10_NAMES, NUM_CLASSES, verify_against_csv
+from datasets.folds import fold_split, module_group
 from datasets.module_split import _base_name, _module_id, module_grouped_split
+
+
+# For module_folds the manifest "seed" is the held-out fold number.
+LEAKAGE_SAFE_SPLITS = ("module_grouped", "module_folds")
 
 
 def prepare_manifest(root, scheme, seed):
@@ -28,6 +33,8 @@ def prepare_manifest(root, scheme, seed):
     verify_against_csv(csvs[0])
     if scheme == "module_grouped":
         pairs = module_grouped_split(root, seed)
+    elif scheme == "module_folds":
+        pairs = fold_split(root, seed)
     else:
         pairs = {
             split: [(image, root / f"el_masks_{split}" / image.name) for image in sorted((root / f"el_images_{split}").glob("*.png"))]
@@ -58,14 +65,15 @@ def load_datasets(root, manifest):
                     raise ValueError(f"Missing or unsafe dataset path: {path}")
             if image.name != mask.name:
                 raise ValueError(f"Unpaired image and mask: {image}, {mask}")
-            if manifest["scheme"] == "module_grouped" and split != "train" and image.name != _base_name(image.name):
+            if manifest["scheme"] in LEAKAGE_SAFE_SPLITS and split != "train" and image.name != _base_name(image.name):
                 raise ValueError("Grouped evaluation splits must contain originals only")
             pairs.append((image, mask))
         datasets[split] = BenchmarkELDataset(root, root, samples=pairs)
     return datasets
 
 
-def audit_datasets(datasets):
+def audit_datasets(datasets, scheme=None):
+    module_id = module_group if scheme == "module_folds" else _module_id
     report = {"splits": {}, "module_overlap": {}, "warnings": []}
     modules = {}
     for split, dataset in datasets.items():
@@ -94,7 +102,7 @@ def audit_datasets(datasets):
             if original:
                 originals += 1
                 original_images += counts > 0
-            modules[split].add(_module_id(image_path.name))
+            modules[split].add(module_id(image_path.name))
             content.update(image_path.name.encode())
             content.update(hashlib.sha256(image_path.read_bytes()).digest())
             content.update(hashlib.sha256(mask_path.read_bytes()).digest())
@@ -118,6 +126,8 @@ def audit_datasets(datasets):
         if absent_coarse:
             report["warnings"].append(f"{split}: EL-10 groups without ground-truth pixels: {', '.join(absent_coarse)}")
     for first, second in (("train", "val"), ("train", "test"), ("val", "test")):
+        if first not in modules or second not in modules:
+            continue
         overlap = sorted(modules[first] & modules[second])
         report["module_overlap"][f"{first}_{second}"] = overlap
         if overlap:

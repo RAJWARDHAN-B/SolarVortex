@@ -136,6 +136,11 @@ when verified results or limitations change.
   from 0.067 to 0.025 with the same encoder. Lite-MNV3-S was unstable. See the
   [paper](../Paper.md#three-seed-confirmation-of-pretrained-models) and
   [server log](../../ServerTerminalRun/solar-vortex-lite-confirm.log.wZ1fBvcs).
+- **Leakage-safe folds (2026-12-25):** found repeated photographs of the same modules under
+  different filename numbers, and five more misaligned masks (13 in total). Built five
+  frozen folds from 332 merged groups and added final-epoch evaluation to the runner.
+  All 42 local tests passed. See the
+  [paper](../Paper.md#hidden-module-overlap-and-five-folds).
 
 ## Artifacts and source
 
@@ -146,8 +151,8 @@ the Python source used in these three runs. All three original source snapshots
 were identical when archived. The live shared runner is
 [training/run.py](../../Segmentation/training/run.py), with its model
 definitions in [training/models.py](../../Segmentation/training/models.py).
-The [server launcher](../../ServerTerminalRun/temp.txt) contains the completed
-pretrained seed confirmation. The capacity launcher is
+The [server launcher](../../ServerTerminalRun/temp.txt) prepares the five-fold
+evaluation. The three-seed launcher is preserved in commit `6fff562`. The capacity launcher is
 preserved in commit `d10a3f5` and the Optuna launcher in commit `10b8bea`. The completed repeat
 workflow is recorded in its server log; training and validation commands are
 recorded in each run's environment.
@@ -186,17 +191,12 @@ The target is a paper at ICIP 2027, due 31 March 2027. See the
 [revised research direction](../../RESEARCH_AND_PUBLISHING_ROADMAP.md#revised-direction-december-2026)
 and [publication targets](../../PUBLICATION_TARGETS.md).
 
-1. Fix one checkpoint rule before any new training. Recommended: always use the final
-   epoch (50), which needs no validation data and does not stop DeepLabV3+ early.
-2. Decide how to handle the misaligned masks. Report strict and 2 px tolerant crack
-   scores, with and without the two misaligned validation images.
-3. Create fresh module-grouped splits (decided 2026-12-24, not started), preferably
-   five folds, after settling the misaligned masks. Fix the folds before looking at
-   any scores. **Retrain every compared model on each fold:** existing checkpoints
-   may have trained on cells that land in a new test fold. Shortlist:
-   U-Net++, Lite-MNV3-L, DeepLabV3+/ResNet-34 and DeepLabV3+/MNV3-L, all
-   ImageNet-pretrained with the focused loss. Then measure the effect of
-   module leakage and of testing on an unseen source.
+1. Run the five-fold evaluation (20 runs) with the fixed protocol in the
+   [paper](../Paper.md#hidden-module-overlap-and-five-folds). Do not change models or
+   settings in response to its scores.
+2. Rescore it with and without the 13 misaligned masks, strictly and with a 2 px
+   crack tolerance, using group-level confidence intervals.
+3. Measure the effect of module leakage and of testing on an unseen source.
 4. Prepare the unlabelled EL cells without validation or test modules. Compare
    plain distillation, PV-S3-style mean teacher, CCT and the proposed
    edge-tolerant crack training using the same student model.

@@ -82,6 +82,12 @@ an untouched final test. No saved run in this checkout contains a test-set
 evaluation; notebooks and unsaved runs were not checked. The three server-run audits match the prior audit's
 train, validation and test content hashes and report no module overlap.
 
+**Correction (2026-12-25):** that check compares filename numbers, which do not always
+identify a physical module. See
+[hidden module overlap](#hidden-module-overlap-and-five-folds). Up to 7 of 74 validation
+cells and 20 of 72 test cells in this split may share a module with training, not counting
+BMRK cells, whose modules are unknown. Results on it are for model selection only.
+
 **Why the official split is not used:** 36 of its 72 test cells and 26 of its 70
 validation cells come from modules that also appear in training, although no
 identical cells are shared. The effect on scores has not been measured yet.
@@ -636,8 +642,47 @@ Without them, using native masks mapped to EL-10:
 | DeepLabV3+/ResNet-34, scratch CE + Dice | 0.3964 | 0.3666 | 0.3494 | 0.3568 |
 
 Two images are enough to change the defect mIoU order, but not the thin F1 order. The
-dataset and split have not been changed. Decide how to handle these masks, and check
-the test masks for alignment, before any test evaluation. Report both versions.
+dataset and split have not been changed.
+
+**Update (2026-12-25):** a second check, comparing labelled cell gaps and ribbons with
+the dark lines in all 695 images, found five more shifted masks: four in training and one
+in the old test split. All 13 are listed in
+[folds.py](../Segmentation/datasets/folds.py). They are excluded from training in the new
+folds and kept in testing, so results can be reported with and without them.
+
+#### Hidden module overlap and five folds
+
+Filename numbers give 453 modules, but a review of all 695 cells found that some share a
+physical module ([examples](analysis/repeated_modules/examples.png),
+[counts](analysis/repeated_modules/summary.json)):
+
+- **Repeated photographs:** the same damaged cells appear under several CFVS numbers, and
+  two ARTS modules also appear twice.
+- **Panel names elsewhere in the filename:** the 18 SDLE cells come from three panels.
+- **Unknown modules:** the 65 BMRK cells do not name their module.
+
+Merging these gives 332 groups. Merged CFVS ranges are wider than the confirmed repeats,
+because numbers from different modules interleave, so overlap counts are upper bounds.
+Repeats at different cell positions could still be missed.
+
+| Split | Cells sharing a filename number with training | Upper bound after merging, without BMRK |
+|---|---:|---:|
+| Official validation | 26 of 70 | 33 of 70 |
+| Official test | 36 of 72 | 44 of 72 |
+| Module-grouped validation, seed 42 | 0 of 74 | 7 of 74 |
+| Module-grouped test, seed 42 | 0 of 72 | 20 of 72 |
+
+**Five folds, version 1.** Each group stays in one fold, and every cell is tested once. The
+folds were balanced on cell, source and defect counts, using labels only, and frozen
+before any model was trained on them. Each has 133-153 cells, 61-62 cracked cells, 84 with
+gridline defects and 4-7 with corrosion. BMRK is entirely in fold 0, so that fold also
+tests an unseen source.
+
+**Fixed protocol:** U-Net++, Lite-MNV3-L, DeepLabV3+/ResNet-34 and DeepLabV3+/MNV3-L; ImageNet
+weights; focused loss; 50 epochs; training seed 42; final epoch always used. The main
+measure is thin F1 pooled over all cells. Do not change models or settings in response to
+these scores. The shortlist and recipe were chosen on the old split, whose cells reappear
+in the folds, so the folds are not a fully untouched test.
 
 #### Three-seed confirmation of pretrained models
 

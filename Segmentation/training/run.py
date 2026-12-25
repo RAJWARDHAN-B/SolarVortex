@@ -17,13 +17,15 @@ import torch
 from torch.utils.data import DataLoader
 
 from datasets.el_classes import CLASS_NAMES, DEFECT_LABELS, EL_CLASSES, EL10_GROUPS, EL10_LUT, EL10_NAMES, NUM_CLASSES
+from datasets.folds import FOLD_COUNT
 from evaluation.metrics import confusion_matrix, summarize_confusion
 from evaluation.reporting import plot_history, save_evaluation, save_prediction, write_csv, write_json
-from training.data import audit_datasets, load_datasets, prepare_manifest
+from training.data import LEAKAGE_SAFE_SPLITS, audit_datasets, load_datasets, prepare_manifest
 from training.losses import SegmentationObjective
 from training.models import LITE_MODELS, LITE_VARIANTS, MOBILENET_CHECKPOINTS, MODEL_NAMES, build_model, initialization_source
 
 ROOT = Path(__file__).resolve().parents[1]
+FINAL_EPOCH = "final epoch"
 
 
 def timestamp():
@@ -75,8 +77,10 @@ def coarse_predictions(logits):
 
 
 def make_loader(dataset, batch_size, workers, device, shuffle=False, seed=42):
+    # A final training batch of one image breaks BatchNorm after global pooling (DeepLabV3+).
+    drop_last = shuffle and len(dataset) > batch_size and len(dataset) % batch_size == 1
     return DataLoader(
-        dataset, batch_size=batch_size, shuffle=shuffle, num_workers=workers,
+        dataset, batch_size=batch_size, shuffle=shuffle, num_workers=workers, drop_last=drop_last,
         pin_memory=device.type == "cuda", worker_init_fn=seed_worker,
         generator=torch.Generator().manual_seed(seed),
     )
@@ -156,7 +160,7 @@ def save_history(run_dir, history):
     rows = []
     for entry in history:
         row = {"epoch": entry["epoch"], "learning_rate": entry["learning_rate"]}
-        for phase in ("train", "val"):
+        for phase in (name for name in ("train", "val") if name in entry):
             row[f"{phase}_loss"] = entry[phase]["loss"]
             row[f"{phase}_cross_entropy"] = entry[phase].get("cross_entropy", entry[phase]["loss"])
             row[f"{phase}_soft_dice"] = entry[phase].get("soft_dice", 0.0)
@@ -199,6 +203,10 @@ class TrainingPruned(Exception):
     """A search requested an orderly stop after a saved epoch."""
 
 
+def split_number(args):
+    return args.fold if args.split == "module_folds" else args.split_seed
+
+
 def objective_for_config(config):
     return SegmentationObjective(config.get("loss", "ce"), focus_extra=config.get("focus_extra", 3.0), dice_weight=config.get("dice_weight", 1.0))
 
@@ -224,7 +232,7 @@ def train(args, epoch_callback=None):
         if args.model is None:
             raise ValueError("--model is required for a new training run")
         root = Path(args.data_root or ROOT / "data/BenchmarkELimages/dataset_20221008").resolve()
-        manifest = prepare_manifest(root, args.split, args.split_seed)
+        manifest = prepare_manifest(root, args.split, split_number(args))
         run_name = args.run_name or f"{args.initialization}-{args.variant}-seed{args.seed}-{timestamp()}"
         if Path(run_name).name != run_name or run_name in (".", ".."):
             raise ValueError("--run-name must be a single directory name")
@@ -234,12 +242,12 @@ def train(args, epoch_callback=None):
             "architecture_version": "solar-unet-v1" if args.model == "solar-unet" else args.model,
             "loss": args.loss,
             "loss_protocol": "ce: pixel-mean cross entropy. ce-dice: CE + equal-coefficient batch soft Dice loss over GT-present non-background classes; ignored pixels excluded; CE still penalizes absent-class false positives. ce-dice-focus adds 3 times the sum of CE over crack_rbn_edge, crack and gridline pixels divided by all valid pixels; checkpoint selection uses unweighted validation CE.",
-            "seed": args.seed, "split": args.split, "split_seed": args.split_seed,
+            "seed": args.seed, "split": args.split, "split_seed": split_number(args),
             "epochs": args.epochs or 50, "batch_size": args.batch_size or (4 if args.model == "segformer-b0" else 8),
             "learning_rate": args.learning_rate if args.learning_rate is not None else (5e-5 if args.model == "segformer-b0" else 1e-4),
             "weight_decay": 0.01, "data_root": str(root), "num_classes": NUM_CLASSES,
             "class_names": list(CLASS_NAMES), "ignore_index": 255,
-            "split_sample_list_sha256": manifest["sample_list_sha256"], "checkpoint_selection": "minimum validation cross-entropy",
+            "split_sample_list_sha256": manifest["sample_list_sha256"], "checkpoint_selection": FINAL_EPOCH if args.split == "module_folds" else "minimum validation cross-entropy",
             "input": "PIL grayscale, float32 /255; no resizing; SegFormer ImageNet RGB normalization; pretrained ResNet/MobileNetV3 encoders grayscale (x-0.449)/0.226; Lite detail branches use unnormalized pixels",
             "initialization_source": initialization_source(args.model, args.initialization),
         }
@@ -255,8 +263,8 @@ def train(args, epoch_callback=None):
         raise ValueError("Epochs, batch size and learning rate must be positive")
     seed_everything(config["seed"])
     datasets = load_datasets(config["data_root"], manifest)
-    audit = audit_datasets(datasets)
-    if config["split"] == "module_grouped" and any(audit["module_overlap"].values()):
+    audit = audit_datasets(datasets, config["split"])
+    if config["split"] in LEAKAGE_SAFE_SPLITS and any(audit["module_overlap"].values()):
         raise ValueError("Module leakage detected in saved grouped split")
     if resumed:
         previous_audit = json.loads((run_dir / "dataset_audit.json").read_text())
@@ -288,15 +296,17 @@ def train(args, epoch_callback=None):
             torch.cuda.set_rng_state_all(resumed["cuda_rng"])
     if start_epoch > config["epochs"]:
         raise ValueError("Run already reached its epoch budget; use --epochs with a larger budget to continue")
-    validation_loader = make_loader(datasets["val"], config["batch_size"], args.workers, device)
+    validation_loader = make_loader(datasets["val"], config["batch_size"], args.workers, device) if "val" in datasets else None
     write_json(run_dir / "status.json", {"state": "training", "next_epoch": start_epoch})
     try:
         for epoch in range(start_epoch, config["epochs"] + 1):
             training_loader = make_loader(datasets["train"], config["batch_size"], args.workers, device, True, config["seed"] + epoch)
             train_report = run_epoch(model, training_loader, device, optimizer, objective=objective)
-            val_report = run_epoch(model, validation_loader, device, objective=objective)
-            history.append({"epoch": epoch, "learning_rate": optimizer.param_groups[0]["lr"], "train": train_report, "val": val_report})
-            improved = val_report["cross_entropy"] < best_loss
+            entry = {"epoch": epoch, "learning_rate": optimizer.param_groups[0]["lr"], "train": train_report}
+            if validation_loader is not None:
+                entry["val"] = val_report = run_epoch(model, validation_loader, device, objective=objective)
+            history.append(entry)
+            improved = validation_loader is not None and val_report["cross_entropy"] < best_loss
             if improved:
                 best_loss, best_epoch = val_report["cross_entropy"], epoch
             save_checkpoint(run_dir / "checkpoints/last.pt", model, optimizer, epoch, best_loss, best_epoch, history, config)
@@ -305,6 +315,9 @@ def train(args, epoch_callback=None):
                 write_json(run_dir / "best_validation.json", history[-1])
             save_history(run_dir, history)
             write_json(run_dir / "status.json", {"state": "training", "completed_epoch": epoch, "best_epoch": best_epoch})
+            if validation_loader is None:
+                print(f"epoch={epoch}/{config['epochs']} train_loss={train_report['loss']:.5f} train_ce={train_report['cross_entropy']:.5f}", flush=True)
+                continue
             print(f"epoch={epoch}/{config['epochs']} train_loss={train_report['loss']:.5f} val_loss={val_report['loss']:.5f} val_ce={val_report['cross_entropy']:.5f} val_mIoU={val_report['el29']['macro_iou']:.5f} best_epoch={best_epoch}", flush=True)
             if epoch_callback is not None and epoch_callback(epoch, history[best_epoch - 1]):
                 raise TrainingPruned(f"Search pruned after epoch {epoch}")
@@ -315,7 +328,7 @@ def train(args, epoch_callback=None):
         write_json(run_dir / "status.json", {"state": "interrupted", "error": str(error), "last_completed_epoch": history[-1]["epoch"] if history else None})
         raise
     write_json(run_dir / "status.json", {"state": "completed", "completed_epoch": config["epochs"], "best_epoch": best_epoch})
-    print(f"Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '{run_dir}' --eval-split val", flush=True)
+    print(f"Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '{run_dir}' --eval-split {'val' if validation_loader is not None else 'test'}", flush=True)
     return run_dir
 
 
@@ -325,19 +338,24 @@ def evaluate(args):
     manifest = json.loads((run_dir / "splits.json").read_text())
     root = args.data_root or config["data_root"]
     datasets = load_datasets(root, manifest)
-    audit = audit_datasets(datasets)
+    if args.eval_split not in datasets:
+        raise ValueError(f"This run has no {args.eval_split} split")
+    audit = audit_datasets(datasets, config["split"])
     previous_audit = json.loads((run_dir / "dataset_audit.json").read_text())
     if previous_audit["splits"] != audit["splits"]:
         raise ValueError("Dataset content differs from the training run")
+    checkpoint_name = "checkpoints/last.pt" if config.get("checkpoint_selection") == FINAL_EPOCH else "checkpoints/best.pt"
+    checkpoint = torch.load(run_dir / checkpoint_name, map_location="cpu", weights_only=False)
+    if checkpoint_name.endswith("last.pt") and checkpoint["epoch"] != config["epochs"]:
+        raise ValueError(f"Final-epoch run stopped at epoch {checkpoint['epoch']} of {config['epochs']}; resume it first")
     device = choose_device(args.device)
     model = build_model(config["model"], config["initialization"], config["variant"], load_pretrained=False).to(device)
-    checkpoint = torch.load(run_dir / "checkpoints/best.pt", map_location="cpu", weights_only=False)
     model.load_state_dict(checkpoint["model"])
     directory = run_dir / "evaluation" / f"{args.eval_split}-{timestamp()}"
     directory.mkdir(parents=True, exist_ok=False)
     loader = make_loader(datasets[args.eval_split], args.batch_size or config["batch_size"], args.workers, device)
     report = run_epoch(model, loader, device, output_dir=directory, figures=args.figures, objective=objective_for_config(config))
-    report.update({"split": args.eval_split, "checkpoint": "checkpoints/best.pt", "epoch": checkpoint["epoch"], "sample_list_sha256": manifest["sample_list_sha256"], "dataset_coverage": audit["splits"][args.eval_split]})
+    report.update({"split": args.eval_split, "checkpoint": checkpoint_name, "epoch": checkpoint["epoch"], "sample_list_sha256": manifest["sample_list_sha256"], "dataset_coverage": audit["splits"][args.eval_split]})
     save_evaluation(directory, report)
     write_json(directory / "environment.json", environment(device))
     write_json(directory / "palette.json", {entry.label: {"name": entry.name, "rgb": list(entry.rgb)} for entry in EL_CLASSES})
@@ -367,12 +385,12 @@ def smoke(args):
     seed_everything(args.seed)
     device = choose_device(args.device)
     root = args.data_root or ROOT / "data/BenchmarkELimages/dataset_20221008"
-    manifest = prepare_manifest(root, args.split, args.split_seed)
+    manifest = prepare_manifest(root, args.split, split_number(args))
     datasets = load_datasets(root, manifest)
     model = build_model(args.model, args.initialization, args.variant).to(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.learning_rate or 1e-4)
-    report = {"purpose": "One training batch and one validation batch only; NOT benchmark results", "model": args.model, "initialization": args.initialization, "variant": args.variant, "loss": args.loss, "focus_extra": args.focus_extra, "dice_weight": args.dice_weight, "parameters": sum(parameter.numel() for parameter in model.parameters())}
-    for phase in ("train", "val"):
+    report = {"purpose": "One training batch and one held-out batch only; NOT benchmark results", "model": args.model, "initialization": args.initialization, "variant": args.variant, "loss": args.loss, "focus_extra": args.focus_extra, "dice_weight": args.dice_weight, "parameters": sum(parameter.numel() for parameter in model.parameters())}
+    for phase in ("train", "val" if "val" in datasets else "test"):
         loader = make_loader(datasets[phase], args.batch_size or 2, args.workers, device)
         report[phase] = run_epoch(model, [next(iter(loader))], device, optimizer if phase == "train" else None, objective=SegmentationObjective(args.loss, focus_extra=args.focus_extra, dice_weight=args.dice_weight))
     directory = Path(args.output_root) / "smoke" / args.model / timestamp()
@@ -401,7 +419,8 @@ def main(argv=None, default_model=None, epoch_callback=None):
     parser.add_argument("--dice-weight", type=float, default=1.0)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--split-seed", type=int, default=42)
-    parser.add_argument("--split", choices=("module_grouped", "official"), default="module_grouped")
+    parser.add_argument("--split", choices=("module_grouped", "official", "module_folds"), default="module_grouped")
+    parser.add_argument("--fold", type=int, choices=range(FOLD_COUNT), help="Held-out test fold for --split module_folds")
     parser.add_argument("--workers", type=int, default=2)
     parser.add_argument("--device", default="auto", choices=("auto", "cuda", "cpu", "mps"))
     parser.add_argument("--eval-split", choices=("val", "test"), default="test")
@@ -424,14 +443,16 @@ def main(argv=None, default_model=None, epoch_callback=None):
         parser.error("detail-context requires a SolarVortex Lite model")
     if args.action in ("train", "smoke") and not args.resume and args.model not in ("solar-unet", *LITE_MODELS) and args.variant in ("detail", "context"):
         parser.error("detail/context variants require --model solar-unet or a SolarVortex Lite model")
+    if args.action in ("train", "smoke", "audit") and not args.resume and (args.fold is None) == (args.split == "module_folds"):
+        parser.error("--split module_folds and --fold must be used together")
     if args.action == "cleanup":
         return cleanup_legacy(args.output_root)
     if args.action == "smoke":
         return smoke(args)
     if args.action == "audit":
         root = args.data_root or ROOT / "data/BenchmarkELimages/dataset_20221008"
-        manifest = prepare_manifest(root, args.split, args.split_seed)
-        report = audit_datasets(load_datasets(root, manifest))
+        manifest = prepare_manifest(root, args.split, split_number(args))
+        report = audit_datasets(load_datasets(root, manifest), args.split)
         directory = Path(args.output_root) / "audits" / timestamp()
         write_json(directory / "splits.json", manifest)
         write_json(directory / "dataset_audit.json", report)

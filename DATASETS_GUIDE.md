@@ -272,14 +272,16 @@ Documented in [`README.md`](./README.md) and [`Raj_Paper/solarvortexpaperv2.md`]
      by cell filename. Cells from the same module share camera gain, illumination, wafer
      batch, and degradation history.
    - **Measured leakage in the official `dataset_20221008` split:** 36 of 72 test cells and
-     26 of 70 validation cells come from modules also in training. No identical cells are
-     shared. Report official-split results separately.
+     26 of 70 validation cells come from modules also in training, judged by filename
+     number. Report official-split results separately.
+   - **Filename numbers are not reliable module IDs.** Some CFVS and ARTS modules were
+     photographed several times under different numbers, SDLE panels are named later in the
+     filename, and BMRK cells do not name a module. Use `module_group` in
+     [`folds.py`](Segmentation/datasets/folds.py), not the filename number.
    - **Labelled cells by source prefix:** CSIR 231, ARTS 194, CFVS 187, BMRK 65, SDLE 18.
      The three largest can each be held out to test on an unseen source.
-   - **Misaligned masks:** at least 8 of the 623 training and validation cells have label
-     masks that do not line up with the image. The list is in
-     [`summary.json`](Segmentation_Lite/analysis/label_alignment/summary.json). The test
-     split has not been checked.
+   - **Misaligned masks:** at least 13 of the 695 cells have label masks that do not line up
+     with the image. The list is in [`folds.py`](Segmentation/datasets/folds.py).
 
 3. **No test-time leakage from pre-baked augmentations:**
    - In `BenchmarkELimages`, `flip_180_`, `mirror_180_`, and `rotate_180_` files belong

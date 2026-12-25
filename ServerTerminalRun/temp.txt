@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 
 # Run inside tmux: bash ServerTerminalRun/temp.txt
-# Seed confirmation: repeats the leading pretrained Lite models and their controls with training seeds 7 and 123,
-# and trains ImageNet-pretrained DeepLabV3+ and U-Net++ baselines with seeds 42, 7 and 123.
-# Validation only; no held-out test evaluation. Safe to rerun: archived runs are skipped,
-# interrupted runs resume from checkpoints/last.pt and finished runs are only evaluated and archived.
-# The previous capacity launcher is preserved in Git: git show d10a3f5:ServerTerminalRun/temp.txt
+# Five-fold evaluation of four ImageNet-pretrained models on the leakage-safe folds in datasets/folds_v1.json.
+# Each cell is tested once by a model that never saw its module. The final epoch (50) is always used.
+# Safe to rerun: archived runs are skipped, interrupted runs resume from checkpoints/last.pt and finished runs
+# are only evaluated and archived. Do not change models or settings in response to these test-fold scores.
+# The previous launcher is preserved in Git: git show 6fff562:ServerTerminalRun/temp.txt
 set -Eeuo pipefail
 export LC_COLLATE=C
 
@@ -17,22 +17,16 @@ fi
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 repo_root="$(git -C "$script_dir" rev-parse --show-toplevel)"
 lock_dir="$script_dir/.solar-vortex-lite.lock"
-archive_root="$repo_root/Segmentation_Lite/SolarVortex_Lite/results/lite-confirm-pretrained-b8"
-# model:variant:loss:seed in priority order. All use ImageNet weights. Seed-42 focus runs already exist.
+archive_root="$repo_root/Segmentation_Lite/SolarVortex_Lite/results/folds-v1-pretrained-focus-b8-seed42"
+# model:variant:fold. Finishing one fold gives a complete four-model comparison.
 runs=()
-for seed in 7 123; do
+for fold in 0 1 2 3 4; do
     runs+=(
-        "solar-vortex-lite-mnv3s:detail-context:ce-dice-focus:$seed"
-        "solar-vortex-lite-mnv3l:detail-context:ce-dice-focus:$seed"
-        "deeplabv3plus-mnv3l:dynamic:ce-dice-focus:$seed"
-        "deeplabv3plus:dynamic:ce-dice-focus:$seed"
+        "solar-vortex-lite-mnv3l:detail-context:$fold"
+        "deeplabv3plus-mnv3l:dynamic:$fold"
+        "deeplabv3plus:dynamic:$fold"
+        "unetpp:dynamic:$fold"
     )
-done
-for seed in 42 7 123; do
-    runs+=("deeplabv3plus:dynamic:ce-dice:$seed")
-done
-for seed in 42 7 123; do
-    runs+=("unetpp:dynamic:ce-dice:$seed" "unetpp:dynamic:ce-dice-focus:$seed")
 done
 
 if ! mkdir "$lock_dir"; then
@@ -41,7 +35,7 @@ if ! mkdir "$lock_dir"; then
     exit 1
 fi
 trap 'rmdir "$lock_dir" || echo "ERROR: Could not remove $lock_dir" >&2' EXIT
-log="$(mktemp "$script_dir/solar-vortex-lite-confirm.log.XXXXXXXX")"
+log="$(mktemp "$script_dir/solar-vortex-folds.log.XXXXXXXX")"
 echo "Live output will also be saved to: $log"
 
 py() {
@@ -49,14 +43,14 @@ py() {
 }
 
 run_one() {
-    local model="$1" variant="$2" loss="$3" seed="$4"
-    local name="confirm-pretrained-$loss-b8-seed$seed"
+    local model="$1" variant="$2" fold="$3"
+    local name="folds-v1-pretrained-focus-b8-seed42-fold$fold"
     local run_dir="$PWD/results/runs/$model/$name"
-    local destination="$archive_root/$model-$loss-seed$seed"
+    local destination="$archive_root/$model-fold$fold"
     local state="" report file aside count
     local reports=()
     echo
-    echo "===== $model | $loss | seed $seed | $(date -Iseconds) ====="
+    echo "===== $model | fold $fold | $(date -Iseconds) ====="
     if [ -e "$destination" ]; then
         echo "Already archived; skipping: $destination"
         return 0
@@ -76,31 +70,31 @@ run_one() {
             mv "$run_dir" "$aside"
         fi
         py -m training.run train --model "$model" --init pretrained --variant "$variant" \
-            --loss "$loss" --split module_grouped --split-seed 42 --seed "$seed" \
+            --loss ce-dice-focus --split module_folds --fold "$fold" --seed 42 \
             --epochs 50 --batch-size 8 --learning-rate 0.0001 --device cuda --run-name "$name"
     fi
 
     shopt -s nullglob
-    reports=("$run_dir"/evaluation/val-*/palette.json)
+    reports=("$run_dir"/evaluation/test-*/palette.json)
     shopt -u nullglob
     if [ "${#reports[@]}" -eq 0 ]; then
-        echo "[Evaluating the selected checkpoint on validation]"
-        py -m training.run evaluate --run-dir "$run_dir" --eval-split val --batch-size 8 --device cuda --figures 6
+        echo "[Evaluating the final epoch on the held-out fold]"
+        py -m training.run evaluate --run-dir "$run_dir" --eval-split test --batch-size 8 --device cuda --figures 6
         shopt -s nullglob
-        reports=("$run_dir"/evaluation/val-*/palette.json)
+        reports=("$run_dir"/evaluation/test-*/palette.json)
         shopt -u nullglob
     fi
     if [ "${#reports[@]}" -ne 1 ]; then
-        echo "ERROR: Expected exactly one complete validation report in $run_dir/evaluation; found ${#reports[@]}." >&2
+        echo "ERROR: Expected exactly one complete test report in $run_dir/evaluation; found ${#reports[@]}." >&2
         return 1
     fi
     report="$(dirname "${reports[0]}")"
 
     # The partial folder holds copies only; the full run stays in $run_dir.
     rm -rf "$destination.partial"
-    mkdir -p "$destination.partial/validation/qualitative"
+    mkdir -p "$destination.partial/test/qualitative"
     for file in config.json splits.json dataset_audit.json environment.json model_stats.json \
-        status.json history.csv best_validation.json; do
+        status.json history.csv; do
         cp "$run_dir/$file" "$destination.partial/$file"
     done
     shopt -s nullglob
@@ -112,7 +106,7 @@ run_one() {
         if [ "$count" -ge 6 ]; then
             break
         fi
-        cp "$file" "$destination.partial/validation/qualitative/"
+        cp "$file" "$destination.partial/test/qualitative/"
         count=$((count + 1))
     done
     shopt -u nullglob
@@ -120,20 +114,20 @@ run_one() {
     for file in "$report"/*; do
         case "$(basename "$file")" in
             predictions|qualitative) ;;
-            *) cp -R "$file" "$destination.partial/validation/" ;;
+            *) cp -R "$file" "$destination.partial/test/" ;;
         esac
     done
     mv "$destination.partial" "$destination"
     echo "Archived: $destination"
 }
 
-run_confirmation() {
-    local conda_executable spec model variant loss seed
-    echo "SolarVortex Lite seed confirmation and pretrained baselines"
+run_folds() {
+    local conda_executable spec model variant fold
+    echo "SolarVortex five-fold evaluation"
     echo "Started: $(date -Iseconds)"
     echo "Repository commit: $(git -C "$repo_root" log -1 --format='%H %s')"
-    echo "${#runs[@]} validation-only runs: ImageNet weights, 50 epochs, batch size 8, learning rate 1e-4, grouped split seed 42."
-    echo "No held-out test evaluation and no repeat of completed runs. U-Net++ runs are the slowest and go last."
+    echo "${#runs[@]} runs: ImageNet weights, CE + Dice + 3x focus CE, 50 epochs, batch size 8, learning rate 1e-4, seed 42."
+    echo "Expect roughly 8 hours; U-Net++ is the slowest model."
     df -h "$repo_root"
     nvidia-smi || echo "WARNING: nvidia-smi failed"
 
@@ -149,186 +143,133 @@ run_confirmation() {
     fi
     cd "$repo_root/Segmentation"
 
-    echo "[Checking source, dataset, split, packages, GPU and disk against the capacity runs]"
+    echo "[Checking source, dataset, folds, packages, GPU and disk]"
     py - <<'PY'
+import hashlib
 import importlib.metadata
 import json
 from pathlib import Path
 import shutil
 
 import torch
+from datasets.folds import FOLD_COUNT, FOLDS_PATH, MISALIGNED_MASKS
+from datasets.module_split import _base_name
 from training.data import audit_datasets, load_datasets, prepare_manifest
 
-capacity = Path("results/runs/solar-vortex-lite-mnv3s/capacity-pretrained-focus-b8-seed42")
-for folder in ("datasets", "training", "evaluation", "models/baselines", "models/custom"):
-    saved = {path.relative_to(capacity / "source") for path in (capacity / "source" / folder).rglob("*.py")}
-    current = {path for path in Path(folder).rglob("*.py")}
-    for path in sorted(saved | current):
-        if path not in saved or path not in current or path.read_bytes() != (capacity / "source" / path).read_bytes():
-            raise SystemExit(f"ERROR: Source differs from the capacity runs: {path}")
-config = json.loads((capacity / "config.json").read_text())
-old_audit = json.loads((capacity / "dataset_audit.json").read_text())
-old_env = json.loads((capacity / "environment.json").read_text())
-status = json.loads((capacity / "status.json").read_text())
+reference = Path("results/runs/solar-vortex-lite-mnv3l/confirm-pretrained-ce-dice-focus-b8-seed7")
+for name in ("training/models.py", "training/losses.py", "datasets/data_loader.py", "datasets/el_classes.py",
+             "datasets/module_split.py", "evaluation/metrics.py", "models/custom/solar_unet.py",
+             "models/custom/solar_vortex_lite.py", "models/custom/solar_vortex_lite_v2.py"):
+    if Path(name).read_bytes() != (reference / "source" / name).read_bytes():
+        raise SystemExit(f"ERROR: Source differs from the three-seed runs: {name}")
+old_audit = json.loads((reference / "dataset_audit.json").read_text())
+old_env = json.loads((reference / "environment.json").read_text())
 root = Path("data/BenchmarkELimages/dataset_20221008")
-manifest = prepare_manifest(root, "module_grouped", 42)
-audit = audit_datasets(load_datasets(root, manifest))
-expected = {"loss": "ce-dice-focus", "initialization": "pretrained", "seed": 42, "epochs": 50, "batch_size": 8,
-            "learning_rate": 0.0001, "split_sample_list_sha256": manifest["sample_list_sha256"]}
-for key, value in expected.items():
-    if config.get(key) != value:
-        raise SystemExit(f"ERROR: Capacity run {key} differs: {config.get(key)!r} != {value!r}")
-if status.get("state") != "completed":
-    raise SystemExit("ERROR: The reference capacity run was not completed")
-if audit["splits"] != old_audit["splits"] or any(audit["module_overlap"].values()):
-    raise SystemExit("ERROR: Dataset content or module grouping differs from the capacity runs")
+if audit_datasets(load_datasets(root, prepare_manifest(root, "module_grouped", 42)))["splits"] != old_audit["splits"]:
+    raise SystemExit("ERROR: Dataset content differs from the three-seed runs")
+tested = []
+for fold in range(FOLD_COUNT):
+    datasets = load_datasets(root, prepare_manifest(root, "module_folds", fold))
+    audit = audit_datasets(datasets, "module_folds")
+    if set(datasets) != {"train", "test"} or any(audit["module_overlap"].values()):
+        raise SystemExit(f"ERROR: Fold {fold} has overlapping modules or unexpected splits")
+    if any(_base_name(image.name) in MISALIGNED_MASKS for image, _ in datasets["train"].samples):
+        raise SystemExit(f"ERROR: Fold {fold} trains on a misaligned mask")
+    tested += [image.name for image, _ in datasets["test"].samples]
+    print(f"Fold {fold}: {len(datasets['train'])} training files, {len(datasets['test'])} test cells", flush=True)
+if len(tested) != 695 or len(set(tested)) != 695:
+    raise SystemExit("ERROR: The folds do not test each of the 695 cells exactly once")
 if not torch.cuda.is_available():
     raise SystemExit("ERROR: CUDA is unavailable in the raj environment")
 for package, recorded in old_env["packages"].items():
     if recorded is not None and importlib.metadata.version(package) != recorded:
-        raise SystemExit(f"ERROR: {package} differs from the capacity runs")
+        raise SystemExit(f"ERROR: {package} differs from the three-seed runs")
 if old_env["cuda_runtime"] != torch.version.cuda or old_env["gpu"] != torch.cuda.get_device_name(0):
-    raise SystemExit("ERROR: CUDA runtime or GPU differs from the capacity runs")
+    raise SystemExit("ERROR: CUDA runtime or GPU differs from the three-seed runs")
 free_gib = shutil.disk_usage(".").free / 2**30
 if free_gib < 20:
     raise SystemExit(f"ERROR: Only {free_gib:.1f} GiB free; keep at least 20 GiB")
-print("Source, dataset, software, GPU and disk match the capacity runs.", flush=True)
+print(f"All checks passed. folds_v1.json sha256: {hashlib.sha256(FOLDS_PATH.read_bytes()).hexdigest()}", flush=True)
 PY
 
     echo "[Running tests]"
     py -m unittest evaluation.test_metrics training.test_run training.test_models training.test_optuna_lite -v
 
-    echo "[Batch-size-8 GPU smoke tests with ImageNet weights]"
+    echo "[Batch-size-8 GPU smoke tests on fold 0]"
     for spec in "${runs[@]}"; do
-        IFS=: read -r model variant loss seed <<< "$spec"
-        # One smoke test per model and loss is enough.
-        case "$seed:$model:$loss" in
-            7:*:ce-dice-focus|42:deeplabv3plus:ce-dice|42:unetpp:ce-dice) ;;
-            *) continue ;;
-        esac
-        if [ -e "$archive_root/$model-$loss-seed$seed" ]; then
+        IFS=: read -r model variant fold <<< "$spec"
+        if [ "$fold" != 0 ] || [ -e "$archive_root/$model-fold0" ]; then
             continue
         fi
-        py -m training.run smoke --model "$model" --init pretrained --variant "$variant" --loss "$loss" \
-            --split module_grouped --split-seed 42 --seed "$seed" --batch-size 8 --device cuda
+        py -m training.run smoke --model "$model" --init pretrained --variant "$variant" --loss ce-dice-focus \
+            --split module_folds --fold 0 --seed 42 --batch-size 8 --device cuda
     done
 
-    echo "[Training, validating and archiving]"
+    echo "[Training, testing and archiving]"
     for spec in "${runs[@]}"; do
-        IFS=: read -r model variant loss seed <<< "$spec"
-        run_one "$model" "$variant" "$loss" "$seed"
+        IFS=: read -r model variant fold <<< "$spec"
+        run_one "$model" "$variant" "$fold"
     done
 
     echo
-    echo "[Three-seed comparison and speed benchmark]"
+    echo "[Five-fold summary]"
     py - <<'PY'
 import csv
 import json
 from pathlib import Path
 import statistics
-import time
 
-import torch
-from torch.utils.flop_counter import FlopCounterMode
-from training.models import build_model
+import numpy as np
+from datasets.el_classes import EL10_NAMES
 
-results = Path("../Segmentation_Lite/SolarVortex_Lite/results")
-confirm = results / "lite-confirm-pretrained-b8"
-capacity = results / "lite-capacity-focus-b8-seed42"
-directories = [path for path in confirm.iterdir() if (path / "validation/metrics.json").is_file()]
-directories += [capacity / f"{name}-pretrained" for name in
-                ("solar-vortex-lite-mnv3s", "solar-vortex-lite-mnv3l", "deeplabv3plus-mnv3l", "deeplabv3plus")]
-columns = ("el10_defect_miou", "thin_f1", "crack_f1", "crack_precision", "crack_recall",
-           "gridline_f1", "gridline_precision", "gridline_recall", "el29_miou", "val_ce")
-rows, groups = [], {}
-for directory in directories:
-    metrics = json.loads((directory / "validation/metrics.json").read_text())
-    config = json.loads((directory / "config.json").read_text())
-    if config["initialization"] != "pretrained":
-        raise SystemExit(f"ERROR: Not a pretrained run: {directory}")
-    classes = {entry["name"]: entry for entry in metrics["el10"]["per_class"]}
-    row = {"model": config["model"], "loss": config["loss"], "seed": config["seed"],
-           "parameters": json.loads((directory / "model_stats.json").read_text())["parameters"],
-           "best_epoch": metrics["epoch"], "val_ce": metrics["cross_entropy"],
-           "el29_miou": metrics["el29"]["macro_iou"], "el10_defect_miou": metrics["el10"]["defect_macro_iou"],
-           "thin_f1": (classes["crack"]["dice"] + classes["gridline"]["dice"]) / 2}
-    for name in ("crack", "gridline"):
-        for key in ("dice", "precision", "recall"):
-            row[f"{name}_{'f1' if key == 'dice' else key}"] = classes[name][key]
-    rows.append(row)
-    groups.setdefault((row["model"], row["loss"]), []).append(row)
+archive = Path("../Segmentation_Lite/SolarVortex_Lite/results/folds-v1-pretrained-focus-b8-seed42")
+crack, gridline = EL10_NAMES.index("crack"), EL10_NAMES.index("gridline")
 
-def write_csv(path, values):
-    with path.open("w", newline="") as stream:
+def scores(matrix):
+    hit = np.diag(matrix).astype(float)
+    truth, predicted = matrix.sum(1), matrix.sum(0)
+    union = truth + predicted - hit
+    iou = np.divide(hit, union, out=np.full(len(hit), np.nan), where=union > 0)
+    f1 = np.divide(2 * hit, truth + predicted, out=np.full(len(hit), np.nan), where=truth + predicted > 0)
+    return {"thin_f1": (f1[crack] + f1[gridline]) / 2, "crack_f1": f1[crack], "gridline_f1": f1[gridline],
+            "defect_miou": float(np.nanmean(iou[4:10])), **{f"{EL10_NAMES[i]}_iou": iou[i] for i in range(4, 10)}}
+
+rows, pooled = [], []
+for model in ("unetpp", "solar-vortex-lite-mnv3l", "deeplabv3plus", "deeplabv3plus-mnv3l"):
+    total, members = 0, []
+    for fold in range(5):
+        directory = archive / f"{model}-fold{fold}"
+        metrics = json.loads((directory / "test/metrics.json").read_text())
+        config = json.loads((directory / "config.json").read_text())
+        found = (config["model"], config["split"], config["split_seed"], metrics["split"], metrics["checkpoint"], metrics["epoch"])
+        if found != (model, "module_folds", fold, "test", "checkpoints/last.pt", 50):
+            raise SystemExit(f"ERROR: Unexpected settings in {directory}: {found}")
+        matrix = np.array(metrics["el10"]["confusion_matrix"], dtype=np.int64)
+        total = total + matrix
+        members.append(scores(matrix))
+        rows.append({"model": model, "fold": fold, "test_cells": metrics["dataset_coverage"]["samples"], **members[-1]})
+    parameters = json.loads((directory / "model_stats.json").read_text())["parameters"]
+    pooled.append({"model": model, "parameters": parameters, **scores(total),
+                   "thin_f1_fold_sd": statistics.stdev(item["thin_f1"] for item in members),
+                   "defect_miou_fold_sd": statistics.stdev(item["defect_miou"] for item in members)})
+for name, values in (("per_fold.csv", rows), ("pooled.csv", pooled)):
+    with (archive / name).open("w", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=list(values[0]))
         writer.writeheader()
         writer.writerows(values)
-
-rows.sort(key=lambda row: (row["model"], row["loss"], row["seed"]))
-write_csv(confirm / "per_seed.csv", rows)
-summary = []
-for (model, loss), members in groups.items():
-    seeds = sorted(row["seed"] for row in members)
-    if seeds != [7, 42, 123]:
-        raise SystemExit(f"ERROR: {model} {loss} has seeds {seeds}, expected [7, 42, 123]")
-    item = {"model": model, "loss": loss, "seeds": len(seeds), "parameters": members[0]["parameters"]}
-    for column in columns:
-        values = [row[column] for row in members]
-        item[f"{column}_mean"], item[f"{column}_sd"] = statistics.mean(values), statistics.stdev(values)
-    summary.append(item)
-summary.sort(key=lambda item: -item["thin_f1_mean"])
-write_csv(confirm / "summary.csv", summary)
-print(f"{'model':26s} {'loss':14s} {'params':>11s} {'defect mIoU':>16s} {'thin F1':>16s} {'crack F1':>16s} {'gridline F1':>16s}")
-for item in summary:
-    cells = " ".join(f"{item[f'{name}_mean']:>8.4f}+-{item[f'{name}_sd']:.4f}"
-                     for name in ("el10_defect_miou", "thin_f1", "crack_f1", "gridline_f1"))
-    print(f"{item['model']:26s} {item['loss']:14s} {item['parameters']:>11,} {cells}")
-print("Validation only; mean and sample SD over training seeds 7, 42 and 123. Thin F1 is the crack/gridline mean.", flush=True)
-
-def timed(model, images, repeats, warmup, synchronize):
-    timings = []
-    with torch.inference_mode():
-        for step in range(warmup + repeats):
-            synchronize()
-            start = time.perf_counter()
-            model(images)
-            synchronize()
-            if step >= warmup:
-                timings.append(time.perf_counter() - start)
-    return statistics.median(timings)
-
-speed = []
-torch.set_num_threads(4)
-variants = {row["model"]: "detail-context" if row["model"].startswith("solar") else "dynamic" for row in rows}
-for name, variant in {**variants, "solar-vortex-lite": "detail-context", "segformer-b0": "dynamic"}.items():
-    model = build_model(name, "scratch" if name == "solar-vortex-lite" else "pretrained", variant, load_pretrained=False).eval()
-    image = torch.rand(1, 1, 512, 512)
-    counter = FlopCounterMode(display=False)
-    with torch.no_grad(), counter:
-        model(image)
-    cpu = timed(model, image, 10, 3, lambda: None)
-    model.cuda()
-    one = timed(model, image.cuda(), 100, 20, torch.cuda.synchronize)
-    batch = image.cuda().repeat(32, 1, 1, 1)
-    torch.cuda.empty_cache()
-    torch.cuda.reset_peak_memory_stats()
-    many = timed(model, batch, 20, 5, torch.cuda.synchronize)
-    speed.append({"model": name, "parameters": sum(value.numel() for value in model.parameters()),
-                  "gmacs": round(counter.get_total_flops() / 2e9, 2), "gpu_batch1_ms": round(one * 1000, 2),
-                  "gpu_batch32_images_per_second": round(32 / many, 1),
-                  "gpu_batch32_peak_mib": round(torch.cuda.max_memory_allocated() / 2**20, 1),
-                  "cpu_4thread_batch1_ms": round(cpu * 1000, 1)})
-    del model, batch
-speed.sort(key=lambda item: item["gmacs"])
-write_csv(confirm / "speed.csv", speed)
-print()
-for item in speed:
-    print(" ".join(f"{key}={value}" for key, value in item.items()))
-print("Speed: FP32, 512x512, median timings, eager PyTorch.", flush=True)
+print("Pooled over all 695 cells (fold SD in brackets):")
+for item in pooled:
+    print(f"{item['model']:26s} {item['parameters']:>11,}  thin F1 {item['thin_f1']:.4f} ({item['thin_f1_fold_sd']:.4f})"
+          f"  crack F1 {item['crack_f1']:.4f}  gridline F1 {item['gridline_f1']:.4f}"
+          f"  defect mIoU {item['defect_miou']:.4f} ({item['defect_miou_fold_sd']:.4f})")
+print("\nThin F1 by fold:")
+for item in pooled:
+    print(f"{item['model']:26s}", " ".join(f"{row['thin_f1']:.4f}" for row in rows if row["model"] == item["model"]))
+print("Includes the 13 misaligned masks in the test folds; they were never used for training.", flush=True)
 PY
     echo "COMPLETE: $(date -Iseconds). Compact archives: $archive_root"
     echo "Back up the full server runs, including ignored checkpoints: $repo_root/Segmentation/results/runs"
     echo "Commit and push the log, archives and new run directories; do not delete any run directory."
 }
 
-run_confirmation 2>&1 | tee "$log"
+run_folds 2>&1 | tee "$log"

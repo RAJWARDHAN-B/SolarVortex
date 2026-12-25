@@ -78,7 +78,9 @@ Warnings about missing rare classes are expected: training has no `belt_mark`;
 grouped test has no corrosion pixels, even after EL-10 merging. Do not claim
 measured corrosion recall on that test set, and do not search seeds for better
 test scores. The official split (`--split official`) is available but has module
-overlap and must be reported separately.
+overlap and must be reported separately. For final results, use
+`--split module_folds --fold N` (0-4); these runs have no validation split and are tested
+at their final epoch with `--eval-split test`.
 
 ## 4. Smoke-Test Every Baseline
 

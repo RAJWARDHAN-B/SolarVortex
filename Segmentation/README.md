@@ -114,10 +114,18 @@ The baseline trainers support two split schemes:
 
 - **`official`** — the shipped split. Use for comparability with Pratt et al.
 - **`module_grouped`** — a deterministic 80/10/10 split grouped by module ID. Use for
-  leakage-free headline claims. Augmented copies stay in training; validation and test
+  model development. Augmented copies stay in training; validation and test
   use original images only. The seed defaults to `42`.
 
-Use `--split module_grouped` (default) or `--split official` with the shared runner.
+- **`module_folds`** — five frozen folds in `datasets/folds_v1.json`, used with `--fold 0`
+  to `--fold 4`. Use these for final claims. They merge repeated photographs that
+  `module_grouped` treats as separate modules, exclude 13 misaligned masks from training,
+  have no validation split and always evaluate the final epoch.
+
+A review on 2026-12-25 found that `module_grouped` still has some hidden module overlap; see
+the [paper](../Segmentation_Lite/Paper.md#hidden-module-overlap-and-five-folds).
+
+Use `--split module_grouped` (default), `official` or `module_folds` with the shared runner.
 Keep `--split-seed 42` fixed across comparisons. Each run saves its actual filename
 manifest and class coverage. Results from different split schemes are not directly comparable.
 

@@ -1,0 +1,32 @@
+{
+  "cells": 695,
+  "filename_modules": 453,
+  "merged_groups": 332,
+  "misaligned_masks": 13,
+  "cells_possibly_sharing_a_module_with_training": {
+    "official_val": {
+      "cells": 70,
+      "by_filename_number": 26,
+      "by_merged_group": 39,
+      "by_merged_group_without_BMRK": 33
+    },
+    "official_test": {
+      "cells": 72,
+      "by_filename_number": 36,
+      "by_merged_group": 50,
+      "by_merged_group_without_BMRK": 44
+    },
+    "module_grouped_seed42_val": {
+      "cells": 74,
+      "by_filename_number": 0,
+      "by_merged_group": 12,
+      "by_merged_group_without_BMRK": 7
+    },
+    "module_grouped_seed42_test": {
+      "cells": 72,
+      "by_filename_number": 0,
+      "by_merged_group": 27,
+      "by_merged_group_without_BMRK": 20
+    }
+  }
+}

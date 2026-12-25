@@ -36,8 +36,9 @@ def plot_history(run_dir, history):
     plots = Path(run_dir) / "plots"
     plots.mkdir(exist_ok=True)
     epochs = [entry["epoch"] for entry in history]
+    phases = [(phase, color) for phase, color in (("train", "#187864"), ("val", "#bb4638")) if phase in history[-1]]
     figure, axes = plt.subplots(1, 3, figsize=(16, 4), layout="constrained")
-    for phase, color in (("train", "#187864"), ("val", "#bb4638")):
+    for phase, color in phases:
         axes[0].plot(epochs, [entry[phase]["loss"] for entry in history], label=phase, color=color)
         for axis, key in zip(axes[1:], ("macro_iou", "macro_dice")):
             axis.plot(epochs, [entry[phase]["el29"][key] for entry in history], label=phase, color=color)
@@ -49,7 +50,7 @@ def plot_history(run_dir, history):
     figure.savefig(plots / "training_curves.png", dpi=180)
     plt.close(figure)
     figure, axes = plt.subplots(1, 2, figsize=(10, 4), layout="constrained")
-    for phase, color in (("train", "#187864"), ("val", "#bb4638")):
+    for phase, color in phases:
         axes[0].plot(epochs, [entry[phase].get("cross_entropy", entry[phase]["loss"]) for entry in history], label=phase, color=color)
         axes[1].plot(epochs, [entry[phase].get("soft_dice", 0.0) for entry in history], label=phase, color=color)
     for axis, title in zip(axes, ("Cross-entropy component", "Soft Dice loss component")):
@@ -58,6 +59,8 @@ def plot_history(run_dir, history):
         axis.legend()
     figure.savefig(plots / "loss_components.png", dpi=180)
     plt.close(figure)
+    if "val" not in history[-1]:
+        return
     for taxonomy in ("el29", "el10"):
         names = [row["name"] for row in history[-1]["val"][taxonomy]["per_class"]]
         values = np.array([

@@ -51,6 +51,10 @@ same check before work starts. The search was not exhaustive; repeat it before s
 - **The official split leaks modules.** 36 of its 72 test cells (50%) and 26 of 70
   validation cells come from modules also used in training. No identical cells are shared.
   Scores on that split may therefore be optimistic; the size of the effect is not measured.
+- **Filename numbers hide more leakage.** Some modules were photographed repeatedly under
+  different numbers. Up to 44 of 72 official test cells, and 20 of 72 in our earlier grouped
+  split, may share a module with training. See the
+  [paper](Segmentation_Lite/Paper.md#hidden-module-overlap-and-five-folds).
 - **The labelled cells come from five sources:** CSIR 231, ARTS 194, CFVS 187, BMRK 65 and
   SDLE 18. We can train on some and test on an unseen one without new data.
 - **False cracks are mostly on plain background.** In the focused Lite run, 19,807 of 27,530
@@ -67,7 +71,7 @@ same check before work starts. The search was not exhaustive; repeat it before s
   Lite's lead over DeepLabV3+ with the same encoder from about 0.025 to 0.067.
 - **Crack labels are thinner than the visible cracks:** a median of 2.5 px against 4 px. A
   prediction just 1 px too wide on each side could score at most 0.60 F1.
-- **Eight of 623 checked label masks do not line up with their image,** two of them in
+- **At least 13 of 695 label masks do not line up with their image,** two of them in the old
   validation. Those two alone change which model has the best defect mIoU. See the
   [paper](Segmentation_Lite/Paper.md#misaligned-label-masks).
 - **Lite is faster than U-Net++ but slower than DeepLabV3+ on our GPU:** 4.76 ms per image,

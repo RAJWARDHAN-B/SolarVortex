@@ -10,9 +10,10 @@ from PIL import Image
 import torch
 
 from datasets.el_classes import EL_CLASSES
+from datasets.folds import FOLDS_PATH, MISALIGNED_MASKS, module_group
 from training.data import load_datasets, prepare_manifest
 from training.losses import SegmentationObjective
-from training.run import TrainingPruned, coarse_predictions, main
+from training.run import TrainingPruned, coarse_predictions, main, make_loader
 
 
 def tiny_model(*args, **kwargs):
@@ -283,6 +284,48 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual((config["focus_extra"], config["dice_weight"]), (6, 0.5))
         checkpoint = torch.load(run_dir / "checkpoints/best.pt", weights_only=False)
         self.assertEqual(checkpoint["best_val_loss"], checkpoint["history"][0]["val"]["cross_entropy"])
+
+    def test_module_groups_merge_repeated_modules(self):
+        self.assertEqual(module_group("rotate_180_SDLE_00224_A1-DH3000-3000h-PT-cell52.png"), module_group("SDLE_00189_A1-DH3000-3000h-PT-cell19.png"))
+        self.assertNotEqual(module_group("SDLE_00224_A1-DH3000-3000h-PT-cell52.png"), module_group("SDLE_00513_A10-DH3000-3000h-PT-cell45.png"))
+        self.assertEqual(module_group("CFVS_00001_r1_c1.png"), module_group("CFVS_00046_r8_c4.png"))
+        self.assertNotEqual(module_group("CFVS_00046_r8_c4.png"), module_group("CFVS_00047_r8_c1.png"))
+        self.assertEqual(module_group("ARTS_00097_r4_c5.png"), module_group("ARTS_00005_r4_c5.png"))
+        self.assertEqual(module_group("BMRK_00018_cell0078.png"), module_group("BMRK_02546_cell2246.png"))
+        self.assertEqual(module_group("CSIR_00092_r12_c5.png"), "CSIR_00092")
+        assignment = json.loads(FOLDS_PATH.read_text())["group_to_fold"]
+        self.assertEqual(set(assignment.values()), set(range(5)))
+        self.assertLessEqual({module_group(name) for name in MISALIGNED_MASKS}, set(assignment))
+
+    @patch("training.run.build_model", side_effect=tiny_model)
+    def test_fold_run_uses_final_epoch_and_skips_misaligned_masks(self, factory):
+        folds = self.root / "folds.json"
+        folds.write_text(json.dumps({"group_to_fold": {"ARTS_00000": 0, "ARTS_00001": 1, "ARTS_00002": 2}}))
+        arguments = self.arguments("fold2") + ["--split", "module_folds", "--fold", "2"]
+        with patch("datasets.folds.FOLDS_PATH", folds), patch("datasets.folds.MISALIGNED_MASKS", {"ARTS_00001_r1_c1.png", "ARTS_00002_r1_c1.png"}):
+            run_dir = main(arguments)
+        splits = json.loads((run_dir / "splits.json").read_text())["samples"]
+        self.assertEqual({name: [Path(row["image"]).name for row in rows] for name, rows in splits.items()},
+                         {"train": ["ARTS_00000_r1_c1.png"], "test": ["ARTS_00002_r1_c1.png"]})
+        self.assertFalse((run_dir / "checkpoints/best.pt").exists())
+        self.assertNotIn("val", json.loads((run_dir / "history.json").read_text())[0])
+        command = ["evaluate", "--run-dir", str(run_dir), "--workers", "0", "--device", "cpu"]
+        metrics = json.loads((main(command) / "metrics.json").read_text())
+        self.assertEqual((metrics["split"], metrics["checkpoint"], metrics["epoch"]), ("test", "checkpoints/last.pt", 1))
+        with self.assertRaisesRegex(ValueError, "no val split"):
+            main([*command, "--eval-split", "val"])
+        config = json.loads((run_dir / "config.json").read_text())
+        (run_dir / "config.json").write_text(json.dumps({**config, "epochs": 2}))
+        with self.assertRaisesRegex(ValueError, "stopped at epoch 1 of 2"):
+            main(command)
+        with patch("sys.stderr"), self.assertRaises(SystemExit):
+            main(self.arguments("no-fold") + ["--split", "module_folds"])
+
+    def test_training_loader_never_yields_single_image_batch(self):
+        dataset = torch.utils.data.TensorDataset(torch.zeros(9, 1))
+        sizes = [len(batch[0]) for batch in make_loader(dataset, 4, 0, torch.device("cpu"), shuffle=True)]
+        self.assertEqual(sizes, [4, 4])
+        self.assertEqual(sum(len(batch[0]) for batch in make_loader(dataset, 4, 0, torch.device("cpu"))), 9)
 
     def test_legacy_cleanup_preserves_weights(self):
         legacy = self.root / "results/U-Net"
