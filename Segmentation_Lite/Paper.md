@@ -1,7 +1,8 @@
 # Segmentation Lite Paper
 
-Working document. Exploratory baselines and the fixed five-fold comparison
-are recorded below; controlled leakage and external validation remain pending.
+Working document. Exploratory baselines, the fixed five-fold comparison,
+the controlled module-overlap experiment, and the within-dataset source
+holdouts are recorded below. Independent dataset validation remains pending.
 
 ## Abstract
 
@@ -90,7 +91,8 @@ BMRK cells, whose modules are unknown. Results on it are for model selection onl
 
 **Why the official split is not used:** 36 of its 72 test cells and 26 of its 70
 validation cells come from modules that also appear in training, although no
-identical cells are shared. The effect on scores has not been measured yet.
+identical cells are shared. The [controlled module-overlap experiment](#controlled-module-overlap)
+tests a specific exposure, not the effect of using the official split as a whole.
 
 **Image sources:** the 695 original cells carry five filename prefixes: CSIR 231,
 ARTS 194, CFVS 187, BMRK 65 and SDLE 18. This allows testing on an unseen source.
@@ -869,6 +871,72 @@ The 95% intervals resample module groups from the saved predictions; they do
 not capture variation across training seeds. The old split informed model
 and recipe selection, so these scores are not independent final validation.
 
+### Controlled module overlap
+
+**BenchmarkELimages (2026-12-26).** Lite-MNV3-L and DeepLabV3+/MNV3-L ran in
+both conditions across five folds (20 runs), with the same recipe as the
+fixed five-fold comparison and evaluation at epoch 50. Within each fold,
+both conditions used the same test cells and the same training counts by
+source. For each eligible test module, the related condition swapped one
+distinct cell from that module into training, replacing a randomly chosen
+training cell from a different module of the same source.
+Across folds, 118 cells were swapped. Training used originals only and
+excluded the 13 known misaligned masks. Known repeat groups and groups
+without reliable cell coordinates were not used as donors. No byte-identical
+images were found across training and testing within any run.
+
+The primary outcome is pooled thin F1 on the **198 aligned test cells**
+whose modules supplied a training cell in the related condition. The
+secondary analysis covers all 577 test cells, including those 198.
+The [score summary](analysis/leakage_v1_summary.json) in `687c946` was
+reproduced from the saved predictions and matches the
+[server log](../ServerTerminalRun/solar-vortex-leakage.log.3tYSDB5X).
+
+| Model | Clean thin F1 | Related thin F1 | Related minus clean (paired 95% interval) | Change across all 577 cells |
+|---|---:|---:|---:|---:|
+| Lite-MNV3-L | 0.4779 | 0.4835 | +0.0055 [-0.0045, +0.0186] | +0.0004 |
+| DeepLabV3+/MNV3-L | 0.4193 | 0.4283 | +0.0089 [+0.0004, +0.0199] | +0.0029 |
+
+Changes are computed before rounding. On the 198-cell subset, both models
+gained more than 0.05 in fold 0 (+0.0815 and +0.0518) but declined in fold 3
+(-0.0278 and -0.0415). The pooled gains were small. Lite's interval includes
+zero, and DeepLabV3+'s lower bound is just above zero. The intervals resample
+paired test-module groups; they do not include variation from training seeds
+or donor selection. The arms match training source counts, not defect-class
+composition. This experiment does not estimate the effect of the official
+split or of repeated photographs.
+
+### Unseen-source holdouts
+
+**BenchmarkELimages (2026-12-27).** Each of the four models held out CSIR,
+ARTS and CFVS in turn (12 runs). Each run trained on original cells from the
+other sources, excluding known misaligned training masks, and evaluated the
+final checkpoint at epoch 50. All original cells from the held-out source
+were tested. The recorded image and mask hashes matched the dataset, with
+no shared module groups or byte-identical images between training and test.
+The [score summary](analysis/source_v1_summary.json) in `dccb5da` was
+reproduced from the saved predictions and matches the
+[server log](../ServerTerminalRun/solar-vortex-source.log.a6nFMFdK).
+
+| Model | CSIR thin F1 (231 cells) | ARTS thin F1 (194 cells) | CFVS thin F1 (187 cells) |
+|---|---:|---:|---:|
+| U-Net++ | **0.3359** | **0.4185** | **0.4781** |
+| DeepLabV3+/ResNet-34 | 0.3241 | 0.3332 | 0.4466 |
+| Lite-MNV3-L | 0.2626 | 0.3224 | 0.4179 |
+| DeepLabV3+/MNV3-L | 0.2964 | 0.2803 | 0.4356 |
+
+U-Net++ led on thin F1 for all three sources. Lite beat DeepLabV3+ with
+the same encoder on ARTS (+0.0421), but trailed it on CSIR (-0.0338) and
+CFVS (-0.0177). All four models scored lower than in the
+[five-fold results](analysis/fold_scores/summary.json) on the exact same
+cells from each source. Lite showed the largest drop for each source:
+0.1755 on CSIR, 0.1534 on ARTS, and 0.1068 on CFVS.
+
+These are single-seed transfer results within one dataset. Compared with
+the five-fold protocol, the holdouts also used fewer original training
+cells and no pre-made augmentations. The score differences therefore do
+not isolate the effect of changing sources at a fixed training size.
+
 ### Latency, Throughput, Parameters and Memory
 
 ### Error and Failure Analysis
@@ -911,10 +979,11 @@ require multiple seeds and a separately frozen held-out evaluation.
 
 ## External Validation
 
-First, hold out each large source (CSIR, ARTS and CFVS) in turn. Then use MSPS,
-subject to verifying provenance, overlap, access and compatible defect-label
-mapping. Binary masks cannot be assumed to provide corrosion labels. Report MSPS
-results without and with fine-tuning separately.
+The [unseen-source holdouts](#unseen-source-holdouts) are within BenchmarkELimages.
+For independent validation, use MSPS subject to verifying provenance, overlap,
+access and a compatible defect-label mapping. Binary masks cannot be assumed
+to provide corrosion labels. Report MSPS results without and with fine-tuning
+separately.
 
 ## Discussion and Limitations
 

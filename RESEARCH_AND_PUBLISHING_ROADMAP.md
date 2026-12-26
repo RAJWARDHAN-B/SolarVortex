@@ -50,13 +50,22 @@ same check before work starts. The search was not exhaustive; repeat it before s
 
 - **The official split leaks modules.** 36 of its 72 test cells (50%) and 26 of 70
   validation cells come from modules also used in training. No identical cells are shared.
-  Scores on that split may therefore be optimistic; the size of the effect is not measured.
+  The effect of using that split as a whole is still unknown.
 - **Filename numbers hide more leakage.** Some modules were photographed repeatedly under
   different numbers. Up to 44 of 72 official test cells, and 20 of 72 in our earlier grouped
   split, may share a module with training. See the
   [paper](Segmentation_Lite/Paper.md#hidden-module-overlap-and-five-folds).
-- **The labelled cells come from five sources:** CSIR 231, ARTS 194, CFVS 187, BMRK 65 and
-  SDLE 18. We can train on some and test on an unseen one without new data.
+- **One related training cell per test module gave small pooled gains.** In the
+  [controlled experiment](Segmentation_Lite/Paper.md#controlled-module-overlap),
+  thin F1 on 198 aligned test cells rose by 0.0055 for Lite-MNV3-L and 0.0089 for
+  DeepLabV3+/MNV3-L. Both models gained in some folds and lost in others. This
+  measures the specified swap, not the effect of the official split or repeated photos.
+- **The model ranking depends on the test source.** In the
+  [CSIR, ARTS and CFVS holdouts](Segmentation_Lite/Paper.md#unseen-source-holdouts),
+  U-Net++ led on all three. Lite beat the same-encoder DeepLabV3+ on ARTS
+  only. All models scored lower than in the five-fold protocol on the same
+  cells. Training size and augmentation also changed, so this is a transfer
+  result, not a controlled estimate of the effect of source alone.
 - **False cracks are mostly on plain background.** In the focused Lite run, 19,807 of 27,530
   false crack pixels (72%) were labelled background. This weakens the idea that busbars
   and gridlines are the main problem.
@@ -104,22 +113,23 @@ them, contribution 1 becomes the paper.
 
 ### Experiments, in order
 
-1. **Retrain four shortlisted models on five fresh module-grouped folds:** U-Net++,
-   Lite-MNV3-L, DeepLabV3+/ResNet-34 and DeepLabV3+/MNV3-L. Fix the folds and the checkpoint
-   rule first. Three-seed confirmation on the current split is done. U-Net++ is the
-   natural teacher and Lite-MNV3-L the student.
-2. **Decide how to handle the misaligned masks,** then apply the same alignment check to
-   the test set before any test run. Checking labels does not involve model scores.
-3. **Measure leakage fairly.** Keep the test cells fixed. Train once with other cells from
-   their modules and once without, using the same number of training cells. Comparing the
-   official and grouped splits directly would also change the test images.
-4. **Test on unseen sources.** Hold out CSIR, ARTS and CFVS in turn. BMRK and SDLE are too
-   small for reliable separate scores.
-5. **Prepare the unlabelled images.** Remove every image from a validation or test module,
+1. **Done: compare four models on five frozen module-grouped folds.** See the
+   [verified results](Segmentation_Lite/Paper.md#segmentation-accuracy). The 13
+   known misaligned masks were excluded from training. Test scores were reported
+   with and without those masks; permanent corrections are still open.
+2. **Done: measure module overlap at a fixed training size.** The
+   [controlled experiment](Segmentation_Lite/Paper.md#controlled-module-overlap)
+   uses the same test cells in both conditions. Comparing the official and grouped
+   splits directly would also change which test images are evaluated.
+3. **Done: test on unseen sources.** The
+   [CSIR, ARTS and CFVS holdouts](Segmentation_Lite/Paper.md#unseen-source-holdouts)
+   are complete. These tests use one dataset; a separate dataset such as MSPS
+   is still needed for independent validation.
+4. **Prepare the unlabelled images.** Remove every image from a validation or test module,
    and near-duplicates. Otherwise the leakage returns.
-6. **Compare training methods on the same student:** supervised only, plain distillation,
+5. **Compare training methods on the same student:** supervised only, plain distillation,
    PV-S3-style mean teacher, CCT, and ours with and without edge tolerance.
-7. **Confirm** with at least three seeds, module-level confidence intervals, MSPS, speed and
+6. **Confirm** with at least three seeds, module-level confidence intervals, MSPS, speed and
    memory. Run the held-out test once, at the end.
 
 U-Net++ should also be a baseline. Its CE + Dice run has the best crack IoU of the runs

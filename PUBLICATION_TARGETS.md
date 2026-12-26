@@ -105,8 +105,8 @@ These are target dates, set backwards from the deadline.
 
 | By | Goal | Decision |
 |---|---|---|
-| 3 Jan 2027 | Five-fold runs finished and [verified](Segmentation_Lite/Paper.md#segmentation-accuracy) on 26 Dec | Prioritize controlled leakage and unseen-source tests; teacher-student training remains optional |
-| 17 Jan | Leakage and unseen-source experiments done | Is the effect large enough to be a main result? |
+| 3 Jan 2027 | [Five-fold comparison](Segmentation_Lite/Paper.md#segmentation-accuracy) and [controlled module-overlap test](Segmentation_Lite/Paper.md#controlled-module-overlap) complete | Report the small pooled gains without claiming that overlap broadly inflates scores |
+| 17 Jan | [CSIR, ARTS and CFVS holdouts](Segmentation_Lite/Paper.md#unseen-source-holdouts) complete | Plan independent validation; don't attribute the full score drop to source alone |
 | 24 Jan | Unlabelled images downloaded, checked and de-duplicated | Are there enough safe images? |
 | 1 Feb | Optional EU PVSEC abstract | Submit only if ICIP allows it |
 | 28 Feb | Method compared with PV-S3-style, CCT and plain distillation | **Method paper or evaluation paper?** |
