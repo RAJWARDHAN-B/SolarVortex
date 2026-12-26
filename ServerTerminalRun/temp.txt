@@ -10,11 +10,11 @@ set -Eeuo pipefail
 export LC_COLLATE=C
 
 case "${1:-}" in
-    leakage|source) exec bash "$(dirname -- "${BASH_SOURCE[0]}")/shift-experiments.sh" "$@" ;;
+    leakage|source|msps-audit) exec bash "$(dirname -- "${BASH_SOURCE[0]}")/shift-experiments.sh" "$@" ;;
 esac
 
 if [ "$#" -ne 0 ]; then
-    echo "Usage: bash ServerTerminalRun/temp.txt [leakage|source]" >&2
+    echo "Usage: bash ServerTerminalRun/temp.txt [leakage|source|msps-audit]" >&2
     exit 2
 fi
 

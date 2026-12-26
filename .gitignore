@@ -9,6 +9,7 @@ __pycache__/
 
 # Segmentation datasets and intermediate artefacts
 Segmentation/data/BenchmarkELimages/
+Segmentation/data/MSPS/
 Segmentation/checkpoints/
 **/*.pth
 

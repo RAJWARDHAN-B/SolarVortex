@@ -91,8 +91,11 @@ Leakage Warnings)** — several EL benchmarks share source images.
 
 - **URL:** <https://zenodo.org/records/21549573>
 - **License:** CC BY 4.0 (released 2026 by Zhao et al.)
-- **Contents:** **1,500 real production-line EL images** (640×590 px) of monocrystalline
-  silicon PV cells (two-cell string crops), split into **1,000 train / 500 test**.
+- **Published contents:** **1,500 production-line EL images** (640×590 px) of
+  monocrystalline silicon PV cells (two-cell string crops), with a reported
+  **1,000 train / 500 test** split. The v1 ZIP directory instead lists
+  **1,004 train / 503 test image entries**. Do not drop the extra files or
+  score the split until the difference is understood.
   Binary pixel-level defect masks covering **busbar breaks, black spots, and cracks**,
   independently annotated by two experts with a third expert adjudicating disagreements.
 - **How we use it in SolarVortex:**
@@ -106,6 +109,18 @@ Leakage Warnings)** — several EL benchmarks share source images.
   Labels are defect/no defect, so our classes must be merged before testing, and the
   merging rule fixed in advance. Report results without and with MSPS fine-tuning
   separately.
+- **Audit first:** run `bash ServerTerminalRun/temp.txt msps-audit` from the
+  server repo root. It verifies the pinned ZIP's checksum, pairs the images
+  with both binary mask formats, and flags shared filename capture keys and
+  exact or near image matches. It screens MSPS's left and right cell crops
+  against the 695 original BenchmarkELimages cells. A capture key is not a
+  verified physical module ID, and a hash screen can miss overlaps. Review
+  the flagged pairs before choosing a test split or claiming independence.
+- **Local audit of v1:** all 1,507 crops have matching binary masks, but 81
+  test crops share 73 filename capture keys with training. The image screen
+  found no exact decoded matches across the MSPS split or candidate matches
+  against BenchmarkELimages. It flagged many similar crops within MSPS;
+  these hash matches do not show that those crops repeat.
 - **Published reference:** the authors report 87.4% mIoU for DACN-Lite and 89.3% for DACN
   ([dataset page](https://github.com/wch313/MSPS-Dataset)). They are not comparable with
   our EL-10 defect mIoU, which covers different classes and data.
@@ -263,9 +278,10 @@ Documented in [`README.md`](./README.md) and [`Raj_Paper/solarvortexpaperv2.md`]
    - **Rule:** Never evaluate a model trained on `BenchmarkELimages` on `ELPV` or `CWRU SDLE`
      as an "independent test set" without running perceptual-hash (pHash / dHash) and
      module-ID deduplication first.
-   - **Safe external EL segmentation test sets:** `MSPS` (2026 Chinese production-line
-     mono cells) and `UCF-EL-Defect` come from distinct capture setups and are far cleaner
-     external generalization checks (still run pHash checks as standard hygiene).
+   - **Candidate external EL segmentation benchmarks:** `MSPS` and `UCF-EL-Defect`.
+     Check both cross-dataset overlap and each dataset's own split. The
+     [MSPS audit](#23-msps--external-production-line-segmentation-validation)
+     is required before treating its official split as independent.
 
 2. **Module-level grouping:**
    - Always split by **physical module ID** (e.g., `SOURCE_MODULE` prefix), never randomly

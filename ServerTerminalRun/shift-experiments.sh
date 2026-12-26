@@ -2,8 +2,8 @@
 set -Eeuo pipefail
 
 mode="${1:-}"
-if [ "$#" -ne 1 ] || { [ "$mode" != leakage ] && [ "$mode" != source ]; }; then
-    echo "Usage: bash ServerTerminalRun/temp.txt {leakage|source}" >&2
+if [ "$#" -ne 1 ] || { [ "$mode" != leakage ] && [ "$mode" != source ] && [ "$mode" != msps-audit ]; }; then
+    echo "Usage: bash ServerTerminalRun/temp.txt {leakage|source|msps-audit}" >&2
     exit 2
 fi
 
@@ -72,6 +72,12 @@ run_experiment() {
     echo "Log: $log"
     git -C "$repo_root" log -1 --format='Repository commit: %H %s'
     cd "$repo_root/Segmentation"
+    if [ "$mode" = msps-audit ]; then
+        py -m datasets.msps_audit --download --output ../Segmentation_Lite/analysis/msps_audit_v1.json
+        echo "COMPLETE: $(date -Iseconds)"
+        echo "Commit and push this log and Segmentation_Lite/analysis/msps_audit_v1.json. Do not commit the dataset."
+        return
+    fi
     py -c 'import shutil, torch; assert torch.cuda.is_available(), "CUDA unavailable"; assert shutil.disk_usage(".").free >= 20 * 2**30, "Keep at least 20 GiB free"'
     py ../Segmentation_Lite/analysis/shift_scores.py "$mode" --check
 

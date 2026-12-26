@@ -216,9 +216,13 @@ The target is a paper at ICIP 2027, due 31 March 2027. See the
 [revised research direction](../../RESEARCH_AND_PUBLISHING_ROADMAP.md#revised-direction-december-2026)
 and [publication targets](../../PUBLICATION_TARGETS.md).
 
-1. Check MSPS access, overlap and compatible labels before choosing an
-   independent validation protocol. The source holdouts are complete but
-   all use BenchmarkELimages.
+1. Run `bash ServerTerminalRun/temp.txt msps-audit` to check
+   [MSPS](../../DATASETS_GUIDE.md#23-msps--external-production-line-segmentation-validation).
+   The command uses the `raj` environment on CPU. It downloads the pinned
+   360 MB ZIP if missing, keeps it in ignored local data, and does not train
+   or score models. Push the audit log and `Segmentation_Lite/analysis/msps_audit_v1.json`,
+   not the ZIP. Review the split-count mismatch and overlap candidates, then
+   agree on compatible binary labels before choosing a validation protocol.
 2. Prepare the unlabelled EL cells, removing images from labelled modules and
    near-duplicates. Compare plain distillation, PV-S3-style mean teacher, CCT,
    SemiCurv, Skeleton Recall Loss and the proposed edge-tolerant crack training.
