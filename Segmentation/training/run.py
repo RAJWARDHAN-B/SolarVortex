@@ -20,7 +20,7 @@ from datasets.el_classes import CLASS_NAMES, DEFECT_LABELS, EL_CLASSES, EL10_GRO
 from datasets.folds import FOLD_COUNT
 from evaluation.metrics import confusion_matrix, summarize_confusion
 from evaluation.reporting import plot_history, save_evaluation, save_prediction, write_csv, write_json
-from datasets.shift_splits import HOLDOUT_SOURCES, LEAKAGE_SPLITS, SHIFT_SPLITS, SOURCE_SPLIT
+from datasets.shift_splits import HOLDOUT_SOURCES, LEAKAGE_SPLITS, MATCHED_SOURCE_SPLIT, SHIFT_SPLITS, SOURCE_SPLIT
 from training.data import FINAL_EPOCH_SPLITS, LEAKAGE_SAFE_SPLITS, audit_datasets, load_datasets, prepare_manifest
 from training.losses import SegmentationObjective
 from training.models import LITE_MODELS, LITE_VARIANTS, MOBILENET_CHECKPOINTS, MODEL_NAMES, build_model, initialization_source
@@ -209,6 +209,8 @@ def split_number(args):
         return args.fold
     if args.split == SOURCE_SPLIT:
         return HOLDOUT_SOURCES.index(args.holdout_source)
+    if args.split == MATCHED_SOURCE_SPLIT:
+        return HOLDOUT_SOURCES.index(args.holdout_source) * FOLD_COUNT + args.fold
     return args.split_seed
 
 
@@ -425,8 +427,8 @@ def main(argv=None, default_model=None, epoch_callback=None):
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--split-seed", type=int, default=42)
     parser.add_argument("--split", choices=("module_grouped", "official", "module_folds", *SHIFT_SPLITS), default="module_grouped")
-    parser.add_argument("--fold", type=int, choices=range(FOLD_COUNT), help="Held-out fold for module_folds or a leakage arm")
-    parser.add_argument("--holdout-source", choices=HOLDOUT_SOURCES, help="Test source for --split source_holdout")
+    parser.add_argument("--fold", type=int, choices=range(FOLD_COUNT), help="Held-out fold for module_folds, a leakage arm, or source_matched")
+    parser.add_argument("--holdout-source", choices=HOLDOUT_SOURCES, help="Test source for source_holdout or source_matched")
     parser.add_argument("--workers", type=int, default=2)
     parser.add_argument("--device", default="auto", choices=("auto", "cuda", "cpu", "mps"))
     parser.add_argument("--eval-split", choices=("val", "test"), default="test")
@@ -450,10 +452,10 @@ def main(argv=None, default_model=None, epoch_callback=None):
     if args.action in ("train", "smoke") and not args.resume and args.model not in ("solar-unet", *LITE_MODELS) and args.variant in ("detail", "context"):
         parser.error("detail/context variants require --model solar-unet or a SolarVortex Lite model")
     if args.action in ("train", "smoke", "audit") and not args.resume:
-        if (args.fold is not None) != (args.split in ("module_folds", *LEAKAGE_SPLITS)):
-            parser.error("--fold is required only with module_folds or a leakage arm")
-        if (args.holdout_source is not None) != (args.split == SOURCE_SPLIT):
-            parser.error("--holdout-source is required only with --split source_holdout")
+        if (args.fold is not None) != (args.split in ("module_folds", *LEAKAGE_SPLITS, MATCHED_SOURCE_SPLIT)):
+            parser.error("--fold is required only with module_folds, a leakage arm, or source_matched")
+        if (args.holdout_source is not None) != (args.split in (SOURCE_SPLIT, MATCHED_SOURCE_SPLIT)):
+            parser.error("--holdout-source is required only with source_holdout or source_matched")
     if args.action == "cleanup":
         return cleanup_legacy(args.output_root)
     if args.action == "smoke":

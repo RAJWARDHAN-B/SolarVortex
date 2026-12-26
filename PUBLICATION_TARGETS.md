@@ -3,7 +3,8 @@
 Where and when to submit the SolarVortex segmentation paper. The research plan is in
 [RESEARCH_AND_PUBLISHING_ROADMAP.md](RESEARCH_AND_PUBLISHING_ROADMAP.md), datasets are in
 [DATASETS_GUIDE.md](DATASETS_GUIDE.md), and results are in
-[Paper.md](Segmentation_Lite/Paper.md).
+[Paper.md](Segmentation_Lite/Paper.md). The manuscript for supervisor review is
+the [ICIP draft](Segmentation_Lite/ICIP_Draft.md).
 
 **Dates and rules were checked on 24 December 2026.** Deadlines change, so open the
 official link again before planning around one.
@@ -87,15 +88,17 @@ Check each guide for its current length, charges and rules on extending a confer
 
 Reviewers can reject the paper if any of these is missing:
 
-1. **Something new.** "A small U-Net with attention" is not enough. The planned
-   contributions are in the [roadmap](RESEARCH_AND_PUBLISHING_ROADMAP.md#revised-direction-december-2026).
-2. **The closest methods as baselines:** PV-S3-style mean teacher, CCT, and plain
-   distillation, SemiCurv and Skeleton Recall Loss, as well as standard supervised networks.
-3. **At least three training seeds**, with mean and spread.
-4. **No module leakage**, including in the unlabelled images.
-5. **A second source of data**, such as an unseen source or MSPS.
-6. **Speed and memory** measured properly, if the paper claims to be lightweight.
-7. **One final test-set run**, after every choice is fixed.
+1. **A clear evaluation contribution.** Explain what the controlled overlap
+   experiment adds beyond another supervised benchmark.
+2. **Comparable supervised baselines and a fixed protocol.** Report the shared
+   recipe, checkpoint rule, exact and tolerant thin-defect metrics, and the
+   limits of conservative module grouping.
+3. **Uncertainty and limitations.** The grouped bootstrap does not measure
+   training-seed variation. Disclose that the old split informed model selection.
+4. **A fair account of transfer.** Within-benchmark source holdouts are not
+   independent factory validation; report what the size-matched follow-up controls.
+5. **Measured efficiency trade-offs.** A smaller model can still be slower than
+   another baseline. Specify the hardware and settings.
 
 ---
 
@@ -105,16 +108,16 @@ These are target dates, set backwards from the deadline.
 
 | By | Goal | Decision |
 |---|---|---|
-| 3 Jan 2027 | [Five-fold comparison](Segmentation_Lite/Paper.md#segmentation-accuracy) and [controlled module-overlap test](Segmentation_Lite/Paper.md#controlled-module-overlap) complete | Report the small pooled gains without claiming that overlap broadly inflates scores |
-| 17 Jan | [CSIR, ARTS and CFVS holdouts](Segmentation_Lite/Paper.md#unseen-source-holdouts) complete | Plan independent validation; don't attribute the full score drop to source alone |
-| 24 Jan | Unlabelled images downloaded, checked and de-duplicated | Are there enough safe images? |
+| 3 Jan 2027 | Share the [evaluation draft](Segmentation_Lite/ICIP_Draft.md) with the supervisor | Keep the three verified comparisons as the core paper |
+| 17 Jan | Finish the size-matched source follow-up and decide whether MSPS is usable | Skip MSPS if the split and label mapping cannot be resolved; do not delay the manuscript |
+| 24 Jan | Revise the draft around the matched source results | Report the result either way |
 | 1 Feb | Optional EU PVSEC abstract | Submit only if ICIP allows it |
-| 28 Feb | Method compared with PV-S3-style, CCT and plain distillation | **Method paper or evaluation paper?** |
-| 10 Mar | MSPS, speed, memory and ablations done | Freeze all choices |
-| 14 Mar | Final test-set run, once | No more tuning |
+| 28 Feb | Complete the evaluation manuscript and reproducibility materials | Keep teacher-student training as future work |
+| 10 Mar | Freeze the manuscript analysis and, if cleared, the MSPS protocol | Do not tune on a test set |
+| 14 Mar | Score the independent MSPS test once, only if cleared | Otherwise state the single-dataset limitation |
 | 24 Mar | Full draft reviewed by the supervisor | Fix unclear claims |
 | **31 Mar** | **Submit to ICIP** | |
 
-If the new method does not beat the simpler ones by 28 February, switch to the evaluation
-paper: how leakage, label errors and unseen sources change EL segmentation results, and
-which model sizes hold up. It relies on experiments that will already be finished.
+The submission is an evaluation paper: how leakage, label errors and unseen
+sources affect the interpretation of EL segmentation scores. Neither a new
+model nor MSPS is required to finish the draft.

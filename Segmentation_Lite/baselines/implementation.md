@@ -216,23 +216,33 @@ The target is a paper at ICIP 2027, due 31 March 2027. See the
 [revised research direction](../../RESEARCH_AND_PUBLISHING_ROADMAP.md#revised-direction-december-2026)
 and [publication targets](../../PUBLICATION_TARGETS.md).
 
-1. Run `bash ServerTerminalRun/temp.txt msps-audit` to check
-   [MSPS](../../DATASETS_GUIDE.md#23-msps--external-production-line-segmentation-validation).
-   The command uses the `raj` environment on CPU. It downloads the pinned
-   360 MB ZIP if missing, keeps it in ignored local data, and does not train
-   or score models. Push the audit log and `Segmentation_Lite/analysis/msps_audit_v1.json`,
-   not the ZIP. Review the split-count mismatch and overlap candidates, then
-   agree on compatible binary labels before choosing a validation protocol.
-2. Prepare the unlabelled EL cells, removing images from labelled modules and
-   near-duplicates. Compare plain distillation, PV-S3-style mean teacher, CCT,
-   SemiCurv, Skeleton Recall Loss and the proposed edge-tolerant crack training.
-3. Use the existing [speed and memory measurements](../Paper.md#three-seed-confirmation-of-pretrained-models)
-   as preliminary deployment evidence; specify consistent benchmarks for any
-   additional models or hardware.
-4. Confirm whether the old held-out test set influenced prior choices, freeze the
-   protocol, and only then plan final testing. The old test split has no corrosion
-   support and cannot measure corrosion recall; consider independent annotated
-   data or a separately designed grouped development-data study.
+1. Share the [ICIP evaluation draft](../ICIP_Draft.md) with the supervisor.
+   Teacher-student training and new architectures are future work, not
+   requirements for this manuscript.
+2. Run `bash ServerTerminalRun/temp.txt source-matched` on the GPU server.
+   The launcher checks and reuses the six unseen-source runs and saved
+   predictions for Lite-MNV3-L and U-Net++ from `dccb5da`. It trains one
+   new model per architecture, source and frozen fold (30 runs). For each
+   new run, replace a fixed random sample of other-source training originals
+   with all eligible target-source originals from the other four folds.
+   The training count per arm stays at 459 (CSIR), 493 (ARTS), or 495
+   (CFVS); neither arm uses pre-made augmentations or known misaligned
+   training masks. Both arms score the same target-source originals, with
+   test modules held out in both.
+
+   Pool thin F1 by source and report matched-minus-unseen differences with
+   paired test-module bootstrap intervals. This compares five fitted models
+   per architecture and source against one unseen-source fit; it does not
+   match training class balance or isolate the effect of imaging conditions.
+   The intervals do not measure training-seed variation. Push the log,
+   new run folders, and `Segmentation_Lite/analysis/source_matched_v1_summary.json`.
+3. Decide whether [MSPS](../../DATASETS_GUIDE.md#23-msps--external-production-line-segmentation-validation)
+   is usable by 17 January 2027. If needed, regenerate the CPU audit with
+   `bash ServerTerminalRun/temp.txt msps-audit`; push the log and
+   `Segmentation_Lite/analysis/msps_audit_v1.json`, not the ZIP. Use MSPS
+   only if the split-count discrepancy and capture overlap are resolved and
+   the binary mapping can be fixed before scoring. Otherwise keep the paper
+   focused on BenchmarkELimages and state the single-dataset limitation.
 
 Do not delete or overwrite prior results when cleaning or reorganizing. New
 experiments need distinct run names; interrupted runs require inspection of

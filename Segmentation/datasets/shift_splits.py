@@ -5,13 +5,14 @@ from pathlib import Path
 import random
 import re
 
-from datasets.folds import MISALIGNED_MASKS, _pairs, fold_split, module_group
+from datasets.folds import FOLD_COUNT, MISALIGNED_MASKS, _pairs, fold_split, module_group
 from datasets.module_split import SplitSamples, _base_name, _module_id
 
 LEAKAGE_SPLITS = ("leakage_clean", "leakage_related")
 SOURCE_SPLIT = "source_holdout"
+MATCHED_SOURCE_SPLIT = "source_matched"
 HOLDOUT_SOURCES = ("CSIR", "ARTS", "CFVS")
-SHIFT_SPLITS = (*LEAKAGE_SPLITS, SOURCE_SPLIT)
+SHIFT_SPLITS = (*LEAKAGE_SPLITS, SOURCE_SPLIT, MATCHED_SOURCE_SPLIT)
 _POSITION = re.compile(r"(?:ARTS|CSIR|CFVS)_\d+_r(\d+)_c(\d+)\.png")
 
 
@@ -72,3 +73,18 @@ def source_holdout(root: Path, index: int) -> SplitSamples:
     if not all(samples.values()):
         raise ValueError(f"Source holdout for {held_out} requires nonempty training and test sets")
     return samples
+
+
+def source_matched(root: Path, index: int) -> SplitSamples:
+    """Replace other-source originals with target-source originals from training folds only."""
+    source_index, fold = divmod(index, FOLD_COUNT)
+    unseen = source_holdout(root, source_index)
+    prefix = HOLDOUT_SOURCES[source_index]
+    fixed = fold_split(root, fold)
+    added = [(p, q) for p, q in fixed["train"] if source(p.name) == prefix and p.name == _base_name(p.name)]
+    test = [(p, q) for p, q in fixed["test"] if source(p.name) == prefix]
+    if not added or not test or len(added) >= len(unseen["train"]):
+        raise ValueError(f"Cannot construct matched training sets for {prefix} fold {fold}")
+    removed = set(random.Random(42 + index).sample(unseen["train"], len(added)))
+    core = [pair for pair in unseen["train"] if pair not in removed]
+    return {"train": sorted(core + added, key=lambda pair: pair[0].name), "test": test}

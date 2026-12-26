@@ -11,11 +11,13 @@ from datasets.data_loader import BenchmarkELDataset
 from datasets.el_classes import CLASS_NAMES, EL10_LUT, EL10_NAMES, NUM_CLASSES, verify_against_csv
 from datasets.folds import fold_split, module_group
 from datasets.module_split import _base_name, _module_id, module_grouped_split
-from datasets.shift_splits import LEAKAGE_SPLITS, SHIFT_SPLITS, SOURCE_SPLIT, leakage_pair, source_holdout
+from datasets.shift_splits import (
+    LEAKAGE_SPLITS, MATCHED_SOURCE_SPLIT, SHIFT_SPLITS, SOURCE_SPLIT, leakage_pair, source_holdout, source_matched,
+)
 
 
 # For module_folds the manifest "seed" is the held-out fold number.
-LEAKAGE_SAFE_SPLITS = ("module_grouped", "module_folds", LEAKAGE_SPLITS[0], SOURCE_SPLIT)
+LEAKAGE_SAFE_SPLITS = ("module_grouped", "module_folds", LEAKAGE_SPLITS[0], SOURCE_SPLIT, MATCHED_SOURCE_SPLIT)
 FINAL_EPOCH_SPLITS = ("module_folds", *SHIFT_SPLITS)
 
 
@@ -41,6 +43,8 @@ def prepare_manifest(root, scheme, seed):
         pairs = leakage_pair(root, seed)[LEAKAGE_SPLITS.index(scheme)]
     elif scheme == SOURCE_SPLIT:
         pairs = source_holdout(root, seed)
+    elif scheme == MATCHED_SOURCE_SPLIT:
+        pairs = source_matched(root, seed)
     elif scheme == "official":
         pairs = {
             split: [(image, root / f"el_masks_{split}" / image.name) for image in sorted((root / f"el_images_{split}").glob("*.png"))]

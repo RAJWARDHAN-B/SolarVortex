@@ -32,7 +32,7 @@ For venues, deadlines and the submission schedule, see
 
 A literature check on 24 December 2026 showed that the original Paper 1 idea, a small
 network with a detail branch and strip context, is not novel enough alone. This section
-**replaces Paper 1's novelty claims below**. The other papers are unchanged, but need the
+**replaces the original Paper 1 plan below**. The other papers are unchanged, but need the
 same check before work starts. The search was not exhaustive; repeat it before submission.
 
 ### What already exists
@@ -41,7 +41,7 @@ same check before work starts. The search was not exhaustive; repeat it before s
 |---|---|---|
 | [Pratt et al. 2023](https://www.sciencedirect.com/science/article/pii/S2772941923000017) | Created our dataset; benchmarked U-Net, PSPNet and DeepLabV3+ | Another supervised benchmark is not new |
 | [Torpey et al. 2024](https://arxiv.org/abs/2402.17611) | On an earlier version of this dataset, compared ImageNet, COCO, self-supervised and semi-supervised training | Using unlabelled EL images is not new. CCT had the best mIoU (0.550). U2PL, which uses pseudo-labels, did worse than random initialisation (0.448). |
-| [PV-S3, 2025](https://arxiv.org/abs/2404.13693) | Mean-teacher semi-supervised segmentation with DeepLabV3+/ResNet-50 on UCF-EL and data related to ours | **Closest method. Must be a baseline.** |
+| [PV-S3, 2025](https://arxiv.org/abs/2404.13693) | Mean-teacher semi-supervised segmentation with DeepLabV3+/ResNet-50 on UCF-EL and data related to ours | A baseline for the future teacher-student study |
 | [MultiSolSegment, 2026](https://arxiv.org/abs/2603.13337) | Lets cracks and busbars overlap by predicting several labels per pixel | Separating cracks from busbars is not new |
 | [DACN and DACN-Lite, 2026](https://github.com/wch313/MSPS-Dataset) | Segmentation on MSPS, with a lightweight version | "First lightweight EL segmentation model" would be false |
 | [Distillation for solar cells, 2026](https://www.sciencedirect.com/science/article/pii/S0038092X2600811X) | Trained small **classifiers** from large teachers | Distillation alone is not new |
@@ -90,26 +90,18 @@ same check before work starts. The search was not exhaustive; repeat it before s
 
 ### Proposed paper
 
-**Working title:** *Leakage-Free, Label-Efficient Segmentation of Solar-Cell Defects with a
-Compact Network*
+**Working title:** *Beyond Module-Grouped Splits: Evaluating Solar-Cell Defect
+Segmentation on Unseen Electroluminescence Sources*
 
-1. **Fair evaluation, now the strongest part.** Measure how module leakage, thin crack
-   labels, misaligned masks, checkpoint selection and unseen sources change scores and
-   model rankings.
-2. **Method.** A small student (under 5M parameters) learns from a large teacher and the
-   unlabelled EL cells. The new part is **edge-tolerant crack training**: pixels beside a
-   crack are treated as uncertain, so training focuses on finding missed cracks instead
-   of matching an exact outline.
-3. **Deployment evidence.** Accuracy, speed and memory on our data and on MSPS.
+The [ICIP draft](Segmentation_Lite/ICIP_Draft.md) makes evaluation the main
+contribution: the dataset audit, five grouped folds, controlled module overlap,
+and unseen-source tests. The compact model illustrates the trade-offs in
+thin-defect accuracy and inference cost; a new architecture is not required.
 
-This replaces an earlier idea, a filter that rejects whole false cracks. Our error review
-showed that isolated false cracks are rare, so such a filter would have little to remove.
-
-Edge-tolerant training is a hypothesis, not a result, and is **not new by itself**.
-[Skeleton Recall Loss](https://arxiv.org/abs/2404.03010) already trains on crack centre
-lines, and [SemiCurv](https://arxiv.org/abs/2205.08706) already does semi-supervised
-learning for thin structures. Both must be baselines. If our version does not beat
-them, contribution 1 becomes the paper.
+Teacher-student training on deduplicated unlabelled EL cells and edge-tolerant
+crack training are future work. Compare them against plain distillation,
+PV-S3, CCT, [Skeleton Recall Loss](https://arxiv.org/abs/2404.03010) and
+[SemiCurv](https://arxiv.org/abs/2205.08706) before making a method claim.
 
 ### Experiments, in order
 
@@ -125,12 +117,14 @@ them, contribution 1 becomes the paper.
    [CSIR, ARTS and CFVS holdouts](Segmentation_Lite/Paper.md#unseen-source-holdouts)
    are complete. These tests use one dataset; a separate dataset such as MSPS
    is still needed for independent validation.
-4. **Prepare the unlabelled images.** Remove every image from a validation or test module,
-   and near-duplicates. Otherwise the leakage returns.
-5. **Compare training methods on the same student:** supervised only, plain distillation,
-   PV-S3-style mean teacher, CCT, and ours with and without edge tolerance.
-6. **Confirm** with at least three seeds, module-level confidence intervals, MSPS, speed and
-   memory. Run the held-out test once, at the end.
+4. **Share the draft now and run the size-matched source follow-up.** Compare
+   Lite-MNV3-L and U-Net++ on the same CSIR, ARTS and CFVS test cells, with and
+   without target-source training cells from other modules, at matched training
+   sizes and without pre-made augmentations. See the
+   [launcher and protocol](Segmentation_Lite/baselines/implementation.md#next-steps).
+5. **Decide on MSPS by 17 January 2027.** If capture grouping, archive counts
+   and binary label mapping are unresolved, state the single-dataset limitation
+   and finish the paper without it.
 
 U-Net++ should also be a baseline. Its CE + Dice run has the best crack IoU of the runs
 compared here (0.275, against 0.161 for DeepLabV3+ and 0.187 for focused Lite), although it
@@ -142,8 +136,8 @@ used batch size 4 instead of 8.
 
 ## Paper 1: SolarVortex-Lite
 
-> **Superseded in part.** The [revised direction](#revised-direction-december-2026)
-> replaces this section's title, novelty and claim. The deliverables still apply.
+> **Historical plan.** The [revised direction](#revised-direction-december-2026)
+> replaces this section's claims and deliverables for ICIP.
 
 ### Working title
 
@@ -193,6 +187,8 @@ Industrial AI, edge AI, smart manufacturing, solar inspection, or embedded visio
 ---
 
 ## Paper 2: TopoEL-Seg
+
+Project scaffold: [TopoEL-Seg](TopoEL-Seg/).
 
 ### Working title
 
@@ -292,6 +288,8 @@ not evidence of architectural novelty.
 ---
 
 ## Paper 3: Adaptive EL-Seg
+
+Project scaffold: [Adaptive EL-Seg](Adaptive%20EL-Seg/).
 
 ### Working title
 

@@ -3,6 +3,7 @@
 Working document. Exploratory baselines, the fixed five-fold comparison,
 the controlled module-overlap experiment, and the within-dataset source
 holdouts are recorded below. Independent dataset validation remains pending.
+The separate [ICIP draft](ICIP_Draft.md) is the manuscript for supervisor review.
 
 ## Abstract
 

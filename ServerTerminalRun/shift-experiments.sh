@@ -2,10 +2,14 @@
 set -Eeuo pipefail
 
 mode="${1:-}"
-if [ "$#" -ne 1 ] || { [ "$mode" != leakage ] && [ "$mode" != source ] && [ "$mode" != msps-audit ]; }; then
-    echo "Usage: bash ServerTerminalRun/temp.txt {leakage|source|msps-audit}" >&2
+if [ "$#" -ne 1 ]; then
+    echo "Usage: bash ServerTerminalRun/temp.txt {leakage|source|source-matched|msps-audit}" >&2
     exit 2
 fi
+case "$mode" in
+    leakage|source|source-matched|msps-audit) ;;
+    *) echo "ERROR: Unknown experiment: $mode" >&2; exit 2 ;;
+esac
 
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 repo_root="$(git -C "$script_dir" rev-parse --show-toplevel)"
@@ -68,6 +72,7 @@ run_one() {
 
 run_experiment() {
     local fold arm prefix
+    local summary="${mode//-/_}_v1_summary.json"
     echo "Started $mode: $(date -Iseconds)"
     echo "Log: $log"
     git -C "$repo_root" log -1 --format='Repository commit: %H %s'
@@ -79,13 +84,24 @@ run_experiment() {
         return
     fi
     py -c 'import shutil, torch; assert torch.cuda.is_available(), "CUDA unavailable"; assert shutil.disk_usage(".").free >= 20 * 2**30, "Keep at least 20 GiB free"'
-    py ../Segmentation_Lite/analysis/shift_scores.py "$mode" --check
+    if [ "$mode" = source-matched ]; then
+        OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 py ../Segmentation_Lite/analysis/shift_scores.py "$mode" --check-anchors
+    else
+        py ../Segmentation_Lite/analysis/shift_scores.py "$mode" --check
+    fi
 
     if [ "$mode" = leakage ]; then
         for fold in 0 1 2 3 4; do
             for arm in leakage_clean leakage_related; do
                 run_one solar-vortex-lite-mnv3l detail-context "$arm" "fold$fold" --fold "$fold"
                 run_one deeplabv3plus-mnv3l dynamic "$arm" "fold$fold" --fold "$fold"
+            done
+        done
+    elif [ "$mode" = source-matched ]; then
+        for prefix in CSIR ARTS CFVS; do
+            for fold in 0 1 2 3 4; do
+                run_one solar-vortex-lite-mnv3l detail-context source_matched "$prefix-fold$fold" --holdout-source "$prefix" --fold "$fold"
+                run_one unetpp dynamic source_matched "$prefix-fold$fold" --holdout-source "$prefix" --fold "$fold"
             done
         done
     else
@@ -99,7 +115,7 @@ run_experiment() {
 
     OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 py ../Segmentation_Lite/analysis/shift_scores.py "$mode"
     echo "COMPLETE: $(date -Iseconds)"
-    echo "Commit and push this log, the new run directories, and analysis/${mode}_v1_summary.json from Segmentation_Lite."
+    echo "Commit and push this log, the new run directories, and Segmentation_Lite/analysis/$summary."
 }
 
 run_experiment 2>&1 | tee "$log"

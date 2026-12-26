@@ -361,6 +361,35 @@ class PipelineTests(unittest.TestCase):
                           for split, rows in manifest["samples"].items()},
                          {"train": {f"ARTS_{i:05d}_r1_c1.png" for i in range(3)}, "test": {"CSIR_00001_r1_c1.png"}})
 
+    @patch("training.run.build_model", side_effect=tiny_model)
+    def test_source_matched_swaps_only_other_module_originals_at_fixed_size(self, factory):
+        folds = self.root / "folds.json"
+        folds.write_text(json.dumps({"group_to_fold": {
+            "ARTS_00000": 0, "ARTS_00001": 1, "ARTS_00002": 2,
+            "CSIR_00001": 2, "CSIR_00002": 0, "CSIR_00057": 0,
+        }}))
+        for kind in ("images", "masks"):
+            directory = self.data / f"el_{kind}_train"
+            original = (directory / "ARTS_00000_r1_c1.png").read_bytes()
+            for name in ("CSIR_00001_r1_c1.png", "CSIR_00001_r2_c1.png", "CSIR_00002_r1_c1.png",
+                         "flip_180_CSIR_00002_r1_c1.png", "CSIR_00057_r8_c6.png"):
+                (directory / name).write_bytes(original)
+        unseen = prepare_manifest(self.data, "source_holdout", 0)
+        with patch("datasets.folds.FOLDS_PATH", folds):
+            run = main(self.arguments("source-matched") + ["--split", "source_matched", "--holdout-source", "CSIR",
+                                                            "--fold", "2"])
+        matched = json.loads((run / "splits.json").read_text())
+        train, test = [{Path(row["image"]).name for row in matched["samples"][split]} for split in ("train", "test")]
+        self.assertEqual(len(train), len(unseen["samples"]["train"]))
+        self.assertEqual({n for n in train if n.startswith("CSIR")}, {"CSIR_00002_r1_c1.png"})
+        self.assertNotIn("flip_180_CSIR_00002_r1_c1.png", train)
+        self.assertEqual(test, {"CSIR_00001_r1_c1.png", "CSIR_00001_r2_c1.png"})
+        self.assertTrue(all(row in unseen["samples"]["test"] for row in matched["samples"]["test"]))
+        self.assertEqual(json.loads((run / "dataset_audit.json").read_text())["module_overlap"]["train_test"], [])
+        evaluated = main(["evaluate", "--run-dir", str(run), "--workers", "0", "--device", "cpu", "--figures", "0"])
+        metrics = json.loads((evaluated / "metrics.json").read_text())
+        self.assertEqual((metrics["checkpoint"], metrics["epoch"]), ("checkpoints/last.pt", 1))
+
     def test_training_loader_never_yields_single_image_batch(self):
         dataset = torch.utils.data.TensorDataset(torch.zeros(9, 1))
         sizes = [len(batch[0]) for batch in make_loader(dataset, 4, 0, torch.device("cpu"), shuffle=True)]
