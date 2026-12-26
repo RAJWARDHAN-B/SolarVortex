@@ -1,0 +1,704 @@
+[
+  {
+    "image": "ARTS_00002_r3_c2.png",
+    "macro_iou": 0.5417027825690064,
+    "macro_dice": 0.6255510707124023,
+    "defect_macro_iou": 0.2224206945885534
+  },
+  {
+    "image": "ARTS_00002_r6_c1.png",
+    "macro_iou": 0.7168324014023397,
+    "macro_dice": 0.7755244094926217,
+    "defect_macro_iou": 0.2022108843537415
+  },
+  {
+    "image": "ARTS_00013_r1_c3.png",
+    "macro_iou": 0.5117251069510265,
+    "macro_dice": 0.557852581389369,
+    "defect_macro_iou": 0.26424870466321243
+  },
+  {
+    "image": "ARTS_00028_r2_c2.png",
+    "macro_iou": 0.6089876972894827,
+    "macro_dice": 0.7174310113752758,
+    "defect_macro_iou": 0.30759576653106807
+  },
+  {
+    "image": "ARTS_00033_r3_c5.png",
+    "macro_iou": 0.4183858016913869,
+    "macro_dice": 0.46928317237891903,
+    "defect_macro_iou": 0.025641025641025644
+  },
+  {
+    "image": "ARTS_00034_r9_c5.png",
+    "macro_iou": 0.5973879952505137,
+    "macro_dice": 0.7184192271691721,
+    "defect_macro_iou": 0.3347298323629585
+  },
+  {
+    "image": "ARTS_00035_r5_c5.png",
+    "macro_iou": 0.3605290666807525,
+    "macro_dice": 0.4132006044977632,
+    "defect_macro_iou": 0.04696132596685083
+  },
+  {
+    "image": "ARTS_00039_r10_c1.png",
+    "macro_iou": 0.4347535540854425,
+    "macro_dice": 0.4617494027600884,
+    "defect_macro_iou": 0.0
+  },
+  {
+    "image": "ARTS_00061_r1_c6.png",
+    "macro_iou": 0.3816262929442977,
+    "macro_dice": 0.40740954923738704,
+    "defect_macro_iou": 0.04703247480403135
+  },
+  {
+    "image": "ARTS_00065_r5_c3.png",
+    "macro_iou": 0.5456701261343486,
+    "macro_dice": 0.6093843870887995,
+    "defect_macro_iou": 0.08667736757624397
+  },
+  {
+    "image": "ARTS_00066_r8_c3.png",
+    "macro_iou": 0.5501935736092282,
+    "macro_dice": 0.6090647651444285,
+    "defect_macro_iou": 0.0776173285198556
+  },
+  {
+    "image": "ARTS_00071_r3_c4.png",
+    "macro_iou": 0.5763263672708169,
+    "macro_dice": 0.6420934172260413,
+    "defect_macro_iou": 0.13344051446945338
+  },
+  {
+    "image": "ARTS_00071_r6_c3.png",
+    "macro_iou": 0.49620482811462463,
+    "macro_dice": 0.5409250910991164,
+    "defect_macro_iou": 0.0
+  },
+  {
+    "image": "ARTS_00077_r4_c6.png",
+    "macro_iou": 0.7697308917429264,
+    "macro_dice": 0.8428913260858819,
+    "defect_macro_iou": 0.2678038379530917
+  },
+  {
+    "image": "ARTS_00086_r4_c1.png",
+    "macro_iou": 0.6336645023434321,
+    "macro_dice": 0.6835781730484807,
+    "defect_macro_iou": 0.0
+  },
+  {
+    "image": "ARTS_00088_r6_c1.png",
+    "macro_iou": 0.7769298930835066,
+    "macro_dice": 0.852515113085637,
+    "defect_macro_iou": 0.3572056239015817
+  },
+  {
+    "image": "ARTS_00092_r8_c2.png",
+    "macro_iou": 0.47710327573034156,
+    "macro_dice": 0.5277547040634861,
+    "defect_macro_iou": 0.0
+  },
+  {
+    "image": "ARTS_00096_r6_c6.png",
+    "macro_iou": 0.7512376259072562,
+    "macro_dice": 0.8410304852073481,
+    "defect_macro_iou": 0.4258893280632411
+  },
+  {
+    "image": "ARTS_00100_r1_c2.png",
+    "macro_iou": 0.6181640549442038,
+    "macro_dice": 0.6845243846268434,
+    "defect_macro_iou": 0.0
+  },
+  {
+    "image": "ARTS_00128_r2_c6.png",
+    "macro_iou": 0.5395605384619099,
+    "macro_dice": 0.5731025894480738,
+    "defect_macro_iou": 0.0
+  },
+  {
+    "image": "ARTS_00146_r8_c6.png",
+    "macro_iou": 0.7358284413399864,
+    "macro_dice": 0.8130292390869177,
+    "defect_macro_iou": 0.20469037069058685
+  },
+  {
+    "image": "ARTS_00149_r10_c1.png",
+    "macro_iou": 0.6835728545473775,
+    "macro_dice": 0.7275155234860498,
+    "defect_macro_iou": 0.18453333333333333
+  },
+  {
+    "image": "ARTS_00155_r7_c3.png",
+    "macro_iou": 0.5833843227839053,
+    "macro_dice": 0.6501968958074692,
+    "defect_macro_iou": 0.15320100642996926
+  },
+  {
+    "image": "ARTS_00166_r4_c2.png",
+    "macro_iou": 0.4368741813234673,
+    "macro_dice": 0.52002518091591,
+    "defect_macro_iou": 0.16346668010493043
+  },
+  {
+    "image": "ARTS_00171_r1_c6.png",
+    "macro_iou": 0.4108796285438376,
+    "macro_dice": 0.438485195302005,
+    "defect_macro_iou": 0.15286022665947113
+  },
+  {
+    "image": "ARTS_00171_r7_c2.png",
+    "macro_iou": 0.6097516511178042,
+    "macro_dice": 0.6789379127568539,
+    "defect_macro_iou": 0.22134905042567124
+  },
+  {
+    "image": "CFVS_00002_r9_c1.png",
+    "macro_iou": 0.7110325532005835,
+    "macro_dice": 0.7755471709886426,
+    "defect_macro_iou": 0.4556252062025734
+  },
+  {
+    "image": "CFVS_00003_r2_c3.png",
+    "macro_iou": 0.5382055282043952,
+    "macro_dice": 0.626739073355559,
+    "defect_macro_iou": 0.2240097084819657
+  },
+  {
+    "image": "CFVS_00003_r5_c5.png",
+    "macro_iou": 0.43435108663195804,
+    "macro_dice": 0.5152130947786119,
+    "defect_macro_iou": 0.2018717772290748
+  },
+  {
+    "image": "CFVS_00006_r5_c5.png",
+    "macro_iou": 0.41306336429855894,
+    "macro_dice": 0.5018162938074904,
+    "defect_macro_iou": 0.20225445126611938
+  },
+  {
+    "image": "CFVS_00007_r3_c1.png",
+    "macro_iou": 0.6986821228993102,
+    "macro_dice": 0.7632296397096793,
+    "defect_macro_iou": 0.35482617984074577
+  },
+  {
+    "image": "CFVS_00009_r7_c4.png",
+    "macro_iou": 0.7323259105124839,
+    "macro_dice": 0.8140406668985262,
+    "defect_macro_iou": 0.2909217149800382
+  },
+  {
+    "image": "CFVS_00010_r2_c1.png",
+    "macro_iou": 0.6965130069095896,
+    "macro_dice": 0.7596780782773114,
+    "defect_macro_iou": 0.3840938295245534
+  },
+  {
+    "image": "CFVS_00010_r7_c4.png",
+    "macro_iou": 0.5038663368273195,
+    "macro_dice": 0.608077909488037,
+    "defect_macro_iou": 0.265411598188696
+  },
+  {
+    "image": "CFVS_00010_r8_c4.png",
+    "macro_iou": 0.4582335157521048,
+    "macro_dice": 0.5370927274243884,
+    "defect_macro_iou": 0.1729563462964167
+  },
+  {
+    "image": "CFVS_00011_r12_c2.png",
+    "macro_iou": 0.4771952880938306,
+    "macro_dice": 0.5529865916250946,
+    "defect_macro_iou": 0.17275317674239504
+  },
+  {
+    "image": "CFVS_00012_r1_c2.png",
+    "macro_iou": 0.6930946021508562,
+    "macro_dice": 0.7906781456713856,
+    "defect_macro_iou": 0.3013511784425621
+  },
+  {
+    "image": "CFVS_00012_r5_c3.png",
+    "macro_iou": 0.5278891741407454,
+    "macro_dice": 0.6156724238655386,
+    "defect_macro_iou": 0.19585014409221901
+  },
+  {
+    "image": "CFVS_00012_r5_c5.png",
+    "macro_iou": 0.7640790586284236,
+    "macro_dice": 0.8475984171219075,
+    "defect_macro_iou": 0.4080760749724366
+  },
+  {
+    "image": "CFVS_00012_r7_c4.png",
+    "macro_iou": 0.36479594605432397,
+    "macro_dice": 0.4411657888848944,
+    "defect_macro_iou": 0.1272344720676982
+  },
+  {
+    "image": "CFVS_00013_r7_c4.png",
+    "macro_iou": 0.3339010129046385,
+    "macro_dice": 0.41972508538412817,
+    "defect_macro_iou": 0.1667939129321914
+  },
+  {
+    "image": "CFVS_00015_r7_c4.png",
+    "macro_iou": 0.2745663797567573,
+    "macro_dice": 0.33449862995990415,
+    "defect_macro_iou": 0.13198731565186628
+  },
+  {
+    "image": "CFVS_00015_r9_c3.png",
+    "macro_iou": 0.44491013520398726,
+    "macro_dice": 0.5281335961838045,
+    "defect_macro_iou": 0.19309943989170825
+  },
+  {
+    "image": "CFVS_00016_r7_c4.png",
+    "macro_iou": 0.24536171148077154,
+    "macro_dice": 0.3108612879182627,
+    "defect_macro_iou": 0.12811484452990857
+  },
+  {
+    "image": "CFVS_00017_r4_c4.png",
+    "macro_iou": 0.7308347295259606,
+    "macro_dice": 0.8170015328133939,
+    "defect_macro_iou": 0.31852248394004284
+  },
+  {
+    "image": "CFVS_00018_r4_c4.png",
+    "macro_iou": 0.5381670567172648,
+    "macro_dice": 0.6399959986977563,
+    "defect_macro_iou": 0.29549168830404987
+  },
+  {
+    "image": "CFVS_00019_r1_c4.png",
+    "macro_iou": 0.6892201293289857,
+    "macro_dice": 0.7622659879714452,
+    "defect_macro_iou": 0.1704563523612657
+  },
+  {
+    "image": "CFVS_00020_r4_c4.png",
+    "macro_iou": 0.5053030250466427,
+    "macro_dice": 0.5955661492672464,
+    "defect_macro_iou": 0.4127916863266486
+  },
+  {
+    "image": "CFVS_00021_r3_c1.png",
+    "macro_iou": 0.6462403892275442,
+    "macro_dice": 0.729226524401667,
+    "defect_macro_iou": 0.42123749841546376
+  },
+  {
+    "image": "CFVS_00021_r5_c2.png",
+    "macro_iou": 0.39033627373378427,
+    "macro_dice": 0.4549820795327727,
+    "defect_macro_iou": 0.11438936521531518
+  },
+  {
+    "image": "CFVS_00022_r11_c1.png",
+    "macro_iou": 0.5453334373709324,
+    "macro_dice": 0.6013458508236585,
+    "defect_macro_iou": 0.17351151673185572
+  },
+  {
+    "image": "CFVS_00022_r4_c4.png",
+    "macro_iou": 0.4247030961880638,
+    "macro_dice": 0.5070064656890082,
+    "defect_macro_iou": 0.3515886778719504
+  },
+  {
+    "image": "CFVS_00024_r3_c3.png",
+    "macro_iou": 0.3613529585090323,
+    "macro_dice": 0.41694147826357314,
+    "defect_macro_iou": 0.04216532145839132
+  },
+  {
+    "image": "CFVS_00025_r1_c2.png",
+    "macro_iou": 0.7066997177672567,
+    "macro_dice": 0.7768469695782074,
+    "defect_macro_iou": 0.0
+  },
+  {
+    "image": "CFVS_00026_r9_c5.png",
+    "macro_iou": 0.4438449833272696,
+    "macro_dice": 0.5288641125935717,
+    "defect_macro_iou": 0.19311753076029853
+  },
+  {
+    "image": "CFVS_00027_r2_c4.png",
+    "macro_iou": 0.6811042703526899,
+    "macro_dice": 0.7825684260541301,
+    "defect_macro_iou": 0.39290015538860823
+  },
+  {
+    "image": "CFVS_00027_r4_c4.png",
+    "macro_iou": 0.336856043345925,
+    "macro_dice": 0.4221420398762044,
+    "defect_macro_iou": 0.253323405350558
+  },
+  {
+    "image": "CFVS_00028_r9_c1.png",
+    "macro_iou": 0.7473166928977689,
+    "macro_dice": 0.7959484986006627,
+    "defect_macro_iou": 0.0
+  },
+  {
+    "image": "CFVS_00028_r9_c3.png",
+    "macro_iou": 0.4447549640408937,
+    "macro_dice": 0.4904665112650843,
+    "defect_macro_iou": 0.03266331658291457
+  },
+  {
+    "image": "CFVS_00029_r10_c5.png",
+    "macro_iou": 0.5956743699789059,
+    "macro_dice": 0.664847681351073,
+    "defect_macro_iou": 0.18225975190554475
+  },
+  {
+    "image": "CFVS_00030_r11_c4.png",
+    "macro_iou": 0.6252927814758582,
+    "macro_dice": 0.6799890177023252,
+    "defect_macro_iou": 0.0
+  },
+  {
+    "image": "CFVS_00030_r3_c3.png",
+    "macro_iou": 0.27364352467760944,
+    "macro_dice": 0.31900932049068514,
+    "defect_macro_iou": 0.027392672962293214
+  },
+  {
+    "image": "CFVS_00030_r6_c3.png",
+    "macro_iou": 0.4015338854895785,
+    "macro_dice": 0.4535433655800056,
+    "defect_macro_iou": 0.2155335524338387
+  },
+  {
+    "image": "CFVS_00031_r4_c4.png",
+    "macro_iou": 0.3543272282929859,
+    "macro_dice": 0.435151352533945,
+    "defect_macro_iou": 0.2592889637756356
+  },
+  {
+    "image": "CFVS_00031_r5_c5.png",
+    "macro_iou": 0.3503425666574917,
+    "macro_dice": 0.4309204653838786,
+    "defect_macro_iou": 0.20368779489307115
+  },
+  {
+    "image": "CFVS_00032_r8_c4.png",
+    "macro_iou": 0.5420664160713138,
+    "macro_dice": 0.6371650622241856,
+    "defect_macro_iou": 0.27693888397952504
+  },
+  {
+    "image": "CFVS_00033_r1_c4.png",
+    "macro_iou": 0.79478406956194,
+    "macro_dice": 0.8674754242903975,
+    "defect_macro_iou": 0.3473430458023268
+  },
+  {
+    "image": "CFVS_00033_r5_c3.png",
+    "macro_iou": 0.37174810103611466,
+    "macro_dice": 0.44793778556876684,
+    "defect_macro_iou": 0.1584591255453915
+  },
+  {
+    "image": "CFVS_00033_r8_c4.png",
+    "macro_iou": 0.43983867021111117,
+    "macro_dice": 0.5272985732164018,
+    "defect_macro_iou": 0.18661187262569034
+  },
+  {
+    "image": "CFVS_00035_r8_c4.png",
+    "macro_iou": 0.569823362777873,
+    "macro_dice": 0.7042788715713146,
+    "defect_macro_iou": 0.38530923467797745
+  },
+  {
+    "image": "CFVS_00037_r8_c4.png",
+    "macro_iou": 0.5686160772968376,
+    "macro_dice": 0.699402922703818,
+    "defect_macro_iou": 0.41738115352467964
+  },
+  {
+    "image": "CFVS_00038_r8_c3.png",
+    "macro_iou": 0.4792460149458169,
+    "macro_dice": 0.5708794084286588,
+    "defect_macro_iou": 0.2044678467038615
+  },
+  {
+    "image": "CFVS_00039_r9_c1.png",
+    "macro_iou": 0.6432784966155523,
+    "macro_dice": 0.6962330177972067,
+    "defect_macro_iou": 0.04132231404958678
+  },
+  {
+    "image": "CFVS_00040_r8_c6.png",
+    "macro_iou": 0.599287235917976,
+    "macro_dice": 0.6586971579794487,
+    "defect_macro_iou": 0.0
+  },
+  {
+    "image": "CFVS_00042_r11_c2.png",
+    "macro_iou": 0.4587886851681469,
+    "macro_dice": 0.5314483865281654,
+    "defect_macro_iou": 0.18715792284074223
+  },
+  {
+    "image": "CFVS_00042_r12_c3.png",
+    "macro_iou": 0.5889620316730385,
+    "macro_dice": 0.6673535694639959,
+    "defect_macro_iou": 0.19015880375565086
+  },
+  {
+    "image": "CFVS_00042_r8_c4.png",
+    "macro_iou": 0.2812446359907844,
+    "macro_dice": 0.3725227055542456,
+    "defect_macro_iou": 0.18424758949524406
+  },
+  {
+    "image": "CFVS_00042_r8_c5.png",
+    "macro_iou": 0.4660435148774802,
+    "macro_dice": 0.5613075782824184,
+    "defect_macro_iou": 0.3408787272548694
+  },
+  {
+    "image": "CFVS_00044_r3_c1.png",
+    "macro_iou": 0.546655547699205,
+    "macro_dice": 0.613178071378602,
+    "defect_macro_iou": 0.2241450064955337
+  },
+  {
+    "image": "CFVS_00045_r4_c3.png",
+    "macro_iou": 0.4714757179416016,
+    "macro_dice": 0.536184896223645,
+    "defect_macro_iou": 0.09216615195834661
+  },
+  {
+    "image": "CFVS_00046_r8_c4.png",
+    "macro_iou": 0.28236514265274876,
+    "macro_dice": 0.3541832860652473,
+    "defect_macro_iou": 0.13384489099908575
+  },
+  {
+    "image": "CSIR_00046_r1_c1.png",
+    "macro_iou": 0.6313197543099267,
+    "macro_dice": 0.6816616322420272,
+    "defect_macro_iou": 0.0
+  },
+  {
+    "image": "CSIR_00057_r8_c6.png",
+    "macro_iou": 0.1831276030238996,
+    "macro_dice": 0.2216131671053012,
+    "defect_macro_iou": 0.01944393487732172
+  },
+  {
+    "image": "CSIR_00062_r5_c4.png",
+    "macro_iou": 0.08360506108964273,
+    "macro_dice": 0.09506521853660312,
+    "defect_macro_iou": 0.0
+  },
+  {
+    "image": "CSIR_00066_r11_c2.png",
+    "macro_iou": 0.24405735793128752,
+    "macro_dice": 0.2624208830415498,
+    "defect_macro_iou": 0.0
+  },
+  {
+    "image": "CSIR_00132_r7_c3.png",
+    "macro_iou": 0.5105296026696807,
+    "macro_dice": 0.5859731432083138,
+    "defect_macro_iou": 0.2676321324410541
+  },
+  {
+    "image": "CSIR_00148_r5_c2.png",
+    "macro_iou": 0.38571274395544525,
+    "macro_dice": 0.4480383213130142,
+    "defect_macro_iou": 0.04659643435980551
+  },
+  {
+    "image": "CSIR_00159_r7_c6.png",
+    "macro_iou": 0.5837725380491137,
+    "macro_dice": 0.6340233687675452,
+    "defect_macro_iou": 0.11812411847672778
+  },
+  {
+    "image": "CSIR_00161_r4_c6.png",
+    "macro_iou": 0.41387113851103313,
+    "macro_dice": 0.4562598073906414,
+    "defect_macro_iou": 0.07270408163265306
+  },
+  {
+    "image": "CSIR_00172_r10_c4.png",
+    "macro_iou": 0.6086672564769108,
+    "macro_dice": 0.6674580955432551,
+    "defect_macro_iou": 0.0
+  },
+  {
+    "image": "CSIR_00175_r8_c3.png",
+    "macro_iou": 0.3933041228463859,
+    "macro_dice": 0.44943461347048136,
+    "defect_macro_iou": 0.07938218390804598
+  },
+  {
+    "image": "CSIR_00197_r3_c6.png",
+    "macro_iou": 0.529798694323505,
+    "macro_dice": 0.5893558903364364,
+    "defect_macro_iou": 0.21251920621523945
+  },
+  {
+    "image": "CSIR_00207_r7_c5.png",
+    "macro_iou": 0.25164660915646236,
+    "macro_dice": 0.30770848097399717,
+    "defect_macro_iou": 0.024344569288389514
+  },
+  {
+    "image": "CSIR_00222_r6_c2.png",
+    "macro_iou": 0.3957121937113948,
+    "macro_dice": 0.4634831540502785,
+    "defect_macro_iou": 0.32158340927291307
+  },
+  {
+    "image": "CSIR_00225_r12_c6.png",
+    "macro_iou": 0.4187808200954679,
+    "macro_dice": 0.46947612131719824,
+    "defect_macro_iou": 0.19062517152423294
+  },
+  {
+    "image": "CSIR_00227_r8_c6.png",
+    "macro_iou": 0.524425301560027,
+    "macro_dice": 0.5821542362599623,
+    "defect_macro_iou": 0.19726084004840758
+  },
+  {
+    "image": "CSIR_00290_r11_c5.png",
+    "macro_iou": 0.4219530194174734,
+    "macro_dice": 0.4640293890298972,
+    "defect_macro_iou": 0.012751981661802808
+  },
+  {
+    "image": "CSIR_00297_r12_c3.png",
+    "macro_iou": 0.2802922439509596,
+    "macro_dice": 0.339378186364142,
+    "defect_macro_iou": 0.0
+  },
+  {
+    "image": "CSIR_00298_r8_c6.png",
+    "macro_iou": 0.19898759853840503,
+    "macro_dice": 0.23422074448222185,
+    "defect_macro_iou": 0.008
+  },
+  {
+    "image": "CSIR_00300_r25_c1.png",
+    "macro_iou": 0.2547014908109778,
+    "macro_dice": 0.28648129885305335,
+    "defect_macro_iou": 0.0
+  },
+  {
+    "image": "CSIR_00305_r7_c3.png",
+    "macro_iou": 0.22248628288057276,
+    "macro_dice": 0.248028489934701,
+    "defect_macro_iou": 0.0
+  },
+  {
+    "image": "CSIR_00341_r12_c2.png",
+    "macro_iou": 0.5298902072377374,
+    "macro_dice": 0.5943617526843668,
+    "defect_macro_iou": 0.0732663808162617
+  },
+  {
+    "image": "CSIR_00391_r2_c5.png",
+    "macro_iou": 0.19109946501380778,
+    "macro_dice": 0.2252116304919069,
+    "defect_macro_iou": 0.030442553608757472
+  },
+  {
+    "image": "CSIR_00395_r12_c6.png",
+    "macro_iou": 0.2677436563435422,
+    "macro_dice": 0.3068446861341888,
+    "defect_macro_iou": 0.00718849840255591
+  },
+  {
+    "image": "CSIR_01102_r10_c2.png",
+    "macro_iou": 0.578123369568785,
+    "macro_dice": 0.6682925065734217,
+    "defect_macro_iou": 0.4873840644893481
+  },
+  {
+    "image": "CSIR_01102_r11_c2.png",
+    "macro_iou": 0.6078646175110094,
+    "macro_dice": 0.7361702439421065,
+    "defect_macro_iou": 0.40460980182999107
+  },
+  {
+    "image": "CSIR_01661_r17_c1.png",
+    "macro_iou": 0.5387375798420763,
+    "macro_dice": 0.5659946547931293,
+    "defect_macro_iou": 0.0
+  },
+  {
+    "image": "CSIR_01679_r15_c6.png",
+    "macro_iou": 0.41882356511452745,
+    "macro_dice": 0.45811106582835687,
+    "defect_macro_iou": 0.07945499805964922
+  },
+  {
+    "image": "CSIR_01679_r7_c6.png",
+    "macro_iou": 0.3067000360030385,
+    "macro_dice": 0.3468458200692828,
+    "defect_macro_iou": 0.10422637848691022
+  },
+  {
+    "image": "CSIR_01679_r8_c6.png",
+    "macro_iou": 0.5530491079823456,
+    "macro_dice": 0.608191475550128,
+    "defect_macro_iou": 0.2310913573380844
+  },
+  {
+    "image": "CSIR_01679_r9_c6.png",
+    "macro_iou": 0.4929620972557016,
+    "macro_dice": 0.5344607927194666,
+    "defect_macro_iou": 0.150369696969697
+  },
+  {
+    "image": "CSIR_01838_r17_c1.png",
+    "macro_iou": 0.4463009197510851,
+    "macro_dice": 0.4704342804382814,
+    "defect_macro_iou": 0.0
+  },
+  {
+    "image": "CSIR_01922_r18_c4.png",
+    "macro_iou": 0.48843419128270865,
+    "macro_dice": 0.5242770777761705,
+    "defect_macro_iou": 0.0
+  },
+  {
+    "image": "CSIR_01966_r8_c1.png",
+    "macro_iou": 0.5997852940894594,
+    "macro_dice": 0.6602507716789324,
+    "defect_macro_iou": 0.09162145871006631
+  },
+  {
+    "image": "CSIR_02045_r9_c5.png",
+    "macro_iou": 0.4605975491587292,
+    "macro_dice": 0.5045238792323279,
+    "defect_macro_iou": 0.0
+  },
+  {
+    "image": "CSIR_02222_r14_c6.png",
+    "macro_iou": 0.620708720980893,
+    "macro_dice": 0.6831205155767236,
+    "defect_macro_iou": 0.24777927986755538
+  },
+  {
+    "image": "CSIR_02319_r4_c5.png",
+    "macro_iou": 0.5445987856719848,
+    "macro_dice": 0.5965406100388787,
+    "defect_macro_iou": 0.09156976744186046
+  }
+]
