@@ -11,10 +11,12 @@ from datasets.data_loader import BenchmarkELDataset
 from datasets.el_classes import CLASS_NAMES, EL10_LUT, EL10_NAMES, NUM_CLASSES, verify_against_csv
 from datasets.folds import fold_split, module_group
 from datasets.module_split import _base_name, _module_id, module_grouped_split
+from datasets.shift_splits import LEAKAGE_SPLITS, SHIFT_SPLITS, SOURCE_SPLIT, leakage_pair, source_holdout
 
 
 # For module_folds the manifest "seed" is the held-out fold number.
-LEAKAGE_SAFE_SPLITS = ("module_grouped", "module_folds")
+LEAKAGE_SAFE_SPLITS = ("module_grouped", "module_folds", LEAKAGE_SPLITS[0], SOURCE_SPLIT)
+FINAL_EPOCH_SPLITS = ("module_folds", *SHIFT_SPLITS)
 
 
 def prepare_manifest(root, scheme, seed):
@@ -35,11 +37,17 @@ def prepare_manifest(root, scheme, seed):
         pairs = module_grouped_split(root, seed)
     elif scheme == "module_folds":
         pairs = fold_split(root, seed)
-    else:
+    elif scheme in LEAKAGE_SPLITS:
+        pairs = leakage_pair(root, seed)[LEAKAGE_SPLITS.index(scheme)]
+    elif scheme == SOURCE_SPLIT:
+        pairs = source_holdout(root, seed)
+    elif scheme == "official":
         pairs = {
             split: [(image, root / f"el_masks_{split}" / image.name) for image in sorted((root / f"el_images_{split}").glob("*.png"))]
             for split in ("train", "val", "test")
         }
+    else:
+        raise ValueError(f"Unknown split scheme: {scheme}")
     samples = {
         split: [{"image": str(image.relative_to(root)), "mask": str(mask.relative_to(root))} for image, mask in items]
         for split, items in pairs.items()
@@ -65,7 +73,8 @@ def load_datasets(root, manifest):
                     raise ValueError(f"Missing or unsafe dataset path: {path}")
             if image.name != mask.name:
                 raise ValueError(f"Unpaired image and mask: {image}, {mask}")
-            if manifest["scheme"] in LEAKAGE_SAFE_SPLITS and split != "train" and image.name != _base_name(image.name):
+            if (manifest["scheme"] in SHIFT_SPLITS or
+                (manifest["scheme"] in LEAKAGE_SAFE_SPLITS and split != "train")) and image.name != _base_name(image.name):
                 raise ValueError("Grouped evaluation splits must contain originals only")
             pairs.append((image, mask))
         datasets[split] = BenchmarkELDataset(root, root, samples=pairs)
@@ -73,7 +82,7 @@ def load_datasets(root, manifest):
 
 
 def audit_datasets(datasets, scheme=None):
-    module_id = module_group if scheme == "module_folds" else _module_id
+    module_id = module_group if scheme in FINAL_EPOCH_SPLITS else _module_id
     report = {"splits": {}, "module_overlap": {}, "warnings": []}
     modules = {}
     for split, dataset in datasets.items():

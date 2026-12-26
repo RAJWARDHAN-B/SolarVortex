@@ -8,8 +8,11 @@ when verified results or limitations change.
 
 - **Dataset and split:** BenchmarkELimages `dataset_20221008`; fixed
   `module_grouped` split, seed 42. The server audit found 1,863/74/72
-  train/validation/test samples and no source-module overlap. All three
-  training-run audits match the earlier saved audit's content hashes.
+  train/validation/test samples and no overlap by filename module number.
+  Later review found that different numbers can identify the same physical
+  module, so this split may leak; see
+  [hidden module overlap](../Paper.md#hidden-module-overlap-and-five-folds).
+  All three training-run audits match the earlier saved audit's content hashes.
   Training has no `belt_mark` pixels; the test split has no corrosion pixels.
   [Server audit](../../Segmentation/results/runs/audits/20261217T163636990170Z/dataset_audit.json).
 - **Server preparation (2026-12-17):** the `raj` conda environment imported the
@@ -141,6 +144,13 @@ when verified results or limitations change.
   frozen folds from 332 merged groups and added final-epoch evaluation to the runner.
   All 42 local tests passed. See the
   [paper](../Paper.md#hidden-module-overlap-and-five-folds).
+- **Five-fold results (2026-12-26):** all 20 runs completed at epoch 50.
+  Verified the configurations, epoch histories, fold membership and archived
+  reports; reproduced the fixed scorer's outputs from the saved predictions
+  and both launcher CSVs from the test confusion matrices. See the
+  [server log](../../ServerTerminalRun/solar-vortex-folds.log.0E9CRNEa) and
+  [comparison](../Paper.md#segmentation-accuracy). Results are in `7505d61`;
+  `db8640b0` contains the scoring protocol but no results.
 
 ## Artifacts and source
 
@@ -191,27 +201,45 @@ The target is a paper at ICIP 2027, due 31 March 2027. See the
 [revised research direction](../../RESEARCH_AND_PUBLISHING_ROADMAP.md#revised-direction-december-2026)
 and [publication targets](../../PUBLICATION_TARGETS.md).
 
-1. Run the five-fold evaluation (20 runs) with the fixed protocol in the
-   [paper](../Paper.md#hidden-module-overlap-and-five-folds). Do not change models or
-   settings in response to its scores.
-2. Review the scores from [fold_scores.py](../analysis/fold_scores.py), which the
-   launcher runs at the end: with and without the 13 misaligned masks, strict and
-   2 px tolerant crack scores, and group-level confidence intervals.
-3. Measure the effect of module leakage and of testing on an unseen source.
-4. Prepare the unlabelled EL cells without validation or test modules. Compare
-   plain distillation, PV-S3-style mean teacher, CCT and the proposed
-   edge-tolerant crack training using the same student model.
-5. Measure latency, throughput and peak memory using a consistent, separately
-   specified benchmark; the existing epoch times and the capacity study's
-   preliminary batch-1 latency do not provide those measurements.
-6. Confirm whether the held-out test set influenced prior choices, freeze the
-   protocol, and only then plan final testing. Its missing corrosion support
-   precludes measuring corrosion recall; consider independent annotated data
-   or a separately designed grouped development-data study.
+1. Run `bash ServerTerminalRun/temp.txt leakage` on the GPU server. This
+   compares Lite-MNV3-L and DeepLabV3+/MNV3-L in both arms across five folds
+   (20 new runs). For each fold, reserve one aligned original per eligible
+   test module as a donor. The related arm swaps that donor in for a randomly
+   selected training cell of the same source from a different module. The
+   clean arm keeps that original training cell. Both arms use the same test
+   cells and training counts by source, train on originals only, and exclude
+   the 13 known misaligned masks from training. Known merged groups and groups
+   without reliable filename cell coordinates are not used as donors.
+   The primary comparison is pooled thin F1 on the 198 aligned test cells with
+   an eligible donor, with a paired module-group bootstrap interval. Also
+   report all 577 remaining test cells. Matching source counts does not match
+   defect-class composition, and the interval does not capture training-seed
+   or donor-selection variation. Keep the original five-fold comparison unchanged.
+2. Then run `bash ServerTerminalRun/temp.txt source`. Train all four models
+   on the other sources and test CSIR, ARTS and CFVS separately (12 runs;
+   231, 194 and 187 test cells). Use originals only and exclude the known
+   misaligned masks from training. This measures transfer to each source,
+   not how much a source change alone lowers scores. The BMRK result from
+   fold 0 is not a substitute for these tests.
+3. Prepare the unlabelled EL cells, removing images from labelled modules and
+   near-duplicates. Compare plain distillation, PV-S3-style mean teacher, CCT,
+   SemiCurv, Skeleton Recall Loss and the proposed edge-tolerant crack training.
+4. Use the existing [speed and memory measurements](../Paper.md#three-seed-confirmation-of-pretrained-models)
+   as preliminary deployment evidence; specify consistent benchmarks for any
+   additional models or hardware.
+5. Confirm whether the old held-out test set influenced prior choices, freeze the
+   protocol, and only then plan final testing. The old test split has no corrosion
+   support and cannot measure corrosion recall; consider independent annotated
+   data or a separately designed grouped development-data study.
 
 Do not delete or overwrite prior results when cleaning or reorganizing. New
 experiments need distinct run names; interrupted runs require inspection of
 their status and checkpoints before resuming.
+
+Both new commands use the same training recipe as the fixed five folds and
+score only epoch 50. Commit the log, new run directories, and
+`Segmentation_Lite/analysis/leakage_v1_summary.json` or
+`Segmentation_Lite/analysis/source_v1_summary.json` after scoring completes.
 
 The repeat launcher saved no new qualitative panels and did not evaluate the
 held-out test set.

@@ -1,7 +1,7 @@
 # Segmentation Lite Paper
 
-Working document. Exploratory baseline results are recorded below; final
-comparisons, test evaluation and external validation remain pending.
+Working document. Exploratory baselines and the fixed five-fold comparison
+are recorded below; controlled leakage and external validation remain pending.
 
 ## Abstract
 
@@ -123,10 +123,9 @@ comparison over multiple training seeds.
 For corrosion, report the missing test support rather than invent a score.
 Potential follow-up: a separately specified module-grouped cross-validation
 study within the development data and/or independent annotated corrosion data.
-Grouped cross-validation is not currently implemented in the shared runner;
-inspect class and module support before deciding whether it is feasible. Do not
-reselect a test split after inspecting results or claim external validation
-until provenance and labels have been checked.
+The shared runner now supports the [frozen five folds](#hidden-module-overlap-and-five-folds),
+which include corrosion examples. Do not reselect a test split after inspecting
+results or claim external validation until provenance and labels have been checked.
 
 ### Metrics
 
@@ -831,6 +830,44 @@ run.
 ## Comparative Results
 
 ### Segmentation Accuracy
+
+**Fixed five-fold comparison (2026-12-26).** All 20 runs completed and
+evaluated `last.pt` at epoch 50. Each model tested all 695 original cells
+exactly once across the five frozen folds. The
+[fixed scorer's results](analysis/fold_scores/summary.json) were reproduced
+exactly from the saved masks. The launcher's independently verified
+[pooled](SolarVortex_Lite/results/folds-v1-pretrained-focus-b8-seed42/pooled.csv)
+and [per-fold](SolarVortex_Lite/results/folds-v1-pretrained-focus-b8-seed42/per_fold.csv)
+reports group class probabilities before selecting a label; all comparable
+pooled metrics differ from the mask-based scores below by less than 0.0002.
+
+| Model | Thin F1 (95% interval) | Crack F1 | Gridline F1 | Crack F1 at 2 px | Defect mIoU | Thin F1 without 13 misaligned masks |
+|---|---:|---:|---:|---:|---:|---:|
+| U-Net++ | **0.5044** [0.4722, 0.5252] | 0.5237 | 0.4852 | 0.8468 | 0.4210 | 0.5083 |
+| DeepLabV3+/ResNet-34 | 0.4934 [0.4639, 0.5119] | 0.5035 | 0.4833 | 0.8344 | 0.4257 | 0.4970 |
+| Lite-MNV3-L | 0.4908 [0.4355, 0.5227] | 0.4944 | 0.4873 | 0.7965 | 0.3965 | 0.4964 |
+| DeepLabV3+/MNV3-L | 0.4669 [0.4270, 0.4899] | 0.4755 | 0.4583 | 0.7941 | 0.4036 | 0.4706 |
+
+- **Same encoder:** Lite gained **0.0239 thin F1** over DeepLabV3+/MNV3-L
+  (paired 95% interval [0.0063, 0.0350]; ahead in 4 of 5 folds). The strict
+  crack F1 gain was 0.0189, but at 2 px tolerance it was only 0.0024
+  ([-0.0137, 0.0231]). The strict gain does not establish better crack
+  detection when small boundary differences are allowed.
+- **Against U-Net++:** Lite was **0.0136 lower on thin F1**
+  ([-0.0397, 0.0007]; ahead in 1 of 5 folds). The interval includes zero,
+  which does not establish equivalence. Lite had a clearer deficit on crack
+  F1, both strict (-0.0293) and at 2 px tolerance (-0.0503).
+- **Sensitivity to labels and source:** Excluding the 13 known misaligned
+  masks raised thin F1 for all four models without changing the pooled order.
+  On the 65 BMRK cells, all in fold 0 and absent from its training data,
+  Lite scored 0.1591 compared with 0.2745 for DeepLabV3+/MNV3-L, 0.3762 for
+  U-Net++, and 0.4096 for DeepLabV3+/ResNet-34. This is a warning about Lite's
+  performance on this source, not a controlled estimate of the effect of
+  changing sources.
+
+The 95% intervals resample module groups from the saved predictions; they do
+not capture variation across training seeds. The old split informed model
+and recipe selection, so these scores are not independent final validation.
 
 ### Latency, Throughput, Parameters and Memory
 

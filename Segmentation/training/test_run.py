@@ -11,7 +11,7 @@ import torch
 
 from datasets.el_classes import EL_CLASSES
 from datasets.folds import FOLDS_PATH, MISALIGNED_MASKS, module_group
-from training.data import load_datasets, prepare_manifest
+from training.data import audit_datasets, load_datasets, prepare_manifest
 from training.losses import SegmentationObjective
 from training.run import TrainingPruned, coarse_predictions, main, make_loader
 
@@ -320,6 +320,46 @@ class PipelineTests(unittest.TestCase):
             main(command)
         with patch("sys.stderr"), self.assertRaises(SystemExit):
             main(self.arguments("no-fold") + ["--split", "module_folds"])
+
+    @patch("training.run.build_model", side_effect=tiny_model)
+    def test_leakage_arms_swap_distinct_cells_and_score_final_epoch(self, factory):
+        folds = self.root / "folds.json"
+        folds.write_text(json.dumps({"group_to_fold": {"ARTS_00000": 0, "ARTS_00001": 1, "ARTS_00002": 2}}))
+        for kind in ("images", "masks"):
+            directory = self.data / f"el_{kind}_test"
+            original = (directory / "ARTS_00002_r1_c1.png").read_bytes()
+            for name in ("ARTS_00002_r1_c2.png", "flip_180_ARTS_00002_r1_c2.png"):
+                (directory / name).write_bytes(original)
+        with patch("datasets.folds.FOLDS_PATH", folds):
+            clean = prepare_manifest(self.data, "leakage_clean", 2)
+            run = main(self.arguments("related") + ["--split", "leakage_related", "--fold", "2"])
+        related = json.loads((run / "splits.json").read_text())
+        self.assertEqual(clean["samples"]["test"], related["samples"]["test"])
+        clean_train, related_train, test = [
+            {Path(row["image"]).name for row in rows}
+            for rows in (clean["samples"]["train"], related["samples"]["train"], related["samples"]["test"])
+        ]
+        self.assertEqual(len(clean_train), 2)
+        self.assertEqual(len(related_train), 2)
+        self.assertEqual(len(related_train - clean_train), 1)
+        self.assertEqual((related_train - clean_train) | test, {"ARTS_00002_r1_c1.png", "ARTS_00002_r1_c2.png"})
+        self.assertFalse(related_train & test)
+        self.assertEqual(audit_datasets(load_datasets(self.data, clean), "leakage_clean")["module_overlap"]["train_test"], [])
+        self.assertEqual(json.loads((run / "dataset_audit.json").read_text())["module_overlap"]["train_test"], ["ARTS_00002"])
+        evaluated = main(["evaluate", "--run-dir", str(run), "--workers", "0", "--device", "cpu", "--figures", "0"])
+        metrics = json.loads((evaluated / "metrics.json").read_text())
+        self.assertEqual((metrics["checkpoint"], metrics["epoch"]), ("checkpoints/last.pt", 1))
+
+    def test_source_holdout_excludes_source_augments_and_misaligned_training_masks(self):
+        for kind in ("images", "masks"):
+            directory = self.data / f"el_{kind}_train"
+            original = (directory / "ARTS_00000_r1_c1.png").read_bytes()
+            for name in ("CSIR_00001_r1_c1.png", "flip_180_CSIR_00001_r1_c1.png", "ARTS_00008_r4_c1.png"):
+                (directory / name).write_bytes(original)
+        manifest = prepare_manifest(self.data, "source_holdout", 0)
+        self.assertEqual({split: {Path(row["image"]).name for row in rows}
+                          for split, rows in manifest["samples"].items()},
+                         {"train": {f"ARTS_{i:05d}_r1_c1.png" for i in range(3)}, "test": {"CSIR_00001_r1_c1.png"}})
 
     def test_training_loader_never_yields_single_image_batch(self):
         dataset = torch.utils.data.TensorDataset(torch.zeros(9, 1))

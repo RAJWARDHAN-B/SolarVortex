@@ -20,7 +20,8 @@ from datasets.el_classes import CLASS_NAMES, DEFECT_LABELS, EL_CLASSES, EL10_GRO
 from datasets.folds import FOLD_COUNT
 from evaluation.metrics import confusion_matrix, summarize_confusion
 from evaluation.reporting import plot_history, save_evaluation, save_prediction, write_csv, write_json
-from training.data import LEAKAGE_SAFE_SPLITS, audit_datasets, load_datasets, prepare_manifest
+from datasets.shift_splits import HOLDOUT_SOURCES, LEAKAGE_SPLITS, SHIFT_SPLITS, SOURCE_SPLIT
+from training.data import FINAL_EPOCH_SPLITS, LEAKAGE_SAFE_SPLITS, audit_datasets, load_datasets, prepare_manifest
 from training.losses import SegmentationObjective
 from training.models import LITE_MODELS, LITE_VARIANTS, MOBILENET_CHECKPOINTS, MODEL_NAMES, build_model, initialization_source
 
@@ -204,7 +205,11 @@ class TrainingPruned(Exception):
 
 
 def split_number(args):
-    return args.fold if args.split == "module_folds" else args.split_seed
+    if args.split in ("module_folds", *LEAKAGE_SPLITS):
+        return args.fold
+    if args.split == SOURCE_SPLIT:
+        return HOLDOUT_SOURCES.index(args.holdout_source)
+    return args.split_seed
 
 
 def objective_for_config(config):
@@ -247,7 +252,7 @@ def train(args, epoch_callback=None):
             "learning_rate": args.learning_rate if args.learning_rate is not None else (5e-5 if args.model == "segformer-b0" else 1e-4),
             "weight_decay": 0.01, "data_root": str(root), "num_classes": NUM_CLASSES,
             "class_names": list(CLASS_NAMES), "ignore_index": 255,
-            "split_sample_list_sha256": manifest["sample_list_sha256"], "checkpoint_selection": FINAL_EPOCH if args.split == "module_folds" else "minimum validation cross-entropy",
+            "split_sample_list_sha256": manifest["sample_list_sha256"], "checkpoint_selection": FINAL_EPOCH if args.split in FINAL_EPOCH_SPLITS else "minimum validation cross-entropy",
             "input": "PIL grayscale, float32 /255; no resizing; SegFormer ImageNet RGB normalization; pretrained ResNet/MobileNetV3 encoders grayscale (x-0.449)/0.226; Lite detail branches use unnormalized pixels",
             "initialization_source": initialization_source(args.model, args.initialization),
         }
@@ -419,8 +424,9 @@ def main(argv=None, default_model=None, epoch_callback=None):
     parser.add_argument("--dice-weight", type=float, default=1.0)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--split-seed", type=int, default=42)
-    parser.add_argument("--split", choices=("module_grouped", "official", "module_folds"), default="module_grouped")
-    parser.add_argument("--fold", type=int, choices=range(FOLD_COUNT), help="Held-out test fold for --split module_folds")
+    parser.add_argument("--split", choices=("module_grouped", "official", "module_folds", *SHIFT_SPLITS), default="module_grouped")
+    parser.add_argument("--fold", type=int, choices=range(FOLD_COUNT), help="Held-out fold for module_folds or a leakage arm")
+    parser.add_argument("--holdout-source", choices=HOLDOUT_SOURCES, help="Test source for --split source_holdout")
     parser.add_argument("--workers", type=int, default=2)
     parser.add_argument("--device", default="auto", choices=("auto", "cuda", "cpu", "mps"))
     parser.add_argument("--eval-split", choices=("val", "test"), default="test")
@@ -443,8 +449,11 @@ def main(argv=None, default_model=None, epoch_callback=None):
         parser.error("detail-context requires a SolarVortex Lite model")
     if args.action in ("train", "smoke") and not args.resume and args.model not in ("solar-unet", *LITE_MODELS) and args.variant in ("detail", "context"):
         parser.error("detail/context variants require --model solar-unet or a SolarVortex Lite model")
-    if args.action in ("train", "smoke", "audit") and not args.resume and (args.fold is None) == (args.split == "module_folds"):
-        parser.error("--split module_folds and --fold must be used together")
+    if args.action in ("train", "smoke", "audit") and not args.resume:
+        if (args.fold is not None) != (args.split in ("module_folds", *LEAKAGE_SPLITS)):
+            parser.error("--fold is required only with module_folds or a leakage arm")
+        if (args.holdout_source is not None) != (args.split == SOURCE_SPLIT):
+            parser.error("--holdout-source is required only with --split source_holdout")
     if args.action == "cleanup":
         return cleanup_legacy(args.output_root)
     if args.action == "smoke":

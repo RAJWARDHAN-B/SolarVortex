@@ -105,7 +105,7 @@ These are target dates, set backwards from the deadline.
 
 | By | Goal | Decision |
 |---|---|---|
-| 3 Jan 2027 | Five-fold runs finished and analysed (Optuna, capacity and three-seed runs are done) | Confirm Lite-MNV3-L as student and U-Net++ as teacher |
+| 3 Jan 2027 | Five-fold runs finished and [verified](Segmentation_Lite/Paper.md#segmentation-accuracy) on 26 Dec | Prioritize controlled leakage and unseen-source tests; teacher-student training remains optional |
 | 17 Jan | Leakage and unseen-source experiments done | Is the effect large enough to be a main result? |
 | 24 Jan | Unlabelled images downloaded, checked and de-duplicated | Are there enough safe images? |
 | 1 Feb | Optional EU PVSEC abstract | Submit only if ICIP allows it |
