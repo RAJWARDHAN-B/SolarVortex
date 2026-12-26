@@ -1,0 +1,17 @@
+Started msps-audit: 2026-12-27T05:16:47+05:30
+Log: /home/user/SolarVortex/ServerTerminalRun/solar-vortex-msps-audit.log.Bm3iOwCD
+Repository commit: 3234174f1d94b183191411200677b1fd8d877946 msps audit
+Downloading the 360 MB MSPS release to /home/user/SolarVortex/Segmentation/data/MSPS/MSPS.zip
+train: 1004 paired crops (release description: 1000)
+test: 503 paired crops (release description: 500)
+73 shared filename capture keys (81 test crops)
+msps_test_vs_train_full: 0 exact decoded matches; 408 nearest hash candidates
+msps_test_vs_train_halves: 0 exact decoded matches; 808 nearest hash candidates
+msps_train_halves_vs_benchmark: 0 exact decoded matches; 0 nearest hash candidates
+msps_test_halves_vs_benchmark: 0 exact decoded matches; 0 nearest hash candidates
+WARNING: Archive and published split counts differ; confirm the intended split before scoring.
+WARNING: The split shares filename capture keys; these are candidates, not verified module IDs.
+WARNING: Review flagged image matches; perceptual hash matches alone do not establish overlap.
+Saved audit: /home/user/SolarVortex/Segmentation_Lite/analysis/msps_audit_v1.json
+COMPLETE: 2026-12-27T05:22:30+05:30
+Commit and push this log and Segmentation_Lite/analysis/msps_audit_v1.json. Do not commit the dataset.
