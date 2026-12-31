@@ -55,6 +55,11 @@ architectures.
 **See [`Segmentation/README.md`](Segmentation/README.md) for dataset setup, the class
 taxonomy, verified dataset facts, and the model roadmap.**
 
+The new server experiments have independent dataset copies and result folders:
+[Teacher–Student](Teacher-Student/README.md), [TopoEL-Seg](TopoEL-Seg/readme.md),
+and [Adaptive EL-Seg](Adaptive%20EL-Seg/readme.md). They use the same new
+module-grouped folds for comparison.
+
 ---
 
 ## Supporting folders

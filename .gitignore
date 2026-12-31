@@ -12,6 +12,15 @@ Segmentation/data/BenchmarkELimages/
 Segmentation/data/MSPS/
 Segmentation/checkpoints/
 **/*.pth
+/Teacher-Student/dataset/*
+!/Teacher-Student/dataset/.gitkeep
+/Teacher-Student/results/
+/TopoEL-Seg/dataset/*
+!/TopoEL-Seg/dataset/.gitkeep
+/TopoEL-Seg/results/
+/Adaptive EL-Seg/dataset/*
+!/Adaptive EL-Seg/dataset/.gitkeep
+/Adaptive EL-Seg/results/
 
 # Local Optuna database, trial histories and checkpoints; compact summaries are tracked separately.
 Segmentation/results/optuna/
