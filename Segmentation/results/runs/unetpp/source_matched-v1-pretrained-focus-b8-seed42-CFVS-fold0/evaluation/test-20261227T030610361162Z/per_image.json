@@ -1,0 +1,152 @@
+[
+  {
+    "image": "CFVS_00047_r11_c6.png",
+    "macro_iou": 0.6028289538147529,
+    "macro_dice": 0.6648739666183527,
+    "defect_macro_iou": 0.0
+  },
+  {
+    "image": "CFVS_00047_r8_c1.png",
+    "macro_iou": 0.7676980775111089,
+    "macro_dice": 0.8345655784616085,
+    "defect_macro_iou": 0.15678391959798996
+  },
+  {
+    "image": "CFVS_00054_r1_c4.png",
+    "macro_iou": 0.6346941926901111,
+    "macro_dice": 0.6993422067081266,
+    "defect_macro_iou": 0.13219307145963183
+  },
+  {
+    "image": "CFVS_00062_r12_c4.png",
+    "macro_iou": 0.702927673057264,
+    "macro_dice": 0.8007229134510891,
+    "defect_macro_iou": 0.2932824751006569
+  },
+  {
+    "image": "CFVS_00069_r2_c1.png",
+    "macro_iou": 0.715031293704231,
+    "macro_dice": 0.7788730552610588,
+    "defect_macro_iou": 0.012048192771084338
+  },
+  {
+    "image": "CFVS_00076_r1_c1.png",
+    "macro_iou": 0.6880553785665602,
+    "macro_dice": 0.7638368823977978,
+    "defect_macro_iou": 0.1919155134741442
+  },
+  {
+    "image": "CFVS_00083_r10_c6.png",
+    "macro_iou": 0.7160572298156956,
+    "macro_dice": 0.7773863570386926,
+    "defect_macro_iou": 0.0
+  },
+  {
+    "image": "CFVS_00084_r5_c1.png",
+    "macro_iou": 0.6879248066280583,
+    "macro_dice": 0.7554732462869275,
+    "defect_macro_iou": 0.1731786133960047
+  },
+  {
+    "image": "CFVS_00086_r1_c3.png",
+    "macro_iou": 0.6870511842952283,
+    "macro_dice": 0.7503524915920927,
+    "defect_macro_iou": 0.08102045717201735
+  },
+  {
+    "image": "CFVS_00098_r1_c6.png",
+    "macro_iou": 0.72813813982854,
+    "macro_dice": 0.8328125067811205,
+    "defect_macro_iou": 0.6037611902156343
+  },
+  {
+    "image": "CFVS_00117_r11_c2.png",
+    "macro_iou": 0.5521020624814857,
+    "macro_dice": 0.6486526865030189,
+    "defect_macro_iou": 0.2889819140570794
+  },
+  {
+    "image": "CFVS_00117_r3_c2.png",
+    "macro_iou": 0.6518484688137299,
+    "macro_dice": 0.7676584382091144,
+    "defect_macro_iou": 0.45443172266695525
+  },
+  {
+    "image": "CFVS_00147_r12_c3.png",
+    "macro_iou": 0.6197250254624674,
+    "macro_dice": 0.707644855426321,
+    "defect_macro_iou": 0.3691144774255022
+  },
+  {
+    "image": "CFVS_00150_r1_c3.png",
+    "macro_iou": 0.6786424848323171,
+    "macro_dice": 0.7898323965908668,
+    "defect_macro_iou": 0.38798417426229226
+  },
+  {
+    "image": "CFVS_00150_r2_c2.png",
+    "macro_iou": 0.7553487319070237,
+    "macro_dice": 0.84570263169583,
+    "defect_macro_iou": 0.6089743117556591
+  },
+  {
+    "image": "CFVS_00156_r5_c6.png",
+    "macro_iou": 0.6046239112931526,
+    "macro_dice": 0.6859515061522855,
+    "defect_macro_iou": 0.3091485690176478
+  },
+  {
+    "image": "CFVS_00158_r1_c2.png",
+    "macro_iou": 0.7036873045040551,
+    "macro_dice": 0.7688039887661088,
+    "defect_macro_iou": null
+  },
+  {
+    "image": "CFVS_00158_r9_c1.png",
+    "macro_iou": 0.7185647764444971,
+    "macro_dice": 0.7786957885104854,
+    "defect_macro_iou": 0.0
+  },
+  {
+    "image": "CFVS_00161_r1_c6.png",
+    "macro_iou": 0.6948067335992296,
+    "macro_dice": 0.7705007383144384,
+    "defect_macro_iou": 0.0
+  },
+  {
+    "image": "CFVS_00163_r10_c1.png",
+    "macro_iou": 0.6821666659523995,
+    "macro_dice": 0.7602123951167163,
+    "defect_macro_iou": 0.2271341907892195
+  },
+  {
+    "image": "CFVS_00163_r4_c5.png",
+    "macro_iou": 0.5346295055528919,
+    "macro_dice": 0.6169772669943809,
+    "defect_macro_iou": 0.1376257334450964
+  },
+  {
+    "image": "CFVS_00167_r7_c1.png",
+    "macro_iou": 0.7137326421595138,
+    "macro_dice": 0.7807109268806031,
+    "defect_macro_iou": null
+  },
+  {
+    "image": "CFVS_00167_r9_c1.png",
+    "macro_iou": 0.7333527845613893,
+    "macro_dice": 0.808119216149303,
+    "defect_macro_iou": null
+  },
+  {
+    "image": "CFVS_00168_r1_c5.png",
+    "macro_iou": 0.6528520534516539,
+    "macro_dice": 0.7336633261335427,
+    "defect_macro_iou": 0.39603119444246215
+  },
+  {
+    "image": "CFVS_00179_r5_c3.png",
+    "macro_iou": 0.5450063567534057,
+    "macro_dice": 0.6332216653744084,
+    "defect_macro_iou": 0.24808420091438962
+  }
+]

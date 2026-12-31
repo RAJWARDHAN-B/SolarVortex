@@ -1,0 +1,190 @@
+{
+  "U-Net++": {
+    "by_case": {
+      "CSIR": {
+        "cells": 231,
+        "unseen": {
+          "thin_f1": 0.3359,
+          "crack_f1": 0.3122,
+          "gridline_f1": 0.3595,
+          "crack_f1_2px": 0.5079,
+          "defect_miou": 0.0766
+        },
+        "seen_matched": {
+          "thin_f1": 0.4263,
+          "crack_f1": 0.4431,
+          "gridline_f1": 0.4096,
+          "crack_f1_2px": 0.7048,
+          "defect_miou": 0.3659
+        },
+        "thin_f1_delta": 0.0904,
+        "thin_f1_delta_ci95": [
+          0.0622,
+          0.1156
+        ],
+        "training_cells_per_arm": 459,
+        "target_source_swaps_by_fold": {
+          "0": 191,
+          "1": 177,
+          "2": 173,
+          "3": 178,
+          "4": 173
+        }
+      },
+      "ARTS": {
+        "cells": 194,
+        "unseen": {
+          "thin_f1": 0.4185,
+          "crack_f1": 0.3861,
+          "gridline_f1": 0.4509,
+          "crack_f1_2px": 0.6037,
+          "defect_miou": 0.0985
+        },
+        "seen_matched": {
+          "thin_f1": 0.4894,
+          "crack_f1": 0.466,
+          "gridline_f1": 0.5128,
+          "crack_f1_2px": 0.7311,
+          "defect_miou": 0.1236
+        },
+        "thin_f1_delta": 0.0709,
+        "thin_f1_delta_ci95": [
+          0.0556,
+          0.0918
+        ],
+        "training_cells_per_arm": 493,
+        "target_source_swaps_by_fold": {
+          "0": 159,
+          "1": 150,
+          "2": 147,
+          "3": 151,
+          "4": 149
+        }
+      },
+      "CFVS": {
+        "cells": 187,
+        "unseen": {
+          "thin_f1": 0.4781,
+          "crack_f1": 0.5166,
+          "gridline_f1": 0.4397,
+          "crack_f1_2px": 0.8366,
+          "defect_miou": 0.2
+        },
+        "seen_matched": {
+          "thin_f1": 0.5157,
+          "crack_f1": 0.545,
+          "gridline_f1": 0.4864,
+          "crack_f1_2px": 0.8753,
+          "defect_miou": 0.2654
+        },
+        "thin_f1_delta": 0.0376,
+        "thin_f1_delta_ci95": [
+          0.0299,
+          0.058
+        ],
+        "training_cells_per_arm": 495,
+        "target_source_swaps_by_fold": {
+          "0": 162,
+          "1": 152,
+          "2": 151,
+          "3": 132,
+          "4": 151
+        }
+      }
+    }
+  },
+  "Lite-MNV3-L": {
+    "by_case": {
+      "CSIR": {
+        "cells": 231,
+        "unseen": {
+          "thin_f1": 0.2626,
+          "crack_f1": 0.2822,
+          "gridline_f1": 0.2431,
+          "crack_f1_2px": 0.4907,
+          "defect_miou": 0.0584
+        },
+        "seen_matched": {
+          "thin_f1": 0.4074,
+          "crack_f1": 0.4098,
+          "gridline_f1": 0.405,
+          "crack_f1_2px": 0.6655,
+          "defect_miou": 0.2894
+        },
+        "thin_f1_delta": 0.1448,
+        "thin_f1_delta_ci95": [
+          0.1099,
+          0.1768
+        ],
+        "training_cells_per_arm": 459,
+        "target_source_swaps_by_fold": {
+          "0": 191,
+          "1": 177,
+          "2": 173,
+          "3": 178,
+          "4": 173
+        }
+      },
+      "ARTS": {
+        "cells": 194,
+        "unseen": {
+          "thin_f1": 0.3224,
+          "crack_f1": 0.2379,
+          "gridline_f1": 0.4069,
+          "crack_f1_2px": 0.3937,
+          "defect_miou": 0.0743
+        },
+        "seen_matched": {
+          "thin_f1": 0.4112,
+          "crack_f1": 0.3179,
+          "gridline_f1": 0.5045,
+          "crack_f1_2px": 0.5136,
+          "defect_miou": 0.1205
+        },
+        "thin_f1_delta": 0.0888,
+        "thin_f1_delta_ci95": [
+          0.0662,
+          0.1115
+        ],
+        "training_cells_per_arm": 493,
+        "target_source_swaps_by_fold": {
+          "0": 159,
+          "1": 150,
+          "2": 147,
+          "3": 151,
+          "4": 149
+        }
+      },
+      "CFVS": {
+        "cells": 187,
+        "unseen": {
+          "thin_f1": 0.4179,
+          "crack_f1": 0.4231,
+          "gridline_f1": 0.4127,
+          "crack_f1_2px": 0.6762,
+          "defect_miou": 0.1273
+        },
+        "seen_matched": {
+          "thin_f1": 0.4882,
+          "crack_f1": 0.4896,
+          "gridline_f1": 0.4868,
+          "crack_f1_2px": 0.8286,
+          "defect_miou": 0.2623
+        },
+        "thin_f1_delta": 0.0703,
+        "thin_f1_delta_ci95": [
+          0.0548,
+          0.1117
+        ],
+        "training_cells_per_arm": 495,
+        "target_source_swaps_by_fold": {
+          "0": 162,
+          "1": 152,
+          "2": 151,
+          "3": 132,
+          "4": 151
+        }
+      }
+    }
+  }
+}

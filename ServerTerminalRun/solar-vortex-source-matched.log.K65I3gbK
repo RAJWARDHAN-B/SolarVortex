@@ -1,0 +1,1986 @@
+Started source-matched: 2026-12-27T05:27:11+05:30
+Log: /home/user/SolarVortex/ServerTerminalRun/solar-vortex-source-matched.log.K65I3gbK
+Repository commit: 427b8f2394b8d73ebc9da9d8e54c63448e5ee6ec source matching
+CSIR: 459 training cells; 231 test cells
+  CSIR fold 0: 33 test cells, 459 training cells per arm, 191 swaps
+  CSIR fold 1: 50 test cells, 459 training cells per arm, 177 swaps
+  CSIR fold 2: 50 test cells, 459 training cells per arm, 173 swaps
+  CSIR fold 3: 46 test cells, 459 training cells per arm, 178 swaps
+  CSIR fold 4: 52 test cells, 459 training cells per arm, 173 swaps
+ARTS: 493 training cells; 194 test cells
+  ARTS fold 0: 30 test cells, 493 training cells per arm, 159 swaps
+  ARTS fold 1: 42 test cells, 493 training cells per arm, 150 swaps
+  ARTS fold 2: 42 test cells, 493 training cells per arm, 147 swaps
+  ARTS fold 3: 38 test cells, 493 training cells per arm, 151 swaps
+  ARTS fold 4: 42 test cells, 493 training cells per arm, 149 swaps
+CFVS: 495 training cells; 187 test cells
+  CFVS fold 0: 25 test cells, 495 training cells per arm, 162 swaps
+  CFVS fold 1: 35 test cells, 495 training cells per arm, 152 swaps
+  CFVS fold 2: 36 test cells, 495 training cells per arm, 151 swaps
+  CFVS fold 3: 55 test cells, 495 training cells per arm, 132 swaps
+  CFVS fold 4: 36 test cells, 495 training cells per arm, 151 swaps
+Verified all six unseen-source runs and their epoch-50 predictions.
+===== solar-vortex-lite-mnv3l | source_matched | CSIR-fold0 | 2026-12-27T05:27:29+05:30 =====
+WARNING: train: EL-29 classes without ground-truth pixels: clamp
+WARNING: test: EL-29 classes without ground-truth pixels: text, clamp, crack_rbn_edge, rings, splice, corrosion_rbn, belt_mark, edge_dark, jbox, meas_artifact, sp_mono_halfcut
+WARNING: test: EL-10 groups without ground-truth pixels: edge_dark
+Run directory: /home/user/SolarVortex/Segmentation/results/runs/solar-vortex-lite-mnv3l/source_matched-v1-pretrained-focus-b8-seed42-CSIR-fold0
+Unexpected keys (classifier.bias, classifier.weight, conv_head.bias, conv_head.weight) found while loading pretrained weights. This may be expected if model is being adapted.
+epoch=1/50 train_loss=3.79715 train_ce=2.75020
+epoch=2/50 train_loss=2.66709 train_ce=1.64081
+epoch=3/50 train_loss=2.12881 train_ce=1.12032
+epoch=4/50 train_loss=1.84207 train_ce=0.85141
+epoch=5/50 train_loss=1.66630 train_ce=0.69830
+epoch=6/50 train_loss=1.53617 train_ce=0.59491
+epoch=7/50 train_loss=1.44097 train_ce=0.52339
+epoch=8/50 train_loss=1.36180 train_ce=0.46969
+epoch=9/50 train_loss=1.29079 train_ce=0.42997
+epoch=10/50 train_loss=1.23302 train_ce=0.39755
+epoch=11/50 train_loss=1.18004 train_ce=0.36949
+epoch=12/50 train_loss=1.13527 train_ce=0.34466
+epoch=13/50 train_loss=1.06975 train_ce=0.31384
+epoch=14/50 train_loss=1.01455 train_ce=0.29195
+epoch=15/50 train_loss=0.96754 train_ce=0.27352
+epoch=16/50 train_loss=0.94021 train_ce=0.26122
+epoch=17/50 train_loss=0.91297 train_ce=0.24717
+epoch=18/50 train_loss=0.87471 train_ce=0.23603
+epoch=19/50 train_loss=0.84832 train_ce=0.22643
+epoch=20/50 train_loss=0.82364 train_ce=0.21956
+epoch=21/50 train_loss=0.79697 train_ce=0.20988
+epoch=22/50 train_loss=0.78326 train_ce=0.20360
+epoch=23/50 train_loss=0.77383 train_ce=0.19810
+epoch=24/50 train_loss=0.74588 train_ce=0.19386
+epoch=25/50 train_loss=0.73161 train_ce=0.18722
+epoch=26/50 train_loss=0.70697 train_ce=0.18230
+epoch=27/50 train_loss=0.70955 train_ce=0.18041
+epoch=28/50 train_loss=0.68830 train_ce=0.17450
+epoch=29/50 train_loss=0.67863 train_ce=0.16859
+epoch=30/50 train_loss=0.66205 train_ce=0.16608
+epoch=31/50 train_loss=0.64990 train_ce=0.16334
+epoch=32/50 train_loss=0.63516 train_ce=0.15773
+epoch=33/50 train_loss=0.61861 train_ce=0.15390
+epoch=34/50 train_loss=0.61012 train_ce=0.15047
+epoch=35/50 train_loss=0.59684 train_ce=0.14766
+epoch=36/50 train_loss=0.57587 train_ce=0.14457
+epoch=37/50 train_loss=0.56670 train_ce=0.14300
+epoch=38/50 train_loss=0.56310 train_ce=0.14135
+epoch=39/50 train_loss=0.56064 train_ce=0.14034
+epoch=40/50 train_loss=0.54314 train_ce=0.13734
+epoch=41/50 train_loss=0.53059 train_ce=0.13513
+epoch=42/50 train_loss=0.51480 train_ce=0.13290
+epoch=43/50 train_loss=0.52555 train_ce=0.13146
+epoch=44/50 train_loss=0.50663 train_ce=0.13053
+epoch=45/50 train_loss=0.51227 train_ce=0.13053
+epoch=46/50 train_loss=0.49948 train_ce=0.12559
+epoch=47/50 train_loss=0.49376 train_ce=0.12555
+epoch=48/50 train_loss=0.48814 train_ce=0.12319
+epoch=49/50 train_loss=0.48436 train_ce=0.12289
+epoch=50/50 train_loss=0.46692 train_ce=0.12153
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/home/user/SolarVortex/Segmentation/results/runs/solar-vortex-lite-mnv3l/source_matched-v1-pretrained-focus-b8-seed42-CSIR-fold0' --eval-split test
+test: EL-29 mIoU=0.39471704752234016 Dice=0.47886056839808805
+Saved report: /home/user/SolarVortex/Segmentation/results/runs/solar-vortex-lite-mnv3l/source_matched-v1-pretrained-focus-b8-seed42-CSIR-fold0/evaluation/test-20261227T000257829549Z
+===== unetpp | source_matched | CSIR-fold0 | 2026-12-27T05:33:02+05:30 =====
+WARNING: train: EL-29 classes without ground-truth pixels: clamp
+WARNING: test: EL-29 classes without ground-truth pixels: text, clamp, crack_rbn_edge, rings, splice, corrosion_rbn, belt_mark, edge_dark, jbox, meas_artifact, sp_mono_halfcut
+WARNING: test: EL-10 groups without ground-truth pixels: edge_dark
+Run directory: /home/user/SolarVortex/Segmentation/results/runs/unetpp/source_matched-v1-pretrained-focus-b8-seed42-CSIR-fold0
+epoch=1/50 train_loss=3.55452 train_ce=2.50481
+epoch=2/50 train_loss=2.72987 train_ce=1.71396
+epoch=3/50 train_loss=2.25226 train_ce=1.27395
+epoch=4/50 train_loss=1.95045 train_ce=1.00523
+epoch=5/50 train_loss=1.73446 train_ce=0.82406
+epoch=6/50 train_loss=1.56348 train_ce=0.68417
+epoch=7/50 train_loss=1.45612 train_ce=0.60325
+epoch=8/50 train_loss=1.31755 train_ce=0.49387
+epoch=9/50 train_loss=1.24529 train_ce=0.44795
+epoch=10/50 train_loss=1.19406 train_ce=0.41234
+epoch=11/50 train_loss=1.08984 train_ce=0.35548
+epoch=12/50 train_loss=1.00064 train_ce=0.30638
+epoch=13/50 train_loss=0.91996 train_ce=0.26664
+epoch=14/50 train_loss=0.87814 train_ce=0.25338
+epoch=15/50 train_loss=0.81791 train_ce=0.22705
+epoch=16/50 train_loss=0.79904 train_ce=0.22205
+epoch=17/50 train_loss=0.77723 train_ce=0.20622
+epoch=18/50 train_loss=0.73592 train_ce=0.19415
+epoch=19/50 train_loss=0.69786 train_ce=0.17820
+epoch=20/50 train_loss=0.69262 train_ce=0.17814
+epoch=21/50 train_loss=0.66061 train_ce=0.16510
+epoch=22/50 train_loss=0.64917 train_ce=0.16019
+epoch=23/50 train_loss=0.65306 train_ce=0.16261
+epoch=24/50 train_loss=0.64694 train_ce=0.16411
+epoch=25/50 train_loss=0.61284 train_ce=0.14897
+epoch=26/50 train_loss=0.58911 train_ce=0.14180
+epoch=27/50 train_loss=0.57476 train_ce=0.13571
+epoch=28/50 train_loss=0.54775 train_ce=0.12873
+epoch=29/50 train_loss=0.52125 train_ce=0.12265
+epoch=30/50 train_loss=0.50166 train_ce=0.12091
+epoch=31/50 train_loss=0.49391 train_ce=0.12094
+epoch=32/50 train_loss=0.47925 train_ce=0.11540
+epoch=33/50 train_loss=0.46354 train_ce=0.10972
+epoch=34/50 train_loss=0.46348 train_ce=0.11009
+epoch=35/50 train_loss=0.44813 train_ce=0.10628
+epoch=36/50 train_loss=0.43289 train_ce=0.10400
+epoch=37/50 train_loss=0.42755 train_ce=0.10334
+epoch=38/50 train_loss=0.42734 train_ce=0.09986
+epoch=39/50 train_loss=0.43729 train_ce=0.10391
+epoch=40/50 train_loss=0.40930 train_ce=0.09518
+epoch=41/50 train_loss=0.40294 train_ce=0.09387
+epoch=42/50 train_loss=0.37897 train_ce=0.08939
+epoch=43/50 train_loss=0.40317 train_ce=0.10302
+epoch=44/50 train_loss=0.45483 train_ce=0.12614
+epoch=45/50 train_loss=0.40979 train_ce=0.10316
+epoch=46/50 train_loss=0.37715 train_ce=0.09225
+epoch=47/50 train_loss=0.36409 train_ce=0.08987
+epoch=48/50 train_loss=0.34761 train_ce=0.08377
+epoch=49/50 train_loss=0.34236 train_ce=0.08200
+epoch=50/50 train_loss=0.32498 train_ce=0.07874
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/home/user/SolarVortex/Segmentation/results/runs/unetpp/source_matched-v1-pretrained-focus-b8-seed42-CSIR-fold0' --eval-split test
+test: EL-29 mIoU=0.4520957129853249 Dice=0.5507267393242963
+Saved report: /home/user/SolarVortex/Segmentation/results/runs/unetpp/source_matched-v1-pretrained-focus-b8-seed42-CSIR-fold0/evaluation/test-20261227T001355597304Z
+===== solar-vortex-lite-mnv3l | source_matched | CSIR-fold1 | 2026-12-27T05:44:00+05:30 =====
+WARNING: train: EL-29 classes without ground-truth pixels: clamp, dead_cell
+WARNING: test: EL-29 classes without ground-truth pixels: text, clamp, crack_rbn_edge, splice, corrosion_rbn, jbox, meas_artifact, corrosion_cell
+WARNING: test: EL-10 groups without ground-truth pixels: corrosion
+Run directory: /home/user/SolarVortex/Segmentation/results/runs/solar-vortex-lite-mnv3l/source_matched-v1-pretrained-focus-b8-seed42-CSIR-fold1
+Unexpected keys (classifier.bias, classifier.weight, conv_head.bias, conv_head.weight) found while loading pretrained weights. This may be expected if model is being adapted.
+epoch=1/50 train_loss=3.80692 train_ce=2.75951
+epoch=2/50 train_loss=2.68233 train_ce=1.65513
+epoch=3/50 train_loss=2.14127 train_ce=1.13138
+epoch=4/50 train_loss=1.84604 train_ce=0.85741
+epoch=5/50 train_loss=1.66969 train_ce=0.70193
+epoch=6/50 train_loss=1.53878 train_ce=0.59846
+epoch=7/50 train_loss=1.44280 train_ce=0.52558
+epoch=8/50 train_loss=1.36848 train_ce=0.47332
+epoch=9/50 train_loss=1.29938 train_ce=0.43477
+epoch=10/50 train_loss=1.24048 train_ce=0.40269
+epoch=11/50 train_loss=1.18878 train_ce=0.37215
+epoch=12/50 train_loss=1.13506 train_ce=0.34676
+epoch=13/50 train_loss=1.07765 train_ce=0.31773
+epoch=14/50 train_loss=1.01885 train_ce=0.29559
+epoch=15/50 train_loss=0.97008 train_ce=0.27817
+epoch=16/50 train_loss=0.93370 train_ce=0.26396
+epoch=17/50 train_loss=0.90050 train_ce=0.25070
+epoch=18/50 train_loss=0.87207 train_ce=0.23868
+epoch=19/50 train_loss=0.84373 train_ce=0.22885
+epoch=20/50 train_loss=0.82359 train_ce=0.22026
+epoch=21/50 train_loss=0.80691 train_ce=0.21232
+epoch=22/50 train_loss=0.78520 train_ce=0.20579
+epoch=23/50 train_loss=0.76281 train_ce=0.19738
+epoch=24/50 train_loss=0.74616 train_ce=0.19499
+epoch=25/50 train_loss=0.72402 train_ce=0.18687
+epoch=26/50 train_loss=0.70626 train_ce=0.18252
+epoch=27/50 train_loss=0.68951 train_ce=0.17615
+epoch=28/50 train_loss=0.66756 train_ce=0.17041
+epoch=29/50 train_loss=0.66785 train_ce=0.16784
+epoch=30/50 train_loss=0.64727 train_ce=0.16431
+epoch=31/50 train_loss=0.63301 train_ce=0.16063
+epoch=32/50 train_loss=0.62069 train_ce=0.15682
+epoch=33/50 train_loss=0.60727 train_ce=0.15485
+epoch=34/50 train_loss=0.59383 train_ce=0.15192
+epoch=35/50 train_loss=0.57829 train_ce=0.14791
+epoch=36/50 train_loss=0.56532 train_ce=0.14442
+epoch=37/50 train_loss=0.55102 train_ce=0.14323
+epoch=38/50 train_loss=0.55351 train_ce=0.14095
+epoch=39/50 train_loss=0.53344 train_ce=0.13839
+epoch=40/50 train_loss=0.53576 train_ce=0.13583
+epoch=41/50 train_loss=0.52136 train_ce=0.13230
+epoch=42/50 train_loss=0.51072 train_ce=0.13035
+epoch=43/50 train_loss=0.50374 train_ce=0.12888
+epoch=44/50 train_loss=0.50765 train_ce=0.12750
+epoch=45/50 train_loss=0.48802 train_ce=0.12558
+epoch=46/50 train_loss=0.48128 train_ce=0.12054
+epoch=47/50 train_loss=0.46955 train_ce=0.11951
+epoch=48/50 train_loss=0.47274 train_ce=0.12079
+epoch=49/50 train_loss=0.46570 train_ce=0.11791
+epoch=50/50 train_loss=0.46078 train_ce=0.11599
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/home/user/SolarVortex/Segmentation/results/runs/solar-vortex-lite-mnv3l/source_matched-v1-pretrained-focus-b8-seed42-CSIR-fold1' --eval-split test
+test: EL-29 mIoU=0.39018710455384187 Dice=0.47407461107139603
+Saved report: /home/user/SolarVortex/Segmentation/results/runs/solar-vortex-lite-mnv3l/source_matched-v1-pretrained-focus-b8-seed42-CSIR-fold1/evaluation/test-20261227T001929678403Z
+===== unetpp | source_matched | CSIR-fold1 | 2026-12-27T05:49:34+05:30 =====
+WARNING: train: EL-29 classes without ground-truth pixels: clamp, dead_cell
+WARNING: test: EL-29 classes without ground-truth pixels: text, clamp, crack_rbn_edge, splice, corrosion_rbn, jbox, meas_artifact, corrosion_cell
+WARNING: test: EL-10 groups without ground-truth pixels: corrosion
+Run directory: /home/user/SolarVortex/Segmentation/results/runs/unetpp/source_matched-v1-pretrained-focus-b8-seed42-CSIR-fold1
+epoch=1/50 train_loss=3.57362 train_ce=2.52233
+epoch=2/50 train_loss=2.73196 train_ce=1.71653
+epoch=3/50 train_loss=2.25568 train_ce=1.27657
+epoch=4/50 train_loss=1.93300 train_ce=0.99161
+epoch=5/50 train_loss=1.73762 train_ce=0.82718
+epoch=6/50 train_loss=1.56207 train_ce=0.67940
+epoch=7/50 train_loss=1.42630 train_ce=0.57702
+epoch=8/50 train_loss=1.33510 train_ce=0.50807
+epoch=9/50 train_loss=1.24955 train_ce=0.44837
+epoch=10/50 train_loss=1.18713 train_ce=0.40807
+epoch=11/50 train_loss=1.09148 train_ce=0.34995
+epoch=12/50 train_loss=0.97723 train_ce=0.29666
+epoch=13/50 train_loss=0.92211 train_ce=0.27328
+epoch=14/50 train_loss=0.87318 train_ce=0.25341
+epoch=15/50 train_loss=0.82913 train_ce=0.23510
+epoch=16/50 train_loss=0.79464 train_ce=0.22124
+epoch=17/50 train_loss=0.76237 train_ce=0.20445
+epoch=18/50 train_loss=0.72791 train_ce=0.19133
+epoch=19/50 train_loss=0.68645 train_ce=0.17887
+epoch=20/50 train_loss=0.65848 train_ce=0.17161
+epoch=21/50 train_loss=0.64196 train_ce=0.16780
+epoch=22/50 train_loss=0.61759 train_ce=0.16022
+epoch=23/50 train_loss=0.60585 train_ce=0.15708
+epoch=24/50 train_loss=0.62758 train_ce=0.17928
+epoch=25/50 train_loss=0.57455 train_ce=0.14697
+epoch=26/50 train_loss=0.54416 train_ce=0.13707
+epoch=27/50 train_loss=0.51651 train_ce=0.12738
+epoch=28/50 train_loss=0.49108 train_ce=0.12055
+epoch=29/50 train_loss=0.50846 train_ce=0.12500
+epoch=30/50 train_loss=0.47519 train_ce=0.11445
+epoch=31/50 train_loss=0.45880 train_ce=0.11306
+epoch=32/50 train_loss=0.43809 train_ce=0.10453
+epoch=33/50 train_loss=0.43826 train_ce=0.10416
+epoch=34/50 train_loss=0.42338 train_ce=0.10132
+epoch=35/50 train_loss=0.40885 train_ce=0.09778
+epoch=36/50 train_loss=0.41434 train_ce=0.10303
+epoch=37/50 train_loss=0.40246 train_ce=0.10173
+epoch=38/50 train_loss=0.38910 train_ce=0.09319
+epoch=39/50 train_loss=0.41080 train_ce=0.11174
+epoch=40/50 train_loss=0.40478 train_ce=0.10113
+epoch=41/50 train_loss=0.39310 train_ce=0.09894
+epoch=42/50 train_loss=0.36790 train_ce=0.09131
+epoch=43/50 train_loss=0.37717 train_ce=0.09634
+epoch=44/50 train_loss=0.37588 train_ce=0.09295
+epoch=45/50 train_loss=0.36146 train_ce=0.09021
+epoch=46/50 train_loss=0.34354 train_ce=0.08148
+epoch=47/50 train_loss=0.33036 train_ce=0.07858
+epoch=48/50 train_loss=0.33161 train_ce=0.07782
+epoch=49/50 train_loss=0.32540 train_ce=0.07577
+epoch=50/50 train_loss=0.32875 train_ce=0.07723
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/home/user/SolarVortex/Segmentation/results/runs/unetpp/source_matched-v1-pretrained-focus-b8-seed42-CSIR-fold1' --eval-split test
+test: EL-29 mIoU=0.4136118961547476 Dice=0.49837104747461974
+Saved report: /home/user/SolarVortex/Segmentation/results/runs/unetpp/source_matched-v1-pretrained-focus-b8-seed42-CSIR-fold1/evaluation/test-20261227T003027423316Z
+===== solar-vortex-lite-mnv3l | source_matched | CSIR-fold2 | 2026-12-27T06:00:32+05:30 =====
+WARNING: train: EL-29 classes without ground-truth pixels: clamp
+WARNING: test: EL-29 classes without ground-truth pixels: sp_dogbone, text, clamp, rings, splice, dead_cell, corrosion_rbn, belt_mark, jbox, meas_artifact, sp_mono_halfcut, corrosion_cell
+WARNING: test: EL-10 groups without ground-truth pixels: corrosion
+Run directory: /home/user/SolarVortex/Segmentation/results/runs/solar-vortex-lite-mnv3l/source_matched-v1-pretrained-focus-b8-seed42-CSIR-fold2
+Unexpected keys (classifier.bias, classifier.weight, conv_head.bias, conv_head.weight) found while loading pretrained weights. This may be expected if model is being adapted.
+epoch=1/50 train_loss=3.80131 train_ce=2.75642
+epoch=2/50 train_loss=2.67201 train_ce=1.64811
+epoch=3/50 train_loss=2.13826 train_ce=1.13077
+epoch=4/50 train_loss=1.84931 train_ce=0.86027
+epoch=5/50 train_loss=1.67391 train_ce=0.70574
+epoch=6/50 train_loss=1.54249 train_ce=0.60220
+epoch=7/50 train_loss=1.44326 train_ce=0.52743
+epoch=8/50 train_loss=1.36196 train_ce=0.47503
+epoch=9/50 train_loss=1.29170 train_ce=0.43306
+epoch=10/50 train_loss=1.23781 train_ce=0.40276
+epoch=11/50 train_loss=1.18417 train_ce=0.37232
+epoch=12/50 train_loss=1.12668 train_ce=0.34395
+epoch=13/50 train_loss=1.06378 train_ce=0.31682
+epoch=14/50 train_loss=1.00565 train_ce=0.29197
+epoch=15/50 train_loss=0.97250 train_ce=0.27424
+epoch=16/50 train_loss=0.92860 train_ce=0.26131
+epoch=17/50 train_loss=0.90353 train_ce=0.24805
+epoch=18/50 train_loss=0.87314 train_ce=0.23491
+epoch=19/50 train_loss=0.84471 train_ce=0.22712
+epoch=20/50 train_loss=0.82621 train_ce=0.21751
+epoch=21/50 train_loss=0.80229 train_ce=0.20991
+epoch=22/50 train_loss=0.78338 train_ce=0.20474
+epoch=23/50 train_loss=0.77093 train_ce=0.19656
+epoch=24/50 train_loss=0.74831 train_ce=0.19177
+epoch=25/50 train_loss=0.73087 train_ce=0.18592
+epoch=26/50 train_loss=0.71377 train_ce=0.17947
+epoch=27/50 train_loss=0.69360 train_ce=0.17494
+epoch=28/50 train_loss=0.68139 train_ce=0.16959
+epoch=29/50 train_loss=0.66900 train_ce=0.16513
+epoch=30/50 train_loss=0.65387 train_ce=0.16209
+epoch=31/50 train_loss=0.64009 train_ce=0.15812
+epoch=32/50 train_loss=0.62996 train_ce=0.15419
+epoch=33/50 train_loss=0.61447 train_ce=0.14993
+epoch=34/50 train_loss=0.59697 train_ce=0.14826
+epoch=35/50 train_loss=0.59083 train_ce=0.14444
+epoch=36/50 train_loss=0.55941 train_ce=0.14215
+epoch=37/50 train_loss=0.55555 train_ce=0.13968
+epoch=38/50 train_loss=0.54930 train_ce=0.13559
+epoch=39/50 train_loss=0.53378 train_ce=0.13389
+epoch=40/50 train_loss=0.52174 train_ce=0.13105
+epoch=41/50 train_loss=0.50988 train_ce=0.13024
+epoch=42/50 train_loss=0.51069 train_ce=0.12815
+epoch=43/50 train_loss=0.50747 train_ce=0.13111
+epoch=44/50 train_loss=0.49579 train_ce=0.12522
+epoch=45/50 train_loss=0.48379 train_ce=0.12248
+epoch=46/50 train_loss=0.48252 train_ce=0.12110
+epoch=47/50 train_loss=0.46730 train_ce=0.11995
+epoch=48/50 train_loss=0.47211 train_ce=0.11834
+epoch=49/50 train_loss=0.46077 train_ce=0.11619
+epoch=50/50 train_loss=0.45470 train_ce=0.11507
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/home/user/SolarVortex/Segmentation/results/runs/solar-vortex-lite-mnv3l/source_matched-v1-pretrained-focus-b8-seed42-CSIR-fold2' --eval-split test
+test: EL-29 mIoU=0.38437601558381007 Dice=0.4650955887125331
+Saved report: /home/user/SolarVortex/Segmentation/results/runs/solar-vortex-lite-mnv3l/source_matched-v1-pretrained-focus-b8-seed42-CSIR-fold2/evaluation/test-20261227T003602997871Z
+===== unetpp | source_matched | CSIR-fold2 | 2026-12-27T06:06:07+05:30 =====
+WARNING: train: EL-29 classes without ground-truth pixels: clamp
+WARNING: test: EL-29 classes without ground-truth pixels: sp_dogbone, text, clamp, rings, splice, dead_cell, corrosion_rbn, belt_mark, jbox, meas_artifact, sp_mono_halfcut, corrosion_cell
+WARNING: test: EL-10 groups without ground-truth pixels: corrosion
+Run directory: /home/user/SolarVortex/Segmentation/results/runs/unetpp/source_matched-v1-pretrained-focus-b8-seed42-CSIR-fold2
+epoch=1/50 train_loss=3.54133 train_ce=2.49564
+epoch=2/50 train_loss=2.72392 train_ce=1.71188
+epoch=3/50 train_loss=2.25256 train_ce=1.27667
+epoch=4/50 train_loss=1.93766 train_ce=0.99777
+epoch=5/50 train_loss=1.72453 train_ce=0.81916
+epoch=6/50 train_loss=1.55999 train_ce=0.68323
+epoch=7/50 train_loss=1.41944 train_ce=0.57630
+epoch=8/50 train_loss=1.32271 train_ce=0.50447
+epoch=9/50 train_loss=1.24191 train_ce=0.44540
+epoch=10/50 train_loss=1.17223 train_ce=0.39804
+epoch=11/50 train_loss=1.07404 train_ce=0.34151
+epoch=12/50 train_loss=0.97074 train_ce=0.28999
+epoch=13/50 train_loss=0.92754 train_ce=0.27142
+epoch=14/50 train_loss=0.86458 train_ce=0.24167
+epoch=15/50 train_loss=0.83285 train_ce=0.22442
+epoch=16/50 train_loss=0.81796 train_ce=0.22604
+epoch=17/50 train_loss=0.79422 train_ce=0.21305
+epoch=18/50 train_loss=0.74461 train_ce=0.19041
+epoch=19/50 train_loss=0.70480 train_ce=0.17944
+epoch=20/50 train_loss=0.69738 train_ce=0.17665
+epoch=21/50 train_loss=0.67322 train_ce=0.16803
+epoch=22/50 train_loss=0.65732 train_ce=0.16458
+epoch=23/50 train_loss=0.65196 train_ce=0.16036
+epoch=24/50 train_loss=0.63508 train_ce=0.15450
+epoch=25/50 train_loss=0.59841 train_ce=0.14281
+epoch=26/50 train_loss=0.58433 train_ce=0.13804
+epoch=27/50 train_loss=0.56652 train_ce=0.13605
+epoch=28/50 train_loss=0.56389 train_ce=0.13841
+epoch=29/50 train_loss=0.54300 train_ce=0.12749
+epoch=30/50 train_loss=0.52222 train_ce=0.12946
+epoch=31/50 train_loss=0.51557 train_ce=0.12401
+epoch=32/50 train_loss=0.50001 train_ce=0.11724
+epoch=33/50 train_loss=0.47908 train_ce=0.11159
+epoch=34/50 train_loss=0.46109 train_ce=0.10818
+epoch=35/50 train_loss=0.45007 train_ce=0.10410
+epoch=36/50 train_loss=0.41492 train_ce=0.09812
+epoch=37/50 train_loss=0.42188 train_ce=0.09869
+epoch=38/50 train_loss=0.40889 train_ce=0.09253
+epoch=39/50 train_loss=0.40031 train_ce=0.09450
+epoch=40/50 train_loss=0.38519 train_ce=0.08822
+epoch=41/50 train_loss=0.37028 train_ce=0.08528
+epoch=42/50 train_loss=0.36742 train_ce=0.08544
+epoch=43/50 train_loss=0.38194 train_ce=0.09975
+epoch=44/50 train_loss=0.45664 train_ce=0.13654
+epoch=45/50 train_loss=0.42223 train_ce=0.11066
+epoch=46/50 train_loss=0.37852 train_ce=0.09737
+epoch=47/50 train_loss=0.34274 train_ce=0.08703
+epoch=48/50 train_loss=0.35122 train_ce=0.08750
+epoch=49/50 train_loss=0.33218 train_ce=0.07959
+epoch=50/50 train_loss=0.32224 train_ce=0.07660
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/home/user/SolarVortex/Segmentation/results/runs/unetpp/source_matched-v1-pretrained-focus-b8-seed42-CSIR-fold2' --eval-split test
+test: EL-29 mIoU=0.39189404248650095 Dice=0.4701762811745199
+Saved report: /home/user/SolarVortex/Segmentation/results/runs/unetpp/source_matched-v1-pretrained-focus-b8-seed42-CSIR-fold2/evaluation/test-20261227T004702426746Z
+===== solar-vortex-lite-mnv3l | source_matched | CSIR-fold3 | 2026-12-27T06:17:07+05:30 =====
+WARNING: train: EL-29 classes without ground-truth pixels: clamp
+WARNING: test: EL-29 classes without ground-truth pixels: text, clamp, crack_rbn_edge, inactive, splice, dead_cell, corrosion_rbn, jbox, meas_artifact
+WARNING: test: EL-10 groups without ground-truth pixels: inactive
+Run directory: /home/user/SolarVortex/Segmentation/results/runs/solar-vortex-lite-mnv3l/source_matched-v1-pretrained-focus-b8-seed42-CSIR-fold3
+Unexpected keys (classifier.bias, classifier.weight, conv_head.bias, conv_head.weight) found while loading pretrained weights. This may be expected if model is being adapted.
+epoch=1/50 train_loss=3.80907 train_ce=2.75847
+epoch=2/50 train_loss=2.67741 train_ce=1.64752
+epoch=3/50 train_loss=2.13822 train_ce=1.12559
+epoch=4/50 train_loss=1.84499 train_ce=0.85318
+epoch=5/50 train_loss=1.67173 train_ce=0.70024
+epoch=6/50 train_loss=1.54356 train_ce=0.59762
+epoch=7/50 train_loss=1.45245 train_ce=0.52744
+epoch=8/50 train_loss=1.37461 train_ce=0.47336
+epoch=9/50 train_loss=1.30067 train_ce=0.43194
+epoch=10/50 train_loss=1.24738 train_ce=0.39998
+epoch=11/50 train_loss=1.18793 train_ce=0.37028
+epoch=12/50 train_loss=1.12768 train_ce=0.34142
+epoch=13/50 train_loss=1.06746 train_ce=0.31265
+epoch=14/50 train_loss=1.01031 train_ce=0.29064
+epoch=15/50 train_loss=0.97537 train_ce=0.27372
+epoch=16/50 train_loss=0.94092 train_ce=0.26141
+epoch=17/50 train_loss=0.91207 train_ce=0.24955
+epoch=18/50 train_loss=0.87370 train_ce=0.23778
+epoch=19/50 train_loss=0.85405 train_ce=0.22932
+epoch=20/50 train_loss=0.83850 train_ce=0.22169
+epoch=21/50 train_loss=0.81908 train_ce=0.21378
+epoch=22/50 train_loss=0.79527 train_ce=0.20645
+epoch=23/50 train_loss=0.77034 train_ce=0.19843
+epoch=24/50 train_loss=0.75854 train_ce=0.19364
+epoch=25/50 train_loss=0.74490 train_ce=0.18717
+epoch=26/50 train_loss=0.71212 train_ce=0.18185
+epoch=27/50 train_loss=0.71189 train_ce=0.17847
+epoch=28/50 train_loss=0.68026 train_ce=0.17257
+epoch=29/50 train_loss=0.67241 train_ce=0.16749
+epoch=30/50 train_loss=0.64925 train_ce=0.16494
+epoch=31/50 train_loss=0.64337 train_ce=0.16167
+epoch=32/50 train_loss=0.62560 train_ce=0.15694
+epoch=33/50 train_loss=0.62262 train_ce=0.15479
+epoch=34/50 train_loss=0.59800 train_ce=0.15057
+epoch=35/50 train_loss=0.58510 train_ce=0.14729
+epoch=36/50 train_loss=0.57849 train_ce=0.14491
+epoch=37/50 train_loss=0.55821 train_ce=0.14399
+epoch=38/50 train_loss=0.55155 train_ce=0.14017
+epoch=39/50 train_loss=0.53850 train_ce=0.13869
+epoch=40/50 train_loss=0.52583 train_ce=0.13517
+epoch=41/50 train_loss=0.52689 train_ce=0.13348
+epoch=42/50 train_loss=0.51730 train_ce=0.13144
+epoch=43/50 train_loss=0.51818 train_ce=0.13310
+epoch=44/50 train_loss=0.50566 train_ce=0.13048
+epoch=45/50 train_loss=0.50025 train_ce=0.12809
+epoch=46/50 train_loss=0.48696 train_ce=0.12480
+epoch=47/50 train_loss=0.47634 train_ce=0.12296
+epoch=48/50 train_loss=0.47719 train_ce=0.12264
+epoch=49/50 train_loss=0.48758 train_ce=0.12182
+epoch=50/50 train_loss=0.46936 train_ce=0.12040
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/home/user/SolarVortex/Segmentation/results/runs/solar-vortex-lite-mnv3l/source_matched-v1-pretrained-focus-b8-seed42-CSIR-fold3' --eval-split test
+test: EL-29 mIoU=0.387655727923584 Dice=0.4764725596118733
+Saved report: /home/user/SolarVortex/Segmentation/results/runs/solar-vortex-lite-mnv3l/source_matched-v1-pretrained-focus-b8-seed42-CSIR-fold3/evaluation/test-20261227T005236700913Z
+===== unetpp | source_matched | CSIR-fold3 | 2026-12-27T06:22:41+05:30 =====
+WARNING: train: EL-29 classes without ground-truth pixels: clamp
+WARNING: test: EL-29 classes without ground-truth pixels: text, clamp, crack_rbn_edge, inactive, splice, dead_cell, corrosion_rbn, jbox, meas_artifact
+WARNING: test: EL-10 groups without ground-truth pixels: inactive
+Run directory: /home/user/SolarVortex/Segmentation/results/runs/unetpp/source_matched-v1-pretrained-focus-b8-seed42-CSIR-fold3
+epoch=1/50 train_loss=3.56728 train_ce=2.51489
+epoch=2/50 train_loss=2.73323 train_ce=1.71536
+epoch=3/50 train_loss=2.26054 train_ce=1.27855
+epoch=4/50 train_loss=1.93563 train_ce=0.99193
+epoch=5/50 train_loss=1.73308 train_ce=0.81955
+epoch=6/50 train_loss=1.56111 train_ce=0.67712
+epoch=7/50 train_loss=1.42952 train_ce=0.57460
+epoch=8/50 train_loss=1.30580 train_ce=0.48336
+epoch=9/50 train_loss=1.22843 train_ce=0.43454
+epoch=10/50 train_loss=1.19744 train_ce=0.40974
+epoch=11/50 train_loss=1.12554 train_ce=0.36703
+epoch=12/50 train_loss=1.02604 train_ce=0.31214
+epoch=13/50 train_loss=0.95358 train_ce=0.27875
+epoch=14/50 train_loss=0.89121 train_ce=0.25602
+epoch=15/50 train_loss=0.87069 train_ce=0.25656
+epoch=16/50 train_loss=0.82412 train_ce=0.23195
+epoch=17/50 train_loss=0.78404 train_ce=0.21323
+epoch=18/50 train_loss=0.73165 train_ce=0.19474
+epoch=19/50 train_loss=0.70699 train_ce=0.18475
+epoch=20/50 train_loss=0.69180 train_ce=0.17713
+epoch=21/50 train_loss=0.68442 train_ce=0.17374
+epoch=22/50 train_loss=0.64509 train_ce=0.15919
+epoch=23/50 train_loss=0.62712 train_ce=0.15603
+epoch=24/50 train_loss=0.65172 train_ce=0.17395
+epoch=25/50 train_loss=0.62400 train_ce=0.15547
+epoch=26/50 train_loss=0.57929 train_ce=0.14524
+epoch=27/50 train_loss=0.56604 train_ce=0.13641
+epoch=28/50 train_loss=0.54113 train_ce=0.13261
+epoch=29/50 train_loss=0.51830 train_ce=0.12492
+epoch=30/50 train_loss=0.50342 train_ce=0.12585
+epoch=31/50 train_loss=0.50038 train_ce=0.12275
+epoch=32/50 train_loss=0.47780 train_ce=0.11732
+epoch=33/50 train_loss=0.47840 train_ce=0.11672
+epoch=34/50 train_loss=0.47287 train_ce=0.11899
+epoch=35/50 train_loss=0.45167 train_ce=0.11016
+epoch=36/50 train_loss=0.44186 train_ce=0.10997
+epoch=37/50 train_loss=0.43114 train_ce=0.10726
+epoch=38/50 train_loss=0.42840 train_ce=0.10360
+epoch=39/50 train_loss=0.42634 train_ce=0.10826
+epoch=40/50 train_loss=0.40557 train_ce=0.10028
+epoch=41/50 train_loss=0.40794 train_ce=0.09863
+epoch=42/50 train_loss=0.39193 train_ce=0.09471
+epoch=43/50 train_loss=0.39876 train_ce=0.10342
+epoch=44/50 train_loss=0.40901 train_ce=0.10751
+epoch=45/50 train_loss=0.38966 train_ce=0.09893
+epoch=46/50 train_loss=0.35451 train_ce=0.08809
+epoch=47/50 train_loss=0.34672 train_ce=0.08644
+epoch=48/50 train_loss=0.34696 train_ce=0.08556
+epoch=49/50 train_loss=0.35024 train_ce=0.08570
+epoch=50/50 train_loss=0.33361 train_ce=0.08179
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/home/user/SolarVortex/Segmentation/results/runs/unetpp/source_matched-v1-pretrained-focus-b8-seed42-CSIR-fold3' --eval-split test
+test: EL-29 mIoU=0.438050300007151 Dice=0.5272841702606006
+Saved report: /home/user/SolarVortex/Segmentation/results/runs/unetpp/source_matched-v1-pretrained-focus-b8-seed42-CSIR-fold3/evaluation/test-20261227T010334646172Z
+===== solar-vortex-lite-mnv3l | source_matched | CSIR-fold4 | 2026-12-27T06:33:39+05:30 =====
+WARNING: train: EL-29 classes without ground-truth pixels: clamp
+WARNING: test: EL-29 classes without ground-truth pixels: sp_dogbone, text, clamp, crack_rbn_edge, rings, splice, dead_cell, corrosion_rbn, belt_mark, jbox, meas_artifact, sp_mono_halfcut
+Run directory: /home/user/SolarVortex/Segmentation/results/runs/solar-vortex-lite-mnv3l/source_matched-v1-pretrained-focus-b8-seed42-CSIR-fold4
+Unexpected keys (classifier.bias, classifier.weight, conv_head.bias, conv_head.weight) found while loading pretrained weights. This may be expected if model is being adapted.
+epoch=1/50 train_loss=3.79859 train_ce=2.75571
+epoch=2/50 train_loss=2.66907 train_ce=1.64754
+epoch=3/50 train_loss=2.12665 train_ce=1.12148
+epoch=4/50 train_loss=1.83205 train_ce=0.84719
+epoch=5/50 train_loss=1.65578 train_ce=0.69178
+epoch=6/50 train_loss=1.52520 train_ce=0.58719
+epoch=7/50 train_loss=1.42776 train_ce=0.51457
+epoch=8/50 train_loss=1.35146 train_ce=0.46364
+epoch=9/50 train_loss=1.28379 train_ce=0.42373
+epoch=10/50 train_loss=1.22946 train_ce=0.39367
+epoch=11/50 train_loss=1.17565 train_ce=0.36445
+epoch=12/50 train_loss=1.13521 train_ce=0.34114
+epoch=13/50 train_loss=1.07929 train_ce=0.31464
+epoch=14/50 train_loss=1.02084 train_ce=0.29132
+epoch=15/50 train_loss=0.97633 train_ce=0.27265
+epoch=16/50 train_loss=0.94305 train_ce=0.25965
+epoch=17/50 train_loss=0.91054 train_ce=0.24700
+epoch=18/50 train_loss=0.87355 train_ce=0.23593
+epoch=19/50 train_loss=0.85540 train_ce=0.22792
+epoch=20/50 train_loss=0.83425 train_ce=0.21985
+epoch=21/50 train_loss=0.81819 train_ce=0.20974
+epoch=22/50 train_loss=0.78719 train_ce=0.20195
+epoch=23/50 train_loss=0.77272 train_ce=0.19504
+epoch=24/50 train_loss=0.75381 train_ce=0.19086
+epoch=25/50 train_loss=0.73221 train_ce=0.18552
+epoch=26/50 train_loss=0.71655 train_ce=0.18083
+epoch=27/50 train_loss=0.69921 train_ce=0.17542
+epoch=28/50 train_loss=0.67613 train_ce=0.16952
+epoch=29/50 train_loss=0.67029 train_ce=0.16639
+epoch=30/50 train_loss=0.64883 train_ce=0.16313
+epoch=31/50 train_loss=0.62613 train_ce=0.15878
+epoch=32/50 train_loss=0.61426 train_ce=0.15470
+epoch=33/50 train_loss=0.60493 train_ce=0.15175
+epoch=34/50 train_loss=0.60019 train_ce=0.15111
+epoch=35/50 train_loss=0.58527 train_ce=0.14826
+epoch=36/50 train_loss=0.56495 train_ce=0.14443
+epoch=37/50 train_loss=0.57247 train_ce=0.14715
+epoch=38/50 train_loss=0.54612 train_ce=0.14177
+epoch=39/50 train_loss=0.54809 train_ce=0.13936
+epoch=40/50 train_loss=0.53908 train_ce=0.13694
+epoch=41/50 train_loss=0.52928 train_ce=0.13369
+epoch=42/50 train_loss=0.52606 train_ce=0.13313
+epoch=43/50 train_loss=0.51983 train_ce=0.13341
+epoch=44/50 train_loss=0.50943 train_ce=0.12938
+epoch=45/50 train_loss=0.50291 train_ce=0.12698
+epoch=46/50 train_loss=0.49988 train_ce=0.12506
+epoch=47/50 train_loss=0.48252 train_ce=0.12175
+epoch=48/50 train_loss=0.48443 train_ce=0.12241
+epoch=49/50 train_loss=0.47817 train_ce=0.12062
+epoch=50/50 train_loss=0.47421 train_ce=0.11882
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/home/user/SolarVortex/Segmentation/results/runs/solar-vortex-lite-mnv3l/source_matched-v1-pretrained-focus-b8-seed42-CSIR-fold4' --eval-split test
+test: EL-29 mIoU=0.47280460820470305 Dice=0.5767945813480274
+Saved report: /home/user/SolarVortex/Segmentation/results/runs/solar-vortex-lite-mnv3l/source_matched-v1-pretrained-focus-b8-seed42-CSIR-fold4/evaluation/test-20261227T010909061831Z
+===== unetpp | source_matched | CSIR-fold4 | 2026-12-27T06:39:13+05:30 =====
+WARNING: train: EL-29 classes without ground-truth pixels: clamp
+WARNING: test: EL-29 classes without ground-truth pixels: sp_dogbone, text, clamp, crack_rbn_edge, rings, splice, dead_cell, corrosion_rbn, belt_mark, jbox, meas_artifact, sp_mono_halfcut
+Run directory: /home/user/SolarVortex/Segmentation/results/runs/unetpp/source_matched-v1-pretrained-focus-b8-seed42-CSIR-fold4
+epoch=1/50 train_loss=3.55851 train_ce=2.51219
+epoch=2/50 train_loss=2.72514 train_ce=1.71474
+epoch=3/50 train_loss=2.24905 train_ce=1.27075
+epoch=4/50 train_loss=1.91941 train_ce=0.98185
+epoch=5/50 train_loss=1.73774 train_ce=0.83050
+epoch=6/50 train_loss=1.55576 train_ce=0.67688
+epoch=7/50 train_loss=1.42794 train_ce=0.57839
+epoch=8/50 train_loss=1.33437 train_ce=0.50826
+epoch=9/50 train_loss=1.24838 train_ce=0.44665
+epoch=10/50 train_loss=1.17366 train_ce=0.39845
+epoch=11/50 train_loss=1.07048 train_ce=0.33939
+epoch=12/50 train_loss=0.98710 train_ce=0.29712
+epoch=13/50 train_loss=0.92592 train_ce=0.26605
+epoch=14/50 train_loss=0.88340 train_ce=0.24727
+epoch=15/50 train_loss=0.85679 train_ce=0.23475
+epoch=16/50 train_loss=0.82753 train_ce=0.22212
+epoch=17/50 train_loss=0.79079 train_ce=0.20757
+epoch=18/50 train_loss=0.74039 train_ce=0.19391
+epoch=19/50 train_loss=0.71472 train_ce=0.18481
+epoch=20/50 train_loss=0.69880 train_ce=0.18327
+epoch=21/50 train_loss=0.67909 train_ce=0.17418
+epoch=22/50 train_loss=0.64564 train_ce=0.16545
+epoch=23/50 train_loss=0.63639 train_ce=0.15843
+epoch=24/50 train_loss=0.63931 train_ce=0.16696
+epoch=25/50 train_loss=0.59205 train_ce=0.14586
+epoch=26/50 train_loss=0.58497 train_ce=0.14562
+epoch=27/50 train_loss=0.56894 train_ce=0.13878
+epoch=28/50 train_loss=0.54496 train_ce=0.12944
+epoch=29/50 train_loss=0.53977 train_ce=0.12732
+epoch=30/50 train_loss=0.51069 train_ce=0.12230
+epoch=31/50 train_loss=0.50356 train_ce=0.12311
+epoch=32/50 train_loss=0.48356 train_ce=0.11380
+epoch=33/50 train_loss=0.48656 train_ce=0.11457
+epoch=34/50 train_loss=0.48145 train_ce=0.11338
+epoch=35/50 train_loss=0.45332 train_ce=0.10478
+epoch=36/50 train_loss=0.43048 train_ce=0.10487
+epoch=37/50 train_loss=0.43088 train_ce=0.10730
+epoch=38/50 train_loss=0.40073 train_ce=0.09859
+epoch=39/50 train_loss=0.45697 train_ce=0.12780
+epoch=40/50 train_loss=0.40923 train_ce=0.10043
+epoch=41/50 train_loss=0.39122 train_ce=0.09560
+epoch=42/50 train_loss=0.37821 train_ce=0.09024
+epoch=43/50 train_loss=0.37839 train_ce=0.09360
+epoch=44/50 train_loss=0.37139 train_ce=0.09227
+epoch=45/50 train_loss=0.36046 train_ce=0.08645
+epoch=46/50 train_loss=0.35493 train_ce=0.08392
+epoch=47/50 train_loss=0.33094 train_ce=0.07757
+epoch=48/50 train_loss=0.34268 train_ce=0.08181
+epoch=49/50 train_loss=0.33467 train_ce=0.07849
+epoch=50/50 train_loss=0.33182 train_ce=0.07702
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/home/user/SolarVortex/Segmentation/results/runs/unetpp/source_matched-v1-pretrained-focus-b8-seed42-CSIR-fold4' --eval-split test
+test: EL-29 mIoU=0.4967997785503111 Dice=0.598059296879067
+Saved report: /home/user/SolarVortex/Segmentation/results/runs/unetpp/source_matched-v1-pretrained-focus-b8-seed42-CSIR-fold4/evaluation/test-20261227T012007187544Z
+===== solar-vortex-lite-mnv3l | source_matched | ARTS-fold0 | 2026-12-27T06:50:11+05:30 =====
+WARNING: train: EL-29 classes without ground-truth pixels: clamp
+WARNING: test: EL-29 classes without ground-truth pixels: sp_dogbone, clamp, crack_rbn_edge, inactive, dead_cell, corrosion_rbn, belt_mark, edge_dark, sp_mono_halfcut, corrosion_cell, brightening, star
+WARNING: test: EL-10 groups without ground-truth pixels: inactive, corrosion, edge_dark
+Run directory: /home/user/SolarVortex/Segmentation/results/runs/solar-vortex-lite-mnv3l/source_matched-v1-pretrained-focus-b8-seed42-ARTS-fold0
+Unexpected keys (classifier.bias, classifier.weight, conv_head.bias, conv_head.weight) found while loading pretrained weights. This may be expected if model is being adapted.
+epoch=1/50 train_loss=3.75448 train_ce=2.70188
+epoch=2/50 train_loss=2.59914 train_ce=1.56762
+epoch=3/50 train_loss=2.07456 train_ce=1.06413
+epoch=4/50 train_loss=1.79264 train_ce=0.80528
+epoch=5/50 train_loss=1.61630 train_ce=0.65698
+epoch=6/50 train_loss=1.48289 train_ce=0.55730
+epoch=7/50 train_loss=1.39039 train_ce=0.49060
+epoch=8/50 train_loss=1.31048 train_ce=0.44240
+epoch=9/50 train_loss=1.23741 train_ce=0.40222
+epoch=10/50 train_loss=1.18428 train_ce=0.37180
+epoch=11/50 train_loss=1.13056 train_ce=0.34200
+epoch=12/50 train_loss=1.06502 train_ce=0.31163
+epoch=13/50 train_loss=1.00329 train_ce=0.28934
+epoch=14/50 train_loss=0.95470 train_ce=0.26954
+epoch=15/50 train_loss=0.91311 train_ce=0.25476
+epoch=16/50 train_loss=0.88295 train_ce=0.24150
+epoch=17/50 train_loss=0.85596 train_ce=0.23027
+epoch=18/50 train_loss=0.83127 train_ce=0.22088
+epoch=19/50 train_loss=0.80420 train_ce=0.21253
+epoch=20/50 train_loss=0.79470 train_ce=0.20416
+epoch=21/50 train_loss=0.76785 train_ce=0.19547
+epoch=22/50 train_loss=0.74655 train_ce=0.18973
+epoch=23/50 train_loss=0.72182 train_ce=0.18351
+epoch=24/50 train_loss=0.70737 train_ce=0.17863
+epoch=25/50 train_loss=0.69085 train_ce=0.17564
+epoch=26/50 train_loss=0.66888 train_ce=0.16778
+epoch=27/50 train_loss=0.65172 train_ce=0.16549
+epoch=28/50 train_loss=0.63926 train_ce=0.16201
+epoch=29/50 train_loss=0.62578 train_ce=0.15685
+epoch=30/50 train_loss=0.61008 train_ce=0.15308
+epoch=31/50 train_loss=0.60322 train_ce=0.15215
+epoch=32/50 train_loss=0.58458 train_ce=0.14806
+epoch=33/50 train_loss=0.57854 train_ce=0.14456
+epoch=34/50 train_loss=0.56280 train_ce=0.14253
+epoch=35/50 train_loss=0.55470 train_ce=0.14026
+epoch=36/50 train_loss=0.54737 train_ce=0.13771
+epoch=37/50 train_loss=0.54159 train_ce=0.13566
+epoch=38/50 train_loss=0.52954 train_ce=0.13375
+epoch=39/50 train_loss=0.52582 train_ce=0.13000
+epoch=40/50 train_loss=0.50976 train_ce=0.12855
+epoch=41/50 train_loss=0.50939 train_ce=0.12739
+epoch=42/50 train_loss=0.49981 train_ce=0.12565
+epoch=43/50 train_loss=0.48787 train_ce=0.12275
+epoch=44/50 train_loss=0.48298 train_ce=0.12059
+epoch=45/50 train_loss=0.47726 train_ce=0.11983
+epoch=46/50 train_loss=0.46342 train_ce=0.11788
+epoch=47/50 train_loss=0.46534 train_ce=0.11699
+epoch=48/50 train_loss=0.45534 train_ce=0.11553
+epoch=49/50 train_loss=0.44853 train_ce=0.11282
+epoch=50/50 train_loss=0.43898 train_ce=0.11183
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/home/user/SolarVortex/Segmentation/results/runs/solar-vortex-lite-mnv3l/source_matched-v1-pretrained-focus-b8-seed42-ARTS-fold0' --eval-split test
+test: EL-29 mIoU=0.33827909352349256 Dice=0.3945720403213692
+Saved report: /home/user/SolarVortex/Segmentation/results/runs/solar-vortex-lite-mnv3l/source_matched-v1-pretrained-focus-b8-seed42-ARTS-fold0/evaluation/test-20261227T012605265326Z
+===== unetpp | source_matched | ARTS-fold0 | 2026-12-27T06:56:09+05:30 =====
+WARNING: train: EL-29 classes without ground-truth pixels: clamp
+WARNING: test: EL-29 classes without ground-truth pixels: sp_dogbone, clamp, crack_rbn_edge, inactive, dead_cell, corrosion_rbn, belt_mark, edge_dark, sp_mono_halfcut, corrosion_cell, brightening, star
+WARNING: test: EL-10 groups without ground-truth pixels: inactive, corrosion, edge_dark
+Run directory: /home/user/SolarVortex/Segmentation/results/runs/unetpp/source_matched-v1-pretrained-focus-b8-seed42-ARTS-fold0
+epoch=1/50 train_loss=3.51613 train_ce=2.46333
+epoch=2/50 train_loss=2.65918 train_ce=1.64321
+epoch=3/50 train_loss=2.18170 train_ce=1.21229
+epoch=4/50 train_loss=1.86743 train_ce=0.93837
+epoch=5/50 train_loss=1.65531 train_ce=0.75950
+epoch=6/50 train_loss=1.48063 train_ce=0.62096
+epoch=7/50 train_loss=1.34925 train_ce=0.52199
+epoch=8/50 train_loss=1.27498 train_ce=0.46876
+epoch=9/50 train_loss=1.19821 train_ce=0.41792
+epoch=10/50 train_loss=1.13368 train_ce=0.37348
+epoch=11/50 train_loss=1.07490 train_ce=0.33704
+epoch=12/50 train_loss=1.01630 train_ce=0.30689
+epoch=13/50 train_loss=0.93530 train_ce=0.27449
+epoch=14/50 train_loss=0.86726 train_ce=0.24358
+epoch=15/50 train_loss=0.81647 train_ce=0.22484
+epoch=16/50 train_loss=0.76884 train_ce=0.20245
+epoch=17/50 train_loss=0.73721 train_ce=0.19285
+epoch=18/50 train_loss=0.71409 train_ce=0.18500
+epoch=19/50 train_loss=0.67453 train_ce=0.17047
+epoch=20/50 train_loss=0.66872 train_ce=0.16380
+epoch=21/50 train_loss=0.63509 train_ce=0.15531
+epoch=22/50 train_loss=0.61533 train_ce=0.15169
+epoch=23/50 train_loss=0.58257 train_ce=0.14328
+epoch=24/50 train_loss=0.56861 train_ce=0.13950
+epoch=25/50 train_loss=0.55837 train_ce=0.13779
+epoch=26/50 train_loss=0.52982 train_ce=0.12877
+epoch=27/50 train_loss=0.51755 train_ce=0.12926
+epoch=28/50 train_loss=0.51946 train_ce=0.12705
+epoch=29/50 train_loss=0.49655 train_ce=0.12070
+epoch=30/50 train_loss=0.49143 train_ce=0.12390
+epoch=31/50 train_loss=0.47882 train_ce=0.11827
+epoch=32/50 train_loss=0.45790 train_ce=0.11183
+epoch=33/50 train_loss=0.44836 train_ce=0.10776
+epoch=34/50 train_loss=0.43584 train_ce=0.10592
+epoch=35/50 train_loss=0.42528 train_ce=0.10000
+epoch=36/50 train_loss=0.42218 train_ce=0.10203
+epoch=37/50 train_loss=0.41239 train_ce=0.09544
+epoch=38/50 train_loss=0.40162 train_ce=0.09271
+epoch=39/50 train_loss=0.39954 train_ce=0.09085
+epoch=40/50 train_loss=0.37764 train_ce=0.08682
+epoch=41/50 train_loss=0.38742 train_ce=0.09196
+epoch=42/50 train_loss=0.38272 train_ce=0.08758
+epoch=43/50 train_loss=0.37439 train_ce=0.08588
+epoch=44/50 train_loss=0.36437 train_ce=0.07969
+epoch=45/50 train_loss=0.36299 train_ce=0.08153
+epoch=46/50 train_loss=0.36392 train_ce=0.08186
+epoch=47/50 train_loss=0.35711 train_ce=0.07864
+epoch=48/50 train_loss=0.34636 train_ce=0.07748
+epoch=49/50 train_loss=0.36684 train_ce=0.08963
+epoch=50/50 train_loss=0.36022 train_ce=0.08607
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/home/user/SolarVortex/Segmentation/results/runs/unetpp/source_matched-v1-pretrained-focus-b8-seed42-ARTS-fold0' --eval-split test
+test: EL-29 mIoU=0.33922761835597465 Dice=0.38988912077190313
+Saved report: /home/user/SolarVortex/Segmentation/results/runs/unetpp/source_matched-v1-pretrained-focus-b8-seed42-ARTS-fold0/evaluation/test-20261227T013750504934Z
+===== solar-vortex-lite-mnv3l | source_matched | ARTS-fold1 | 2026-12-27T07:07:54+05:30 =====
+WARNING: train: EL-29 classes without ground-truth pixels: clamp
+WARNING: test: EL-29 classes without ground-truth pixels: sp_dogbone, text, crack_rbn_edge, rings, dead_cell, corrosion_rbn, belt_mark, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: test: EL-10 groups without ground-truth pixels: corrosion
+Run directory: /home/user/SolarVortex/Segmentation/results/runs/solar-vortex-lite-mnv3l/source_matched-v1-pretrained-focus-b8-seed42-ARTS-fold1
+Unexpected keys (classifier.bias, classifier.weight, conv_head.bias, conv_head.weight) found while loading pretrained weights. This may be expected if model is being adapted.
+epoch=1/50 train_loss=3.75050 train_ce=2.70284
+epoch=2/50 train_loss=2.59422 train_ce=1.56849
+epoch=3/50 train_loss=2.07133 train_ce=1.06361
+epoch=4/50 train_loss=1.79341 train_ce=0.80849
+epoch=5/50 train_loss=1.61783 train_ce=0.65879
+epoch=6/50 train_loss=1.49031 train_ce=0.56099
+epoch=7/50 train_loss=1.39561 train_ce=0.49346
+epoch=8/50 train_loss=1.31647 train_ce=0.44436
+epoch=9/50 train_loss=1.24683 train_ce=0.40465
+epoch=10/50 train_loss=1.19215 train_ce=0.37439
+epoch=11/50 train_loss=1.13560 train_ce=0.34423
+epoch=12/50 train_loss=1.06680 train_ce=0.31388
+epoch=13/50 train_loss=1.00695 train_ce=0.28872
+epoch=14/50 train_loss=0.95978 train_ce=0.27344
+epoch=15/50 train_loss=0.91586 train_ce=0.25478
+epoch=16/50 train_loss=0.88854 train_ce=0.24561
+epoch=17/50 train_loss=0.86053 train_ce=0.23455
+epoch=18/50 train_loss=0.83501 train_ce=0.22417
+epoch=19/50 train_loss=0.81645 train_ce=0.21679
+epoch=20/50 train_loss=0.79695 train_ce=0.20905
+epoch=21/50 train_loss=0.78396 train_ce=0.20507
+epoch=22/50 train_loss=0.75990 train_ce=0.19467
+epoch=23/50 train_loss=0.74793 train_ce=0.18837
+epoch=24/50 train_loss=0.72480 train_ce=0.18357
+epoch=25/50 train_loss=0.70955 train_ce=0.17862
+epoch=26/50 train_loss=0.69660 train_ce=0.17559
+epoch=27/50 train_loss=0.66628 train_ce=0.17130
+epoch=28/50 train_loss=0.65826 train_ce=0.16510
+epoch=29/50 train_loss=0.64187 train_ce=0.16226
+epoch=30/50 train_loss=0.63592 train_ce=0.16005
+epoch=31/50 train_loss=0.62343 train_ce=0.15523
+epoch=32/50 train_loss=0.60637 train_ce=0.15215
+epoch=33/50 train_loss=0.59141 train_ce=0.14812
+epoch=34/50 train_loss=0.58265 train_ce=0.14655
+epoch=35/50 train_loss=0.57179 train_ce=0.14373
+epoch=36/50 train_loss=0.57041 train_ce=0.14165
+epoch=37/50 train_loss=0.54767 train_ce=0.13853
+epoch=38/50 train_loss=0.54442 train_ce=0.13705
+epoch=39/50 train_loss=0.54036 train_ce=0.13466
+epoch=40/50 train_loss=0.51121 train_ce=0.13143
+epoch=41/50 train_loss=0.51138 train_ce=0.13025
+epoch=42/50 train_loss=0.49844 train_ce=0.12725
+epoch=43/50 train_loss=0.49548 train_ce=0.12596
+epoch=44/50 train_loss=0.49230 train_ce=0.12365
+epoch=45/50 train_loss=0.47708 train_ce=0.12084
+epoch=46/50 train_loss=0.46607 train_ce=0.11989
+epoch=47/50 train_loss=0.46217 train_ce=0.11719
+epoch=48/50 train_loss=0.45500 train_ce=0.11532
+epoch=49/50 train_loss=0.45053 train_ce=0.11367
+epoch=50/50 train_loss=0.43900 train_ce=0.11487
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/home/user/SolarVortex/Segmentation/results/runs/solar-vortex-lite-mnv3l/source_matched-v1-pretrained-focus-b8-seed42-ARTS-fold1' --eval-split test
+test: EL-29 mIoU=0.31668608921754526 Dice=0.3706300862780586
+Saved report: /home/user/SolarVortex/Segmentation/results/runs/solar-vortex-lite-mnv3l/source_matched-v1-pretrained-focus-b8-seed42-ARTS-fold1/evaluation/test-20261227T014346704142Z
+===== unetpp | source_matched | ARTS-fold1 | 2026-12-27T07:13:51+05:30 =====
+WARNING: train: EL-29 classes without ground-truth pixels: clamp
+WARNING: test: EL-29 classes without ground-truth pixels: sp_dogbone, text, crack_rbn_edge, rings, dead_cell, corrosion_rbn, belt_mark, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: test: EL-10 groups without ground-truth pixels: corrosion
+Run directory: /home/user/SolarVortex/Segmentation/results/runs/unetpp/source_matched-v1-pretrained-focus-b8-seed42-ARTS-fold1
+epoch=1/50 train_loss=3.51153 train_ce=2.46260
+epoch=2/50 train_loss=2.66110 train_ce=1.64945
+epoch=3/50 train_loss=2.20663 train_ce=1.23573
+epoch=4/50 train_loss=1.89622 train_ce=0.96523
+epoch=5/50 train_loss=1.66051 train_ce=0.76078
+epoch=6/50 train_loss=1.50068 train_ce=0.63164
+epoch=7/50 train_loss=1.37044 train_ce=0.53540
+epoch=8/50 train_loss=1.28088 train_ce=0.47243
+epoch=9/50 train_loss=1.16481 train_ce=0.40230
+epoch=10/50 train_loss=1.08373 train_ce=0.35280
+epoch=11/50 train_loss=0.98359 train_ce=0.29871
+epoch=12/50 train_loss=0.93976 train_ce=0.28161
+epoch=13/50 train_loss=0.91425 train_ce=0.26971
+epoch=14/50 train_loss=0.89742 train_ce=0.27200
+epoch=15/50 train_loss=0.80675 train_ce=0.21706
+epoch=16/50 train_loss=0.78019 train_ce=0.20377
+epoch=17/50 train_loss=0.75437 train_ce=0.19509
+epoch=18/50 train_loss=0.71871 train_ce=0.18446
+epoch=19/50 train_loss=0.70948 train_ce=0.17971
+epoch=20/50 train_loss=0.67603 train_ce=0.17092
+epoch=21/50 train_loss=0.66967 train_ce=0.17853
+epoch=22/50 train_loss=0.61975 train_ce=0.15628
+epoch=23/50 train_loss=0.60485 train_ce=0.14988
+epoch=24/50 train_loss=0.57085 train_ce=0.14273
+epoch=25/50 train_loss=0.55652 train_ce=0.13911
+epoch=26/50 train_loss=0.53757 train_ce=0.13220
+epoch=27/50 train_loss=0.53404 train_ce=0.14576
+epoch=28/50 train_loss=0.53089 train_ce=0.13427
+epoch=29/50 train_loss=0.50294 train_ce=0.12646
+epoch=30/50 train_loss=0.49211 train_ce=0.12350
+epoch=31/50 train_loss=0.46930 train_ce=0.11295
+epoch=32/50 train_loss=0.45636 train_ce=0.10936
+epoch=33/50 train_loss=0.43777 train_ce=0.10625
+epoch=34/50 train_loss=0.43002 train_ce=0.10433
+epoch=35/50 train_loss=0.42553 train_ce=0.10382
+epoch=36/50 train_loss=0.42034 train_ce=0.10089
+epoch=37/50 train_loss=0.39669 train_ce=0.09741
+epoch=38/50 train_loss=0.39905 train_ce=0.09674
+epoch=39/50 train_loss=0.39599 train_ce=0.09451
+epoch=40/50 train_loss=0.37522 train_ce=0.09333
+epoch=41/50 train_loss=0.36371 train_ce=0.08769
+epoch=42/50 train_loss=0.35536 train_ce=0.08576
+epoch=43/50 train_loss=0.35119 train_ce=0.08340
+epoch=44/50 train_loss=0.34990 train_ce=0.08262
+epoch=45/50 train_loss=0.33743 train_ce=0.08086
+epoch=46/50 train_loss=0.32457 train_ce=0.07758
+epoch=47/50 train_loss=0.32203 train_ce=0.07655
+epoch=48/50 train_loss=0.32352 train_ce=0.07688
+epoch=49/50 train_loss=0.31729 train_ce=0.07281
+epoch=50/50 train_loss=0.30206 train_ce=0.07316
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/home/user/SolarVortex/Segmentation/results/runs/unetpp/source_matched-v1-pretrained-focus-b8-seed42-ARTS-fold1' --eval-split test
+test: EL-29 mIoU=0.3139287298087749 Dice=0.36224562142822864
+Saved report: /home/user/SolarVortex/Segmentation/results/runs/unetpp/source_matched-v1-pretrained-focus-b8-seed42-ARTS-fold1/evaluation/test-20261227T015529743699Z
+===== solar-vortex-lite-mnv3l | source_matched | ARTS-fold2 | 2026-12-27T07:25:34+05:30 =====
+WARNING: train: EL-29 classes without ground-truth pixels: clamp
+WARNING: test: EL-29 classes without ground-truth pixels: sp_dogbone, clamp, rings, dead_cell, corrosion_rbn, belt_mark, meas_artifact, sp_mono_halfcut, corrosion_cell, brightening, star
+WARNING: test: EL-10 groups without ground-truth pixels: corrosion
+Run directory: /home/user/SolarVortex/Segmentation/results/runs/solar-vortex-lite-mnv3l/source_matched-v1-pretrained-focus-b8-seed42-ARTS-fold2
+Unexpected keys (classifier.bias, classifier.weight, conv_head.bias, conv_head.weight) found while loading pretrained weights. This may be expected if model is being adapted.
+epoch=1/50 train_loss=3.76560 train_ce=2.71214
+epoch=2/50 train_loss=2.60687 train_ce=1.57365
+epoch=3/50 train_loss=2.07639 train_ce=1.06402
+epoch=4/50 train_loss=1.79216 train_ce=0.80265
+epoch=5/50 train_loss=1.61424 train_ce=0.65256
+epoch=6/50 train_loss=1.48695 train_ce=0.55528
+epoch=7/50 train_loss=1.39182 train_ce=0.48751
+epoch=8/50 train_loss=1.31123 train_ce=0.43933
+epoch=9/50 train_loss=1.23987 train_ce=0.40067
+epoch=10/50 train_loss=1.18157 train_ce=0.36775
+epoch=11/50 train_loss=1.12489 train_ce=0.33785
+epoch=12/50 train_loss=1.04992 train_ce=0.30620
+epoch=13/50 train_loss=0.98980 train_ce=0.28031
+epoch=14/50 train_loss=0.94895 train_ce=0.26481
+epoch=15/50 train_loss=0.90743 train_ce=0.24989
+epoch=16/50 train_loss=0.88148 train_ce=0.23654
+epoch=17/50 train_loss=0.85471 train_ce=0.22831
+epoch=18/50 train_loss=0.82093 train_ce=0.21710
+epoch=19/50 train_loss=0.80656 train_ce=0.20948
+epoch=20/50 train_loss=0.78600 train_ce=0.20079
+epoch=21/50 train_loss=0.76744 train_ce=0.19312
+epoch=22/50 train_loss=0.74828 train_ce=0.18646
+epoch=23/50 train_loss=0.71624 train_ce=0.17924
+epoch=24/50 train_loss=0.69663 train_ce=0.17467
+epoch=25/50 train_loss=0.67855 train_ce=0.17071
+epoch=26/50 train_loss=0.65864 train_ce=0.16426
+epoch=27/50 train_loss=0.64343 train_ce=0.16019
+epoch=28/50 train_loss=0.62757 train_ce=0.15518
+epoch=29/50 train_loss=0.61003 train_ce=0.15180
+epoch=30/50 train_loss=0.59983 train_ce=0.14747
+epoch=31/50 train_loss=0.58090 train_ce=0.14393
+epoch=32/50 train_loss=0.57091 train_ce=0.14124
+epoch=33/50 train_loss=0.55986 train_ce=0.14015
+epoch=34/50 train_loss=0.54138 train_ce=0.13613
+epoch=35/50 train_loss=0.53517 train_ce=0.13369
+epoch=36/50 train_loss=0.52224 train_ce=0.13125
+epoch=37/50 train_loss=0.50825 train_ce=0.12961
+epoch=38/50 train_loss=0.50590 train_ce=0.12625
+epoch=39/50 train_loss=0.50366 train_ce=0.12543
+epoch=40/50 train_loss=0.49647 train_ce=0.12443
+epoch=41/50 train_loss=0.48264 train_ce=0.12221
+epoch=42/50 train_loss=0.48377 train_ce=0.12072
+epoch=43/50 train_loss=0.47773 train_ce=0.11931
+epoch=44/50 train_loss=0.47193 train_ce=0.11817
+epoch=45/50 train_loss=0.45787 train_ce=0.11594
+epoch=46/50 train_loss=0.46446 train_ce=0.11529
+epoch=47/50 train_loss=0.45441 train_ce=0.11578
+epoch=48/50 train_loss=0.44728 train_ce=0.11247
+epoch=49/50 train_loss=0.44967 train_ce=0.11347
+epoch=50/50 train_loss=0.44888 train_ce=0.11180
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/home/user/SolarVortex/Segmentation/results/runs/solar-vortex-lite-mnv3l/source_matched-v1-pretrained-focus-b8-seed42-ARTS-fold2' --eval-split test
+test: EL-29 mIoU=0.33493966614784504 Dice=0.3866584481988313
+Saved report: /home/user/SolarVortex/Segmentation/results/runs/solar-vortex-lite-mnv3l/source_matched-v1-pretrained-focus-b8-seed42-ARTS-fold2/evaluation/test-20261227T020125707821Z
+===== unetpp | source_matched | ARTS-fold2 | 2026-12-27T07:31:30+05:30 =====
+WARNING: train: EL-29 classes without ground-truth pixels: clamp
+WARNING: test: EL-29 classes without ground-truth pixels: sp_dogbone, clamp, rings, dead_cell, corrosion_rbn, belt_mark, meas_artifact, sp_mono_halfcut, corrosion_cell, brightening, star
+WARNING: test: EL-10 groups without ground-truth pixels: corrosion
+Run directory: /home/user/SolarVortex/Segmentation/results/runs/unetpp/source_matched-v1-pretrained-focus-b8-seed42-ARTS-fold2
+epoch=1/50 train_loss=3.48858 train_ce=2.43557
+epoch=2/50 train_loss=2.65260 train_ce=1.63880
+epoch=3/50 train_loss=2.20364 train_ce=1.23304
+epoch=4/50 train_loss=1.87939 train_ce=0.94725
+epoch=5/50 train_loss=1.66505 train_ce=0.76314
+epoch=6/50 train_loss=1.49215 train_ce=0.62493
+epoch=7/50 train_loss=1.34227 train_ce=0.51593
+epoch=8/50 train_loss=1.24686 train_ce=0.45990
+epoch=9/50 train_loss=1.14440 train_ce=0.39651
+epoch=10/50 train_loss=1.04894 train_ce=0.33843
+epoch=11/50 train_loss=0.96408 train_ce=0.28997
+epoch=12/50 train_loss=0.91200 train_ce=0.26676
+epoch=13/50 train_loss=0.86206 train_ce=0.24225
+epoch=14/50 train_loss=0.84907 train_ce=0.24228
+epoch=15/50 train_loss=0.78742 train_ce=0.21157
+epoch=16/50 train_loss=0.75877 train_ce=0.19529
+epoch=17/50 train_loss=0.73271 train_ce=0.18901
+epoch=18/50 train_loss=0.70058 train_ce=0.17616
+epoch=19/50 train_loss=0.70018 train_ce=0.18162
+epoch=20/50 train_loss=0.67065 train_ce=0.16563
+epoch=21/50 train_loss=0.65490 train_ce=0.16089
+epoch=22/50 train_loss=0.63408 train_ce=0.15238
+epoch=23/50 train_loss=0.60436 train_ce=0.14482
+epoch=24/50 train_loss=0.57461 train_ce=0.13513
+epoch=25/50 train_loss=0.56069 train_ce=0.13103
+epoch=26/50 train_loss=0.53401 train_ce=0.12320
+epoch=27/50 train_loss=0.56550 train_ce=0.15687
+epoch=28/50 train_loss=0.54959 train_ce=0.13540
+epoch=29/50 train_loss=0.50910 train_ce=0.12550
+epoch=30/50 train_loss=0.48958 train_ce=0.11499
+epoch=31/50 train_loss=0.47076 train_ce=0.10947
+epoch=32/50 train_loss=0.46120 train_ce=0.10700
+epoch=33/50 train_loss=0.44978 train_ce=0.10468
+epoch=34/50 train_loss=0.43831 train_ce=0.10225
+epoch=35/50 train_loss=0.43167 train_ce=0.09909
+epoch=36/50 train_loss=0.42368 train_ce=0.09641
+epoch=37/50 train_loss=0.40974 train_ce=0.09450
+epoch=38/50 train_loss=0.40703 train_ce=0.09110
+epoch=39/50 train_loss=0.40578 train_ce=0.09111
+epoch=40/50 train_loss=0.38437 train_ce=0.08731
+epoch=41/50 train_loss=0.37960 train_ce=0.08749
+epoch=42/50 train_loss=0.37689 train_ce=0.08697
+epoch=43/50 train_loss=0.35917 train_ce=0.08189
+epoch=44/50 train_loss=0.35264 train_ce=0.08129
+epoch=45/50 train_loss=0.33870 train_ce=0.07983
+epoch=46/50 train_loss=0.33729 train_ce=0.07684
+epoch=47/50 train_loss=0.33448 train_ce=0.08034
+epoch=48/50 train_loss=0.32208 train_ce=0.07391
+epoch=49/50 train_loss=0.32001 train_ce=0.07410
+epoch=50/50 train_loss=0.31352 train_ce=0.07233
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/home/user/SolarVortex/Segmentation/results/runs/unetpp/source_matched-v1-pretrained-focus-b8-seed42-ARTS-fold2' --eval-split test
+test: EL-29 mIoU=0.3247355887063406 Dice=0.3701777091513017
+Saved report: /home/user/SolarVortex/Segmentation/results/runs/unetpp/source_matched-v1-pretrained-focus-b8-seed42-ARTS-fold2/evaluation/test-20261227T021309251182Z
+===== solar-vortex-lite-mnv3l | source_matched | ARTS-fold3 | 2026-12-27T07:43:13+05:30 =====
+WARNING: train: EL-29 classes without ground-truth pixels: clamp
+WARNING: test: EL-29 classes without ground-truth pixels: sp_dogbone, clamp, crack_rbn_edge, inactive, rings, dead_cell, corrosion_rbn, belt_mark, edge_dark, meas_artifact, sp_mono_halfcut, corrosion_cell, brightening, star
+WARNING: test: EL-10 groups without ground-truth pixels: inactive, corrosion, edge_dark
+Run directory: /home/user/SolarVortex/Segmentation/results/runs/solar-vortex-lite-mnv3l/source_matched-v1-pretrained-focus-b8-seed42-ARTS-fold3
+Unexpected keys (classifier.bias, classifier.weight, conv_head.bias, conv_head.weight) found while loading pretrained weights. This may be expected if model is being adapted.
+epoch=1/50 train_loss=3.75530 train_ce=2.70122
+epoch=2/50 train_loss=2.60283 train_ce=1.57118
+epoch=3/50 train_loss=2.07543 train_ce=1.06483
+epoch=4/50 train_loss=1.79811 train_ce=0.80875
+epoch=5/50 train_loss=1.61589 train_ce=0.65670
+epoch=6/50 train_loss=1.48691 train_ce=0.55959
+epoch=7/50 train_loss=1.39187 train_ce=0.49066
+epoch=8/50 train_loss=1.31002 train_ce=0.44294
+epoch=9/50 train_loss=1.24124 train_ce=0.40380
+epoch=10/50 train_loss=1.18610 train_ce=0.37498
+epoch=11/50 train_loss=1.12209 train_ce=0.34259
+epoch=12/50 train_loss=1.05930 train_ce=0.31419
+epoch=13/50 train_loss=0.99633 train_ce=0.28866
+epoch=14/50 train_loss=0.95921 train_ce=0.27341
+epoch=15/50 train_loss=0.91869 train_ce=0.25611
+epoch=16/50 train_loss=0.88311 train_ce=0.24484
+epoch=17/50 train_loss=0.85811 train_ce=0.23605
+epoch=18/50 train_loss=0.83305 train_ce=0.22529
+epoch=19/50 train_loss=0.82075 train_ce=0.21855
+epoch=20/50 train_loss=0.79331 train_ce=0.21107
+epoch=21/50 train_loss=0.77838 train_ce=0.20339
+epoch=22/50 train_loss=0.76202 train_ce=0.19756
+epoch=23/50 train_loss=0.74167 train_ce=0.19091
+epoch=24/50 train_loss=0.73203 train_ce=0.18529
+epoch=25/50 train_loss=0.70606 train_ce=0.18145
+epoch=26/50 train_loss=0.69518 train_ce=0.17675
+epoch=27/50 train_loss=0.67618 train_ce=0.17217
+epoch=28/50 train_loss=0.65810 train_ce=0.16725
+epoch=29/50 train_loss=0.63696 train_ce=0.16248
+epoch=30/50 train_loss=0.63251 train_ce=0.15927
+epoch=31/50 train_loss=0.62568 train_ce=0.15758
+epoch=32/50 train_loss=0.60418 train_ce=0.15205
+epoch=33/50 train_loss=0.58836 train_ce=0.14902
+epoch=34/50 train_loss=0.57717 train_ce=0.14668
+epoch=35/50 train_loss=0.56909 train_ce=0.14261
+epoch=36/50 train_loss=0.55988 train_ce=0.14185
+epoch=37/50 train_loss=0.55057 train_ce=0.14014
+epoch=38/50 train_loss=0.53610 train_ce=0.13728
+epoch=39/50 train_loss=0.53383 train_ce=0.13430
+epoch=40/50 train_loss=0.51897 train_ce=0.13209
+epoch=41/50 train_loss=0.50419 train_ce=0.12877
+epoch=42/50 train_loss=0.51194 train_ce=0.12806
+epoch=43/50 train_loss=0.50157 train_ce=0.12471
+epoch=44/50 train_loss=0.48828 train_ce=0.12412
+epoch=45/50 train_loss=0.48804 train_ce=0.12269
+epoch=46/50 train_loss=0.47578 train_ce=0.12008
+epoch=47/50 train_loss=0.46785 train_ce=0.11818
+epoch=48/50 train_loss=0.46956 train_ce=0.11685
+epoch=49/50 train_loss=0.46452 train_ce=0.11574
+epoch=50/50 train_loss=0.45835 train_ce=0.11465
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/home/user/SolarVortex/Segmentation/results/runs/solar-vortex-lite-mnv3l/source_matched-v1-pretrained-focus-b8-seed42-ARTS-fold3' --eval-split test
+test: EL-29 mIoU=0.35643053131659225 Dice=0.40985900107463885
+Saved report: /home/user/SolarVortex/Segmentation/results/runs/solar-vortex-lite-mnv3l/source_matched-v1-pretrained-focus-b8-seed42-ARTS-fold3/evaluation/test-20261227T021904836610Z
+===== unetpp | source_matched | ARTS-fold3 | 2026-12-27T07:49:09+05:30 =====
+WARNING: train: EL-29 classes without ground-truth pixels: clamp
+WARNING: test: EL-29 classes without ground-truth pixels: sp_dogbone, clamp, crack_rbn_edge, inactive, rings, dead_cell, corrosion_rbn, belt_mark, edge_dark, meas_artifact, sp_mono_halfcut, corrosion_cell, brightening, star
+WARNING: test: EL-10 groups without ground-truth pixels: inactive, corrosion, edge_dark
+Run directory: /home/user/SolarVortex/Segmentation/results/runs/unetpp/source_matched-v1-pretrained-focus-b8-seed42-ARTS-fold3
+epoch=1/50 train_loss=3.52041 train_ce=2.46544
+epoch=2/50 train_loss=2.66241 train_ce=1.64857
+epoch=3/50 train_loss=2.18124 train_ce=1.21735
+epoch=4/50 train_loss=1.88813 train_ce=0.95879
+epoch=5/50 train_loss=1.64862 train_ce=0.75406
+epoch=6/50 train_loss=1.46862 train_ce=0.61260
+epoch=7/50 train_loss=1.34720 train_ce=0.52008
+epoch=8/50 train_loss=1.27017 train_ce=0.46657
+epoch=9/50 train_loss=1.17928 train_ce=0.40060
+epoch=10/50 train_loss=1.12888 train_ce=0.36967
+epoch=11/50 train_loss=1.04589 train_ce=0.32154
+epoch=12/50 train_loss=1.00345 train_ce=0.30162
+epoch=13/50 train_loss=0.91774 train_ce=0.26447
+epoch=14/50 train_loss=0.90452 train_ce=0.27242
+epoch=15/50 train_loss=0.82525 train_ce=0.22376
+epoch=16/50 train_loss=0.77078 train_ce=0.19928
+epoch=17/50 train_loss=0.74820 train_ce=0.19713
+epoch=18/50 train_loss=0.70809 train_ce=0.18288
+epoch=19/50 train_loss=0.68262 train_ce=0.17348
+epoch=20/50 train_loss=0.65970 train_ce=0.16912
+epoch=21/50 train_loss=0.63660 train_ce=0.16219
+epoch=22/50 train_loss=0.61345 train_ce=0.15629
+epoch=23/50 train_loss=0.58338 train_ce=0.14727
+epoch=24/50 train_loss=0.57313 train_ce=0.14335
+epoch=25/50 train_loss=0.54604 train_ce=0.14017
+epoch=26/50 train_loss=0.52984 train_ce=0.13019
+epoch=27/50 train_loss=0.55428 train_ce=0.15590
+epoch=28/50 train_loss=0.57079 train_ce=0.15576
+epoch=29/50 train_loss=0.51304 train_ce=0.13539
+epoch=30/50 train_loss=0.51190 train_ce=0.13349
+epoch=31/50 train_loss=0.48687 train_ce=0.11911
+epoch=32/50 train_loss=0.46428 train_ce=0.11454
+epoch=33/50 train_loss=0.44493 train_ce=0.10756
+epoch=34/50 train_loss=0.43807 train_ce=0.10651
+epoch=35/50 train_loss=0.42462 train_ce=0.10136
+epoch=36/50 train_loss=0.42352 train_ce=0.10112
+epoch=37/50 train_loss=0.41524 train_ce=0.10024
+epoch=38/50 train_loss=0.40168 train_ce=0.09641
+epoch=39/50 train_loss=0.40249 train_ce=0.09424
+epoch=40/50 train_loss=0.39708 train_ce=0.09398
+epoch=41/50 train_loss=0.37371 train_ce=0.08844
+epoch=42/50 train_loss=0.37416 train_ce=0.08840
+epoch=43/50 train_loss=0.35927 train_ce=0.08539
+epoch=44/50 train_loss=0.35058 train_ce=0.08434
+epoch=45/50 train_loss=0.35900 train_ce=0.08774
+epoch=46/50 train_loss=0.34450 train_ce=0.08224
+epoch=47/50 train_loss=0.34070 train_ce=0.08215
+epoch=48/50 train_loss=0.33402 train_ce=0.07870
+epoch=49/50 train_loss=0.32741 train_ce=0.07460
+epoch=50/50 train_loss=0.32512 train_ce=0.07508
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/home/user/SolarVortex/Segmentation/results/runs/unetpp/source_matched-v1-pretrained-focus-b8-seed42-ARTS-fold3' --eval-split test
+test: EL-29 mIoU=0.36400044551681754 Dice=0.40907611895386636
+Saved report: /home/user/SolarVortex/Segmentation/results/runs/unetpp/source_matched-v1-pretrained-focus-b8-seed42-ARTS-fold3/evaluation/test-20261227T023048169604Z
+===== solar-vortex-lite-mnv3l | source_matched | ARTS-fold4 | 2026-12-27T08:00:52+05:30 =====
+WARNING: train: EL-29 classes without ground-truth pixels: clamp
+WARNING: test: EL-29 classes without ground-truth pixels: sp_dogbone, clamp, busbars, inactive, rings, dead_cell, corrosion_rbn, belt_mark, meas_artifact, sp_mono_halfcut, corrosion_cell, brightening
+WARNING: test: EL-10 groups without ground-truth pixels: inactive, corrosion
+Run directory: /home/user/SolarVortex/Segmentation/results/runs/solar-vortex-lite-mnv3l/source_matched-v1-pretrained-focus-b8-seed42-ARTS-fold4
+Unexpected keys (classifier.bias, classifier.weight, conv_head.bias, conv_head.weight) found while loading pretrained weights. This may be expected if model is being adapted.
+epoch=1/50 train_loss=3.74780 train_ce=2.69996
+epoch=2/50 train_loss=2.59160 train_ce=1.56520
+epoch=3/50 train_loss=2.06871 train_ce=1.06120
+epoch=4/50 train_loss=1.78789 train_ce=0.80372
+epoch=5/50 train_loss=1.60949 train_ce=0.65353
+epoch=6/50 train_loss=1.48185 train_ce=0.55529
+epoch=7/50 train_loss=1.39130 train_ce=0.48910
+epoch=8/50 train_loss=1.30964 train_ce=0.43870
+epoch=9/50 train_loss=1.23831 train_ce=0.39949
+epoch=10/50 train_loss=1.18337 train_ce=0.36709
+epoch=11/50 train_loss=1.10976 train_ce=0.33254
+epoch=12/50 train_loss=1.04034 train_ce=0.30264
+epoch=13/50 train_loss=0.98985 train_ce=0.28166
+epoch=14/50 train_loss=0.93931 train_ce=0.26381
+epoch=15/50 train_loss=0.90326 train_ce=0.24866
+epoch=16/50 train_loss=0.86647 train_ce=0.23620
+epoch=17/50 train_loss=0.84510 train_ce=0.22603
+epoch=18/50 train_loss=0.81890 train_ce=0.21388
+epoch=19/50 train_loss=0.79327 train_ce=0.20521
+epoch=20/50 train_loss=0.76908 train_ce=0.19784
+epoch=21/50 train_loss=0.75177 train_ce=0.19164
+epoch=22/50 train_loss=0.73623 train_ce=0.18697
+epoch=23/50 train_loss=0.71915 train_ce=0.18092
+epoch=24/50 train_loss=0.69496 train_ce=0.17511
+epoch=25/50 train_loss=0.67765 train_ce=0.17165
+epoch=26/50 train_loss=0.66414 train_ce=0.16600
+epoch=27/50 train_loss=0.64480 train_ce=0.16221
+epoch=28/50 train_loss=0.63838 train_ce=0.15894
+epoch=29/50 train_loss=0.62431 train_ce=0.15625
+epoch=30/50 train_loss=0.60793 train_ce=0.15033
+epoch=31/50 train_loss=0.58942 train_ce=0.14882
+epoch=32/50 train_loss=0.59023 train_ce=0.14498
+epoch=33/50 train_loss=0.57193 train_ce=0.14234
+epoch=34/50 train_loss=0.56539 train_ce=0.13941
+epoch=35/50 train_loss=0.55334 train_ce=0.13872
+epoch=36/50 train_loss=0.55390 train_ce=0.13730
+epoch=37/50 train_loss=0.53686 train_ce=0.13377
+epoch=38/50 train_loss=0.53182 train_ce=0.13107
+epoch=39/50 train_loss=0.52403 train_ce=0.13011
+epoch=40/50 train_loss=0.51317 train_ce=0.12863
+epoch=41/50 train_loss=0.50734 train_ce=0.12715
+epoch=42/50 train_loss=0.51102 train_ce=0.12666
+epoch=43/50 train_loss=0.49589 train_ce=0.12328
+epoch=44/50 train_loss=0.48089 train_ce=0.12190
+epoch=45/50 train_loss=0.47899 train_ce=0.12131
+epoch=46/50 train_loss=0.48120 train_ce=0.12070
+epoch=47/50 train_loss=0.48041 train_ce=0.11915
+epoch=48/50 train_loss=0.47359 train_ce=0.11757
+epoch=49/50 train_loss=0.46095 train_ce=0.11467
+epoch=50/50 train_loss=0.45600 train_ce=0.11480
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/home/user/SolarVortex/Segmentation/results/runs/solar-vortex-lite-mnv3l/source_matched-v1-pretrained-focus-b8-seed42-ARTS-fold4' --eval-split test
+test: EL-29 mIoU=0.30334379626795543 Dice=0.3370140277934437
+Saved report: /home/user/SolarVortex/Segmentation/results/runs/solar-vortex-lite-mnv3l/source_matched-v1-pretrained-focus-b8-seed42-ARTS-fold4/evaluation/test-20261227T023643949010Z
+===== unetpp | source_matched | ARTS-fold4 | 2026-12-27T08:06:48+05:30 =====
+WARNING: train: EL-29 classes without ground-truth pixels: clamp
+WARNING: test: EL-29 classes without ground-truth pixels: sp_dogbone, clamp, busbars, inactive, rings, dead_cell, corrosion_rbn, belt_mark, meas_artifact, sp_mono_halfcut, corrosion_cell, brightening
+WARNING: test: EL-10 groups without ground-truth pixels: inactive, corrosion
+Run directory: /home/user/SolarVortex/Segmentation/results/runs/unetpp/source_matched-v1-pretrained-focus-b8-seed42-ARTS-fold4
+epoch=1/50 train_loss=3.50677 train_ce=2.45698
+epoch=2/50 train_loss=2.67372 train_ce=1.66402
+epoch=3/50 train_loss=2.17716 train_ce=1.20913
+epoch=4/50 train_loss=1.85278 train_ce=0.92668
+epoch=5/50 train_loss=1.61679 train_ce=0.72683
+epoch=6/50 train_loss=1.45465 train_ce=0.59852
+epoch=7/50 train_loss=1.33569 train_ce=0.50994
+epoch=8/50 train_loss=1.25466 train_ce=0.45583
+epoch=9/50 train_loss=1.13574 train_ce=0.37815
+epoch=10/50 train_loss=1.04676 train_ce=0.32944
+epoch=11/50 train_loss=0.94249 train_ce=0.28042
+epoch=12/50 train_loss=0.88959 train_ce=0.25682
+epoch=13/50 train_loss=0.85758 train_ce=0.24147
+epoch=14/50 train_loss=0.82655 train_ce=0.23350
+epoch=15/50 train_loss=0.77481 train_ce=0.20144
+epoch=16/50 train_loss=0.73810 train_ce=0.18619
+epoch=17/50 train_loss=0.71948 train_ce=0.18222
+epoch=18/50 train_loss=0.69111 train_ce=0.17246
+epoch=19/50 train_loss=0.67986 train_ce=0.17038
+epoch=20/50 train_loss=0.64381 train_ce=0.15729
+epoch=21/50 train_loss=0.62814 train_ce=0.14956
+epoch=22/50 train_loss=0.60867 train_ce=0.14258
+epoch=23/50 train_loss=0.59187 train_ce=0.13809
+epoch=24/50 train_loss=0.57118 train_ce=0.13642
+epoch=25/50 train_loss=0.54056 train_ce=0.12872
+epoch=26/50 train_loss=0.52786 train_ce=0.12459
+epoch=27/50 train_loss=0.56911 train_ce=0.17620
+epoch=28/50 train_loss=0.58953 train_ce=0.16250
+epoch=29/50 train_loss=0.53649 train_ce=0.14298
+epoch=30/50 train_loss=0.49107 train_ce=0.12133
+epoch=31/50 train_loss=0.46929 train_ce=0.11535
+epoch=32/50 train_loss=0.46893 train_ce=0.11040
+epoch=33/50 train_loss=0.45175 train_ce=0.10851
+epoch=34/50 train_loss=0.44619 train_ce=0.10548
+epoch=35/50 train_loss=0.42964 train_ce=0.10155
+epoch=36/50 train_loss=0.43805 train_ce=0.10550
+epoch=37/50 train_loss=0.41538 train_ce=0.09653
+epoch=38/50 train_loss=0.41394 train_ce=0.09416
+epoch=39/50 train_loss=0.40098 train_ce=0.09041
+epoch=40/50 train_loss=0.38850 train_ce=0.08946
+epoch=41/50 train_loss=0.38358 train_ce=0.08926
+epoch=42/50 train_loss=0.38280 train_ce=0.08721
+epoch=43/50 train_loss=0.36490 train_ce=0.08416
+epoch=44/50 train_loss=0.34773 train_ce=0.08359
+epoch=45/50 train_loss=0.35889 train_ce=0.08774
+epoch=46/50 train_loss=0.34884 train_ce=0.08130
+epoch=47/50 train_loss=0.34191 train_ce=0.07814
+epoch=48/50 train_loss=0.35018 train_ce=0.08383
+epoch=49/50 train_loss=0.32996 train_ce=0.07749
+epoch=50/50 train_loss=0.32822 train_ce=0.08148
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/home/user/SolarVortex/Segmentation/results/runs/unetpp/source_matched-v1-pretrained-focus-b8-seed42-ARTS-fold4' --eval-split test
+test: EL-29 mIoU=0.2867450678777498 Dice=0.3274602811815113
+Saved report: /home/user/SolarVortex/Segmentation/results/runs/unetpp/source_matched-v1-pretrained-focus-b8-seed42-ARTS-fold4/evaluation/test-20261227T024827716671Z
+===== solar-vortex-lite-mnv3l | source_matched | CFVS-fold0 | 2026-12-27T08:18:32+05:30 =====
+WARNING: train: EL-29 classes without ground-truth pixels: clamp, dead_cell
+WARNING: test: EL-29 classes without ground-truth pixels: sp_dogbone, text, clamp, crack_rbn_edge, inactive, rings, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: test: EL-10 groups without ground-truth pixels: inactive, corrosion, edge_dark
+Run directory: /home/user/SolarVortex/Segmentation/results/runs/solar-vortex-lite-mnv3l/source_matched-v1-pretrained-focus-b8-seed42-CFVS-fold0
+Unexpected keys (classifier.bias, classifier.weight, conv_head.bias, conv_head.weight) found while loading pretrained weights. This may be expected if model is being adapted.
+epoch=1/50 train_loss=3.76787 train_ce=2.70829
+epoch=2/50 train_loss=2.61916 train_ce=1.58000
+epoch=3/50 train_loss=2.08998 train_ce=1.07314
+epoch=4/50 train_loss=1.81288 train_ce=0.81786
+epoch=5/50 train_loss=1.63453 train_ce=0.66836
+epoch=6/50 train_loss=1.51563 train_ce=0.57450
+epoch=7/50 train_loss=1.42124 train_ce=0.50748
+epoch=8/50 train_loss=1.34595 train_ce=0.45888
+epoch=9/50 train_loss=1.27114 train_ce=0.41863
+epoch=10/50 train_loss=1.20263 train_ce=0.38335
+epoch=11/50 train_loss=1.12405 train_ce=0.34645
+epoch=12/50 train_loss=1.05476 train_ce=0.31351
+epoch=13/50 train_loss=1.00187 train_ce=0.29310
+epoch=14/50 train_loss=0.95487 train_ce=0.27512
+epoch=15/50 train_loss=0.92512 train_ce=0.26227
+epoch=16/50 train_loss=0.88827 train_ce=0.24938
+epoch=17/50 train_loss=0.85546 train_ce=0.23573
+epoch=18/50 train_loss=0.83796 train_ce=0.22722
+epoch=19/50 train_loss=0.81156 train_ce=0.21865
+epoch=20/50 train_loss=0.78699 train_ce=0.21040
+epoch=21/50 train_loss=0.76679 train_ce=0.20280
+epoch=22/50 train_loss=0.75069 train_ce=0.20055
+epoch=23/50 train_loss=0.73243 train_ce=0.19110
+epoch=24/50 train_loss=0.71624 train_ce=0.18703
+epoch=25/50 train_loss=0.68453 train_ce=0.18139
+epoch=26/50 train_loss=0.67896 train_ce=0.17344
+epoch=27/50 train_loss=0.64860 train_ce=0.16854
+epoch=28/50 train_loss=0.63185 train_ce=0.16594
+epoch=29/50 train_loss=0.62645 train_ce=0.16213
+epoch=30/50 train_loss=0.60408 train_ce=0.15914
+epoch=31/50 train_loss=0.59224 train_ce=0.15465
+epoch=32/50 train_loss=0.57852 train_ce=0.15234
+epoch=33/50 train_loss=0.56066 train_ce=0.14691
+epoch=34/50 train_loss=0.55677 train_ce=0.14621
+epoch=35/50 train_loss=0.54515 train_ce=0.14230
+epoch=36/50 train_loss=0.54385 train_ce=0.14182
+epoch=37/50 train_loss=0.52403 train_ce=0.13717
+epoch=38/50 train_loss=0.50643 train_ce=0.13313
+epoch=39/50 train_loss=0.50881 train_ce=0.13263
+epoch=40/50 train_loss=0.49416 train_ce=0.12996
+epoch=41/50 train_loss=0.48567 train_ce=0.12926
+epoch=42/50 train_loss=0.49026 train_ce=0.12765
+epoch=43/50 train_loss=0.48106 train_ce=0.12617
+epoch=44/50 train_loss=0.47582 train_ce=0.12305
+epoch=45/50 train_loss=0.47150 train_ce=0.12219
+epoch=46/50 train_loss=0.46502 train_ce=0.12088
+epoch=47/50 train_loss=0.45976 train_ce=0.11995
+epoch=48/50 train_loss=0.44464 train_ce=0.11771
+epoch=49/50 train_loss=0.45252 train_ce=0.11733
+epoch=50/50 train_loss=0.44658 train_ce=0.11662
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/home/user/SolarVortex/Segmentation/results/runs/solar-vortex-lite-mnv3l/source_matched-v1-pretrained-focus-b8-seed42-CFVS-fold0' --eval-split test
+test: EL-29 mIoU=0.4722230841256988 Dice=0.5476398046877727
+Saved report: /home/user/SolarVortex/Segmentation/results/runs/solar-vortex-lite-mnv3l/source_matched-v1-pretrained-focus-b8-seed42-CFVS-fold0/evaluation/test-20261227T025424989217Z
+===== unetpp | source_matched | CFVS-fold0 | 2026-12-27T08:24:29+05:30 =====
+WARNING: train: EL-29 classes without ground-truth pixels: clamp, dead_cell
+WARNING: test: EL-29 classes without ground-truth pixels: sp_dogbone, text, clamp, crack_rbn_edge, inactive, rings, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: test: EL-10 groups without ground-truth pixels: inactive, corrosion, edge_dark
+Run directory: /home/user/SolarVortex/Segmentation/results/runs/unetpp/source_matched-v1-pretrained-focus-b8-seed42-CFVS-fold0
+epoch=1/50 train_loss=3.55774 train_ce=2.49671
+epoch=2/50 train_loss=2.67870 train_ce=1.65780
+epoch=3/50 train_loss=2.19831 train_ce=1.22521
+epoch=4/50 train_loss=1.90036 train_ce=0.96216
+epoch=5/50 train_loss=1.66510 train_ce=0.76296
+epoch=6/50 train_loss=1.54532 train_ce=0.66465
+epoch=7/50 train_loss=1.39837 train_ce=0.55289
+epoch=8/50 train_loss=1.29896 train_ce=0.48281
+epoch=9/50 train_loss=1.19765 train_ce=0.42008
+epoch=10/50 train_loss=1.11229 train_ce=0.37434
+epoch=11/50 train_loss=1.03812 train_ce=0.33593
+epoch=12/50 train_loss=0.95429 train_ce=0.28969
+epoch=13/50 train_loss=0.87290 train_ce=0.25649
+epoch=14/50 train_loss=0.81541 train_ce=0.23183
+epoch=15/50 train_loss=0.77856 train_ce=0.21471
+epoch=16/50 train_loss=0.73922 train_ce=0.19916
+epoch=17/50 train_loss=0.70506 train_ce=0.18678
+epoch=18/50 train_loss=0.69023 train_ce=0.18530
+epoch=19/50 train_loss=0.66437 train_ce=0.17575
+epoch=20/50 train_loss=0.63763 train_ce=0.16802
+epoch=21/50 train_loss=0.61606 train_ce=0.16264
+epoch=22/50 train_loss=0.58970 train_ce=0.15529
+epoch=23/50 train_loss=0.57536 train_ce=0.14670
+epoch=24/50 train_loss=0.55815 train_ce=0.14527
+epoch=25/50 train_loss=0.53628 train_ce=0.14190
+epoch=26/50 train_loss=0.52930 train_ce=0.13351
+epoch=27/50 train_loss=0.49840 train_ce=0.12650
+epoch=28/50 train_loss=0.49748 train_ce=0.12725
+epoch=29/50 train_loss=0.47992 train_ce=0.12138
+epoch=30/50 train_loss=0.45451 train_ce=0.11611
+epoch=31/50 train_loss=0.45041 train_ce=0.11666
+epoch=32/50 train_loss=0.44381 train_ce=0.11351
+epoch=33/50 train_loss=0.43462 train_ce=0.10887
+epoch=34/50 train_loss=0.41569 train_ce=0.10545
+epoch=35/50 train_loss=0.40499 train_ce=0.10094
+epoch=36/50 train_loss=0.40324 train_ce=0.09955
+epoch=37/50 train_loss=0.38424 train_ce=0.09637
+epoch=38/50 train_loss=0.37358 train_ce=0.09372
+epoch=39/50 train_loss=0.37242 train_ce=0.09239
+epoch=40/50 train_loss=0.35355 train_ce=0.08935
+epoch=41/50 train_loss=0.34113 train_ce=0.08516
+epoch=42/50 train_loss=0.34812 train_ce=0.08571
+epoch=43/50 train_loss=0.33791 train_ce=0.08312
+epoch=44/50 train_loss=0.33382 train_ce=0.08049
+epoch=45/50 train_loss=0.32951 train_ce=0.07979
+epoch=46/50 train_loss=0.32110 train_ce=0.07766
+epoch=47/50 train_loss=0.31377 train_ce=0.07399
+epoch=48/50 train_loss=0.30161 train_ce=0.07399
+epoch=49/50 train_loss=0.31342 train_ce=0.07445
+epoch=50/50 train_loss=0.30229 train_ce=0.07270
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/home/user/SolarVortex/Segmentation/results/runs/unetpp/source_matched-v1-pretrained-focus-b8-seed42-CFVS-fold0' --eval-split test
+test: EL-29 mIoU=0.645178813984383 Dice=0.742386188994803
+Saved report: /home/user/SolarVortex/Segmentation/results/runs/unetpp/source_matched-v1-pretrained-focus-b8-seed42-CFVS-fold0/evaluation/test-20261227T030610361162Z
+===== solar-vortex-lite-mnv3l | source_matched | CFVS-fold1 | 2026-12-27T08:36:14+05:30 =====
+WARNING: train: EL-29 classes without ground-truth pixels: clamp
+WARNING: test: EL-29 classes without ground-truth pixels: sp_dogbone, text, clamp, crack_rbn_edge, rings, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: test: EL-10 groups without ground-truth pixels: corrosion, edge_dark
+Run directory: /home/user/SolarVortex/Segmentation/results/runs/solar-vortex-lite-mnv3l/source_matched-v1-pretrained-focus-b8-seed42-CFVS-fold1
+Unexpected keys (classifier.bias, classifier.weight, conv_head.bias, conv_head.weight) found while loading pretrained weights. This may be expected if model is being adapted.
+epoch=1/50 train_loss=3.76265 train_ce=2.70428
+epoch=2/50 train_loss=2.61527 train_ce=1.57694
+epoch=3/50 train_loss=2.09151 train_ce=1.07512
+epoch=4/50 train_loss=1.81855 train_ce=0.82336
+epoch=5/50 train_loss=1.64289 train_ce=0.67629
+epoch=6/50 train_loss=1.52124 train_ce=0.58167
+epoch=7/50 train_loss=1.43137 train_ce=0.51410
+epoch=8/50 train_loss=1.35131 train_ce=0.46507
+epoch=9/50 train_loss=1.27848 train_ce=0.42396
+epoch=10/50 train_loss=1.20677 train_ce=0.38673
+epoch=11/50 train_loss=1.12895 train_ce=0.34858
+epoch=12/50 train_loss=1.06466 train_ce=0.31831
+epoch=13/50 train_loss=0.99732 train_ce=0.29617
+epoch=14/50 train_loss=0.95914 train_ce=0.27768
+epoch=15/50 train_loss=0.92281 train_ce=0.26513
+epoch=16/50 train_loss=0.88986 train_ce=0.25036
+epoch=17/50 train_loss=0.85680 train_ce=0.23805
+epoch=18/50 train_loss=0.83699 train_ce=0.22801
+epoch=19/50 train_loss=0.81230 train_ce=0.21798
+epoch=20/50 train_loss=0.78692 train_ce=0.21083
+epoch=21/50 train_loss=0.75936 train_ce=0.20344
+epoch=22/50 train_loss=0.73643 train_ce=0.19623
+epoch=23/50 train_loss=0.71294 train_ce=0.18979
+epoch=24/50 train_loss=0.70170 train_ce=0.18467
+epoch=25/50 train_loss=0.68243 train_ce=0.17971
+epoch=26/50 train_loss=0.66277 train_ce=0.17433
+epoch=27/50 train_loss=0.64054 train_ce=0.16876
+epoch=28/50 train_loss=0.63246 train_ce=0.16578
+epoch=29/50 train_loss=0.61248 train_ce=0.16176
+epoch=30/50 train_loss=0.60659 train_ce=0.15746
+epoch=31/50 train_loss=0.59498 train_ce=0.15356
+epoch=32/50 train_loss=0.57694 train_ce=0.15011
+epoch=33/50 train_loss=0.56238 train_ce=0.14789
+epoch=34/50 train_loss=0.55194 train_ce=0.14662
+epoch=35/50 train_loss=0.54199 train_ce=0.14327
+epoch=36/50 train_loss=0.52878 train_ce=0.14130
+epoch=37/50 train_loss=0.52902 train_ce=0.13823
+epoch=38/50 train_loss=0.51745 train_ce=0.13608
+epoch=39/50 train_loss=0.50820 train_ce=0.13565
+epoch=40/50 train_loss=0.49801 train_ce=0.13283
+epoch=41/50 train_loss=0.49315 train_ce=0.13128
+epoch=42/50 train_loss=0.48933 train_ce=0.12920
+epoch=43/50 train_loss=0.48337 train_ce=0.12685
+epoch=44/50 train_loss=0.48057 train_ce=0.12618
+epoch=45/50 train_loss=0.46950 train_ce=0.12372
+epoch=46/50 train_loss=0.47206 train_ce=0.12469
+epoch=47/50 train_loss=0.46408 train_ce=0.12071
+epoch=48/50 train_loss=0.45325 train_ce=0.11979
+epoch=49/50 train_loss=0.44424 train_ce=0.11833
+epoch=50/50 train_loss=0.44296 train_ce=0.11721
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/home/user/SolarVortex/Segmentation/results/runs/solar-vortex-lite-mnv3l/source_matched-v1-pretrained-focus-b8-seed42-CFVS-fold1' --eval-split test
+test: EL-29 mIoU=0.46499741429772923 Dice=0.5453176944354319
+Saved report: /home/user/SolarVortex/Segmentation/results/runs/solar-vortex-lite-mnv3l/source_matched-v1-pretrained-focus-b8-seed42-CFVS-fold1/evaluation/test-20261227T031207077283Z
+===== unetpp | source_matched | CFVS-fold1 | 2026-12-27T08:42:11+05:30 =====
+WARNING: train: EL-29 classes without ground-truth pixels: clamp
+WARNING: test: EL-29 classes without ground-truth pixels: sp_dogbone, text, clamp, crack_rbn_edge, rings, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: test: EL-10 groups without ground-truth pixels: corrosion, edge_dark
+Run directory: /home/user/SolarVortex/Segmentation/results/runs/unetpp/source_matched-v1-pretrained-focus-b8-seed42-CFVS-fold1
+epoch=1/50 train_loss=3.55103 train_ce=2.49160
+epoch=2/50 train_loss=2.67336 train_ce=1.65509
+epoch=3/50 train_loss=2.19231 train_ce=1.22215
+epoch=4/50 train_loss=1.89366 train_ce=0.95972
+epoch=5/50 train_loss=1.66714 train_ce=0.76846
+epoch=6/50 train_loss=1.53216 train_ce=0.66006
+epoch=7/50 train_loss=1.40270 train_ce=0.55853
+epoch=8/50 train_loss=1.28050 train_ce=0.46957
+epoch=9/50 train_loss=1.20097 train_ce=0.41635
+epoch=10/50 train_loss=1.11831 train_ce=0.37421
+epoch=11/50 train_loss=1.05427 train_ce=0.33874
+epoch=12/50 train_loss=0.99938 train_ce=0.30631
+epoch=13/50 train_loss=0.88445 train_ce=0.25581
+epoch=14/50 train_loss=0.83258 train_ce=0.23103
+epoch=15/50 train_loss=0.79162 train_ce=0.21401
+epoch=16/50 train_loss=0.75612 train_ce=0.20140
+epoch=17/50 train_loss=0.71505 train_ce=0.18870
+epoch=18/50 train_loss=0.69255 train_ce=0.18351
+epoch=19/50 train_loss=0.65324 train_ce=0.17245
+epoch=20/50 train_loss=0.63827 train_ce=0.17233
+epoch=21/50 train_loss=0.60107 train_ce=0.16133
+epoch=22/50 train_loss=0.57066 train_ce=0.14985
+epoch=23/50 train_loss=0.54400 train_ce=0.14093
+epoch=24/50 train_loss=0.54392 train_ce=0.14018
+epoch=25/50 train_loss=0.52747 train_ce=0.13878
+epoch=26/50 train_loss=0.50096 train_ce=0.12812
+epoch=27/50 train_loss=0.48429 train_ce=0.12572
+epoch=28/50 train_loss=0.48192 train_ce=0.12534
+epoch=29/50 train_loss=0.45066 train_ce=0.11448
+epoch=30/50 train_loss=0.44291 train_ce=0.10983
+epoch=31/50 train_loss=0.43746 train_ce=0.10809
+epoch=32/50 train_loss=0.41990 train_ce=0.10484
+epoch=33/50 train_loss=0.40875 train_ce=0.10219
+epoch=34/50 train_loss=0.39704 train_ce=0.09993
+epoch=35/50 train_loss=0.38901 train_ce=0.09637
+epoch=36/50 train_loss=0.37164 train_ce=0.09403
+epoch=37/50 train_loss=0.37972 train_ce=0.09338
+epoch=38/50 train_loss=0.36653 train_ce=0.08990
+epoch=39/50 train_loss=0.35771 train_ce=0.09012
+epoch=40/50 train_loss=0.34720 train_ce=0.08712
+epoch=41/50 train_loss=0.35040 train_ce=0.08616
+epoch=42/50 train_loss=0.34253 train_ce=0.08389
+epoch=43/50 train_loss=0.32660 train_ce=0.07749
+epoch=44/50 train_loss=0.32426 train_ce=0.07683
+epoch=45/50 train_loss=0.31810 train_ce=0.07609
+epoch=46/50 train_loss=0.32270 train_ce=0.07752
+epoch=47/50 train_loss=0.31846 train_ce=0.07513
+epoch=48/50 train_loss=0.31129 train_ce=0.07628
+epoch=49/50 train_loss=0.29695 train_ce=0.07110
+epoch=50/50 train_loss=0.29243 train_ce=0.06907
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/home/user/SolarVortex/Segmentation/results/runs/unetpp/source_matched-v1-pretrained-focus-b8-seed42-CFVS-fold1' --eval-split test
+test: EL-29 mIoU=0.41614382163179925 Dice=0.4894056999335375
+Saved report: /home/user/SolarVortex/Segmentation/results/runs/unetpp/source_matched-v1-pretrained-focus-b8-seed42-CFVS-fold1/evaluation/test-20261227T032353400760Z
+===== solar-vortex-lite-mnv3l | source_matched | CFVS-fold2 | 2026-12-27T08:53:57+05:30 =====
+WARNING: train: EL-29 classes without ground-truth pixels: clamp
+WARNING: test: EL-29 classes without ground-truth pixels: sp_dogbone, text, clamp, crack_rbn_edge, rings, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: test: EL-10 groups without ground-truth pixels: corrosion, edge_dark
+Run directory: /home/user/SolarVortex/Segmentation/results/runs/solar-vortex-lite-mnv3l/source_matched-v1-pretrained-focus-b8-seed42-CFVS-fold2
+Unexpected keys (classifier.bias, classifier.weight, conv_head.bias, conv_head.weight) found while loading pretrained weights. This may be expected if model is being adapted.
+epoch=1/50 train_loss=3.76439 train_ce=2.70832
+epoch=2/50 train_loss=2.60713 train_ce=1.57249
+epoch=3/50 train_loss=2.08043 train_ce=1.06686
+epoch=4/50 train_loss=1.80666 train_ce=0.81419
+epoch=5/50 train_loss=1.63416 train_ce=0.66745
+epoch=6/50 train_loss=1.50697 train_ce=0.57020
+epoch=7/50 train_loss=1.41357 train_ce=0.50105
+epoch=8/50 train_loss=1.33287 train_ce=0.45282
+epoch=9/50 train_loss=1.25999 train_ce=0.41067
+epoch=10/50 train_loss=1.19182 train_ce=0.37550
+epoch=11/50 train_loss=1.11263 train_ce=0.33843
+epoch=12/50 train_loss=1.05258 train_ce=0.30882
+epoch=13/50 train_loss=1.00160 train_ce=0.28807
+epoch=14/50 train_loss=0.95360 train_ce=0.26957
+epoch=15/50 train_loss=0.91172 train_ce=0.25524
+epoch=16/50 train_loss=0.88466 train_ce=0.24256
+epoch=17/50 train_loss=0.85037 train_ce=0.23257
+epoch=18/50 train_loss=0.83151 train_ce=0.22141
+epoch=19/50 train_loss=0.80922 train_ce=0.21278
+epoch=20/50 train_loss=0.78210 train_ce=0.20643
+epoch=21/50 train_loss=0.76440 train_ce=0.19911
+epoch=22/50 train_loss=0.74701 train_ce=0.19485
+epoch=23/50 train_loss=0.72254 train_ce=0.18789
+epoch=24/50 train_loss=0.71096 train_ce=0.18143
+epoch=25/50 train_loss=0.68956 train_ce=0.17796
+epoch=26/50 train_loss=0.67297 train_ce=0.17188
+epoch=27/50 train_loss=0.65223 train_ce=0.16734
+epoch=28/50 train_loss=0.63560 train_ce=0.16304
+epoch=29/50 train_loss=0.62091 train_ce=0.16038
+epoch=30/50 train_loss=0.60858 train_ce=0.15602
+epoch=31/50 train_loss=0.59237 train_ce=0.15374
+epoch=32/50 train_loss=0.58307 train_ce=0.15161
+epoch=33/50 train_loss=0.57301 train_ce=0.14746
+epoch=34/50 train_loss=0.55655 train_ce=0.14530
+epoch=35/50 train_loss=0.54646 train_ce=0.14171
+epoch=36/50 train_loss=0.53897 train_ce=0.14041
+epoch=37/50 train_loss=0.53413 train_ce=0.13727
+epoch=38/50 train_loss=0.51183 train_ce=0.13504
+epoch=39/50 train_loss=0.50642 train_ce=0.13166
+epoch=40/50 train_loss=0.50066 train_ce=0.13004
+epoch=41/50 train_loss=0.49423 train_ce=0.12967
+epoch=42/50 train_loss=0.49311 train_ce=0.12718
+epoch=43/50 train_loss=0.48189 train_ce=0.12411
+epoch=44/50 train_loss=0.47880 train_ce=0.12267
+epoch=45/50 train_loss=0.47211 train_ce=0.12269
+epoch=46/50 train_loss=0.46620 train_ce=0.11959
+epoch=47/50 train_loss=0.46745 train_ce=0.11914
+epoch=48/50 train_loss=0.44870 train_ce=0.11650
+epoch=49/50 train_loss=0.45240 train_ce=0.11643
+epoch=50/50 train_loss=0.44506 train_ce=0.11537
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/home/user/SolarVortex/Segmentation/results/runs/solar-vortex-lite-mnv3l/source_matched-v1-pretrained-focus-b8-seed42-CFVS-fold2' --eval-split test
+test: EL-29 mIoU=0.5046773435723396 Dice=0.5868694122883127
+Saved report: /home/user/SolarVortex/Segmentation/results/runs/solar-vortex-lite-mnv3l/source_matched-v1-pretrained-focus-b8-seed42-CFVS-fold2/evaluation/test-20261227T032950385579Z
+===== unetpp | source_matched | CFVS-fold2 | 2026-12-27T08:59:54+05:30 =====
+WARNING: train: EL-29 classes without ground-truth pixels: clamp
+WARNING: test: EL-29 classes without ground-truth pixels: sp_dogbone, text, clamp, crack_rbn_edge, rings, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: test: EL-10 groups without ground-truth pixels: corrosion, edge_dark
+Run directory: /home/user/SolarVortex/Segmentation/results/runs/unetpp/source_matched-v1-pretrained-focus-b8-seed42-CFVS-fold2
+epoch=1/50 train_loss=3.55403 train_ce=2.49709
+epoch=2/50 train_loss=2.69377 train_ce=1.67646
+epoch=3/50 train_loss=2.20051 train_ce=1.22800
+epoch=4/50 train_loss=1.88836 train_ce=0.95925
+epoch=5/50 train_loss=1.65372 train_ce=0.76120
+epoch=6/50 train_loss=1.49560 train_ce=0.63554
+epoch=7/50 train_loss=1.36206 train_ce=0.52927
+epoch=8/50 train_loss=1.27322 train_ce=0.46493
+epoch=9/50 train_loss=1.20340 train_ce=0.41633
+epoch=10/50 train_loss=1.11077 train_ce=0.36516
+epoch=11/50 train_loss=1.03167 train_ce=0.32402
+epoch=12/50 train_loss=0.95683 train_ce=0.28316
+epoch=13/50 train_loss=0.88958 train_ce=0.25230
+epoch=14/50 train_loss=0.83930 train_ce=0.23287
+epoch=15/50 train_loss=0.78911 train_ce=0.21161
+epoch=16/50 train_loss=0.78627 train_ce=0.20916
+epoch=17/50 train_loss=0.76238 train_ce=0.20807
+epoch=18/50 train_loss=0.75688 train_ce=0.19804
+epoch=19/50 train_loss=0.71681 train_ce=0.18105
+epoch=20/50 train_loss=0.68246 train_ce=0.17061
+epoch=21/50 train_loss=0.64783 train_ce=0.15924
+epoch=22/50 train_loss=0.62115 train_ce=0.15415
+epoch=23/50 train_loss=0.59360 train_ce=0.14927
+epoch=24/50 train_loss=0.58346 train_ce=0.14481
+epoch=25/50 train_loss=0.55679 train_ce=0.13843
+epoch=26/50 train_loss=0.53134 train_ce=0.12869
+epoch=27/50 train_loss=0.52012 train_ce=0.12832
+epoch=28/50 train_loss=0.49997 train_ce=0.12192
+epoch=29/50 train_loss=0.48553 train_ce=0.11767
+epoch=30/50 train_loss=0.46910 train_ce=0.11131
+epoch=31/50 train_loss=0.46181 train_ce=0.11515
+epoch=32/50 train_loss=0.44548 train_ce=0.10553
+epoch=33/50 train_loss=0.44098 train_ce=0.10456
+epoch=34/50 train_loss=0.42184 train_ce=0.09983
+epoch=35/50 train_loss=0.41355 train_ce=0.09832
+epoch=36/50 train_loss=0.39991 train_ce=0.09569
+epoch=37/50 train_loss=0.39726 train_ce=0.09283
+epoch=38/50 train_loss=0.36638 train_ce=0.08706
+epoch=39/50 train_loss=0.36480 train_ce=0.08626
+epoch=40/50 train_loss=0.36147 train_ce=0.08575
+epoch=41/50 train_loss=0.34969 train_ce=0.08430
+epoch=42/50 train_loss=0.34775 train_ce=0.08283
+epoch=43/50 train_loss=0.33850 train_ce=0.08081
+epoch=44/50 train_loss=0.33194 train_ce=0.07703
+epoch=45/50 train_loss=0.33461 train_ce=0.08023
+epoch=46/50 train_loss=0.32920 train_ce=0.07798
+epoch=47/50 train_loss=0.32617 train_ce=0.07387
+epoch=48/50 train_loss=0.30572 train_ce=0.07189
+epoch=49/50 train_loss=0.33484 train_ce=0.08246
+epoch=50/50 train_loss=0.31193 train_ce=0.07492
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/home/user/SolarVortex/Segmentation/results/runs/unetpp/source_matched-v1-pretrained-focus-b8-seed42-CFVS-fold2' --eval-split test
+test: EL-29 mIoU=0.4389565746630224 Dice=0.5131828624481298
+Saved report: /home/user/SolarVortex/Segmentation/results/runs/unetpp/source_matched-v1-pretrained-focus-b8-seed42-CFVS-fold2/evaluation/test-20261227T034136510136Z
+===== solar-vortex-lite-mnv3l | source_matched | CFVS-fold3 | 2026-12-27T09:11:40+05:30 =====
+WARNING: train: EL-29 classes without ground-truth pixels: clamp
+WARNING: test: EL-29 classes without ground-truth pixels: sp_multi, sp_dogbone, text, clamp, crack_rbn_edge, rings, splice, dead_cell, corrosion_rbn, belt_mark, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening
+WARNING: test: EL-10 groups without ground-truth pixels: corrosion
+Run directory: /home/user/SolarVortex/Segmentation/results/runs/solar-vortex-lite-mnv3l/source_matched-v1-pretrained-focus-b8-seed42-CFVS-fold3
+Unexpected keys (classifier.bias, classifier.weight, conv_head.bias, conv_head.weight) found while loading pretrained weights. This may be expected if model is being adapted.
+epoch=1/50 train_loss=3.73909 train_ce=2.70176
+epoch=2/50 train_loss=2.58997 train_ce=1.57270
+epoch=3/50 train_loss=2.06355 train_ce=1.06710
+epoch=4/50 train_loss=1.78684 train_ce=0.81077
+epoch=5/50 train_loss=1.60603 train_ce=0.65809
+epoch=6/50 train_loss=1.48194 train_ce=0.56036
+epoch=7/50 train_loss=1.38614 train_ce=0.49219
+epoch=8/50 train_loss=1.30471 train_ce=0.44341
+epoch=9/50 train_loss=1.24155 train_ce=0.40526
+epoch=10/50 train_loss=1.18500 train_ce=0.37464
+epoch=11/50 train_loss=1.13817 train_ce=0.34995
+epoch=12/50 train_loss=1.07359 train_ce=0.32174
+epoch=13/50 train_loss=1.00896 train_ce=0.29463
+epoch=14/50 train_loss=0.95617 train_ce=0.27472
+epoch=15/50 train_loss=0.91944 train_ce=0.25874
+epoch=16/50 train_loss=0.89296 train_ce=0.24749
+epoch=17/50 train_loss=0.86696 train_ce=0.23574
+epoch=18/50 train_loss=0.83995 train_ce=0.22608
+epoch=19/50 train_loss=0.81862 train_ce=0.21595
+epoch=20/50 train_loss=0.78998 train_ce=0.20645
+epoch=21/50 train_loss=0.76569 train_ce=0.19980
+epoch=22/50 train_loss=0.74161 train_ce=0.19311
+epoch=23/50 train_loss=0.72265 train_ce=0.18570
+epoch=24/50 train_loss=0.70561 train_ce=0.18144
+epoch=25/50 train_loss=0.69324 train_ce=0.17897
+epoch=26/50 train_loss=0.67689 train_ce=0.17195
+epoch=27/50 train_loss=0.66191 train_ce=0.16660
+epoch=28/50 train_loss=0.64060 train_ce=0.16336
+epoch=29/50 train_loss=0.62743 train_ce=0.15705
+epoch=30/50 train_loss=0.62372 train_ce=0.15872
+epoch=31/50 train_loss=0.60874 train_ce=0.15299
+epoch=32/50 train_loss=0.59797 train_ce=0.14888
+epoch=33/50 train_loss=0.58791 train_ce=0.14626
+epoch=34/50 train_loss=0.57420 train_ce=0.14532
+epoch=35/50 train_loss=0.56423 train_ce=0.14053
+epoch=36/50 train_loss=0.56254 train_ce=0.13821
+epoch=37/50 train_loss=0.55308 train_ce=0.13641
+epoch=38/50 train_loss=0.53227 train_ce=0.13366
+epoch=39/50 train_loss=0.51730 train_ce=0.13094
+epoch=40/50 train_loss=0.51072 train_ce=0.12943
+epoch=41/50 train_loss=0.50346 train_ce=0.12715
+epoch=42/50 train_loss=0.49536 train_ce=0.12564
+epoch=43/50 train_loss=0.48794 train_ce=0.12295
+epoch=44/50 train_loss=0.48192 train_ce=0.12207
+epoch=45/50 train_loss=0.46876 train_ce=0.11898
+epoch=46/50 train_loss=0.47394 train_ce=0.11868
+epoch=47/50 train_loss=0.47100 train_ce=0.11562
+epoch=48/50 train_loss=0.45272 train_ce=0.11446
+epoch=49/50 train_loss=0.45646 train_ce=0.11450
+epoch=50/50 train_loss=0.45551 train_ce=0.11491
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/home/user/SolarVortex/Segmentation/results/runs/solar-vortex-lite-mnv3l/source_matched-v1-pretrained-focus-b8-seed42-CFVS-fold3' --eval-split test
+test: EL-29 mIoU=0.3776069566166894 Dice=0.4369342323523683
+Saved report: /home/user/SolarVortex/Segmentation/results/runs/solar-vortex-lite-mnv3l/source_matched-v1-pretrained-focus-b8-seed42-CFVS-fold3/evaluation/test-20261227T034734076603Z
+===== unetpp | source_matched | CFVS-fold3 | 2026-12-27T09:17:38+05:30 =====
+WARNING: train: EL-29 classes without ground-truth pixels: clamp
+WARNING: test: EL-29 classes without ground-truth pixels: sp_multi, sp_dogbone, text, clamp, crack_rbn_edge, rings, splice, dead_cell, corrosion_rbn, belt_mark, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening
+WARNING: test: EL-10 groups without ground-truth pixels: corrosion
+Run directory: /home/user/SolarVortex/Segmentation/results/runs/unetpp/source_matched-v1-pretrained-focus-b8-seed42-CFVS-fold3
+epoch=1/50 train_loss=3.52206 train_ce=2.48336
+epoch=2/50 train_loss=2.65792 train_ce=1.65513
+epoch=3/50 train_loss=2.17582 train_ce=1.21107
+epoch=4/50 train_loss=1.87528 train_ce=0.94834
+epoch=5/50 train_loss=1.65458 train_ce=0.76423
+epoch=6/50 train_loss=1.49886 train_ce=0.63963
+epoch=7/50 train_loss=1.37568 train_ce=0.54689
+epoch=8/50 train_loss=1.26031 train_ce=0.46310
+epoch=9/50 train_loss=1.18019 train_ce=0.41023
+epoch=10/50 train_loss=1.10966 train_ce=0.36668
+epoch=11/50 train_loss=1.03520 train_ce=0.33003
+epoch=12/50 train_loss=0.94821 train_ce=0.29667
+epoch=13/50 train_loss=0.89241 train_ce=0.26883
+epoch=14/50 train_loss=0.82266 train_ce=0.23161
+epoch=15/50 train_loss=0.77265 train_ce=0.20821
+epoch=16/50 train_loss=0.75650 train_ce=0.20258
+epoch=17/50 train_loss=0.72014 train_ce=0.18884
+epoch=18/50 train_loss=0.68865 train_ce=0.17662
+epoch=19/50 train_loss=0.66158 train_ce=0.17177
+epoch=20/50 train_loss=0.63122 train_ce=0.16174
+epoch=21/50 train_loss=0.62186 train_ce=0.16175
+epoch=22/50 train_loss=0.59189 train_ce=0.15255
+epoch=23/50 train_loss=0.56973 train_ce=0.14278
+epoch=24/50 train_loss=0.55987 train_ce=0.14525
+epoch=25/50 train_loss=0.56173 train_ce=0.14285
+epoch=26/50 train_loss=0.52978 train_ce=0.13032
+epoch=27/50 train_loss=0.51098 train_ce=0.12282
+epoch=28/50 train_loss=0.48955 train_ce=0.11832
+epoch=29/50 train_loss=0.47440 train_ce=0.11227
+epoch=30/50 train_loss=0.46696 train_ce=0.11311
+epoch=31/50 train_loss=0.45254 train_ce=0.11138
+epoch=32/50 train_loss=0.44255 train_ce=0.10667
+epoch=33/50 train_loss=0.45266 train_ce=0.11381
+epoch=34/50 train_loss=0.42880 train_ce=0.10734
+epoch=35/50 train_loss=0.40529 train_ce=0.09723
+epoch=36/50 train_loss=0.40542 train_ce=0.09577
+epoch=37/50 train_loss=0.39834 train_ce=0.09241
+epoch=38/50 train_loss=0.37370 train_ce=0.08860
+epoch=39/50 train_loss=0.36417 train_ce=0.08646
+epoch=40/50 train_loss=0.36098 train_ce=0.08604
+epoch=41/50 train_loss=0.37186 train_ce=0.09313
+epoch=42/50 train_loss=0.37368 train_ce=0.09216
+epoch=43/50 train_loss=0.36510 train_ce=0.09042
+epoch=44/50 train_loss=0.34738 train_ce=0.08301
+epoch=45/50 train_loss=0.32556 train_ce=0.07766
+epoch=46/50 train_loss=0.32911 train_ce=0.07593
+epoch=47/50 train_loss=0.32594 train_ce=0.07484
+epoch=48/50 train_loss=0.30936 train_ce=0.07276
+epoch=49/50 train_loss=0.30908 train_ce=0.07139
+epoch=50/50 train_loss=0.31019 train_ce=0.07396
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/home/user/SolarVortex/Segmentation/results/runs/unetpp/source_matched-v1-pretrained-focus-b8-seed42-CFVS-fold3' --eval-split test
+test: EL-29 mIoU=0.3485508154774308 Dice=0.41195846495490956
+Saved report: /home/user/SolarVortex/Segmentation/results/runs/unetpp/source_matched-v1-pretrained-focus-b8-seed42-CFVS-fold3/evaluation/test-20261227T035920323525Z
+===== solar-vortex-lite-mnv3l | source_matched | CFVS-fold4 | 2026-12-27T09:29:25+05:30 =====
+WARNING: train: EL-29 classes without ground-truth pixels: clamp, dead_cell, meas_artifact
+WARNING: test: EL-29 classes without ground-truth pixels: sp_dogbone, text, clamp, crack_rbn_edge, rings, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: test: EL-10 groups without ground-truth pixels: corrosion, edge_dark
+Run directory: /home/user/SolarVortex/Segmentation/results/runs/solar-vortex-lite-mnv3l/source_matched-v1-pretrained-focus-b8-seed42-CFVS-fold4
+Unexpected keys (classifier.bias, classifier.weight, conv_head.bias, conv_head.weight) found while loading pretrained weights. This may be expected if model is being adapted.
+epoch=1/50 train_loss=3.76206 train_ce=2.70408
+epoch=2/50 train_loss=2.60890 train_ce=1.57315
+epoch=3/50 train_loss=2.07559 train_ce=1.06253
+epoch=4/50 train_loss=1.79575 train_ce=0.80477
+epoch=5/50 train_loss=1.61549 train_ce=0.65449
+epoch=6/50 train_loss=1.49325 train_ce=0.55961
+epoch=7/50 train_loss=1.39661 train_ce=0.49114
+epoch=8/50 train_loss=1.31845 train_ce=0.44308
+epoch=9/50 train_loss=1.24537 train_ce=0.40428
+epoch=10/50 train_loss=1.18402 train_ce=0.36931
+epoch=11/50 train_loss=1.11342 train_ce=0.33742
+epoch=12/50 train_loss=1.04614 train_ce=0.30467
+epoch=13/50 train_loss=0.98471 train_ce=0.28286
+epoch=14/50 train_loss=0.94862 train_ce=0.26537
+epoch=15/50 train_loss=0.90055 train_ce=0.24928
+epoch=16/50 train_loss=0.86726 train_ce=0.23912
+epoch=17/50 train_loss=0.84257 train_ce=0.22820
+epoch=18/50 train_loss=0.82634 train_ce=0.21962
+epoch=19/50 train_loss=0.80115 train_ce=0.21163
+epoch=20/50 train_loss=0.78214 train_ce=0.20420
+epoch=21/50 train_loss=0.75166 train_ce=0.19490
+epoch=22/50 train_loss=0.73051 train_ce=0.18644
+epoch=23/50 train_loss=0.71631 train_ce=0.18032
+epoch=24/50 train_loss=0.70009 train_ce=0.17726
+epoch=25/50 train_loss=0.66815 train_ce=0.16993
+epoch=26/50 train_loss=0.65295 train_ce=0.16569
+epoch=27/50 train_loss=0.63390 train_ce=0.16060
+epoch=28/50 train_loss=0.61694 train_ce=0.15729
+epoch=29/50 train_loss=0.60734 train_ce=0.15300
+epoch=30/50 train_loss=0.58691 train_ce=0.15024
+epoch=31/50 train_loss=0.58187 train_ce=0.14664
+epoch=32/50 train_loss=0.56850 train_ce=0.14293
+epoch=33/50 train_loss=0.55336 train_ce=0.13977
+epoch=34/50 train_loss=0.53367 train_ce=0.13738
+epoch=35/50 train_loss=0.52483 train_ce=0.13350
+epoch=36/50 train_loss=0.52320 train_ce=0.13325
+epoch=37/50 train_loss=0.49982 train_ce=0.12957
+epoch=38/50 train_loss=0.49799 train_ce=0.12954
+epoch=39/50 train_loss=0.47954 train_ce=0.12531
+epoch=40/50 train_loss=0.47881 train_ce=0.12389
+epoch=41/50 train_loss=0.47184 train_ce=0.12105
+epoch=42/50 train_loss=0.46550 train_ce=0.12008
+epoch=43/50 train_loss=0.46800 train_ce=0.12047
+epoch=44/50 train_loss=0.46435 train_ce=0.11813
+epoch=45/50 train_loss=0.45810 train_ce=0.11592
+epoch=46/50 train_loss=0.44872 train_ce=0.11501
+epoch=47/50 train_loss=0.45202 train_ce=0.11545
+epoch=48/50 train_loss=0.44104 train_ce=0.11381
+epoch=49/50 train_loss=0.43910 train_ce=0.11237
+epoch=50/50 train_loss=0.43968 train_ce=0.11222
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/home/user/SolarVortex/Segmentation/results/runs/solar-vortex-lite-mnv3l/source_matched-v1-pretrained-focus-b8-seed42-CFVS-fold4' --eval-split test
+test: EL-29 mIoU=0.48122630776919406 Dice=0.5685338208169988
+Saved report: /home/user/SolarVortex/Segmentation/results/runs/solar-vortex-lite-mnv3l/source_matched-v1-pretrained-focus-b8-seed42-CFVS-fold4/evaluation/test-20261227T040517922904Z
+===== unetpp | source_matched | CFVS-fold4 | 2026-12-27T09:35:22+05:30 =====
+WARNING: train: EL-29 classes without ground-truth pixels: clamp, dead_cell, meas_artifact
+WARNING: test: EL-29 classes without ground-truth pixels: sp_dogbone, text, clamp, crack_rbn_edge, rings, splice, dead_cell, corrosion_rbn, belt_mark, edge_dark, jbox, meas_artifact, sp_mono_halfcut, scuff, corrosion_cell, brightening, star
+WARNING: test: EL-10 groups without ground-truth pixels: corrosion, edge_dark
+Run directory: /home/user/SolarVortex/Segmentation/results/runs/unetpp/source_matched-v1-pretrained-focus-b8-seed42-CFVS-fold4
+epoch=1/50 train_loss=3.53533 train_ce=2.47677
+epoch=2/50 train_loss=2.64807 train_ce=1.63066
+epoch=3/50 train_loss=2.16565 train_ce=1.19579
+epoch=4/50 train_loss=1.87866 train_ce=0.94582
+epoch=5/50 train_loss=1.65506 train_ce=0.75773
+epoch=6/50 train_loss=1.50372 train_ce=0.63339
+epoch=7/50 train_loss=1.37001 train_ce=0.53319
+epoch=8/50 train_loss=1.27627 train_ce=0.46834
+epoch=9/50 train_loss=1.18587 train_ce=0.41411
+epoch=10/50 train_loss=1.08109 train_ce=0.35378
+epoch=11/50 train_loss=0.98171 train_ce=0.30753
+epoch=12/50 train_loss=0.90198 train_ce=0.26877
+epoch=13/50 train_loss=0.83490 train_ce=0.24067
+epoch=14/50 train_loss=0.79467 train_ce=0.22078
+epoch=15/50 train_loss=0.74744 train_ce=0.19966
+epoch=16/50 train_loss=0.73230 train_ce=0.19513
+epoch=17/50 train_loss=0.70944 train_ce=0.18465
+epoch=18/50 train_loss=0.68055 train_ce=0.16993
+epoch=19/50 train_loss=0.65766 train_ce=0.16690
+epoch=20/50 train_loss=0.64031 train_ce=0.17169
+epoch=21/50 train_loss=0.60543 train_ce=0.15611
+epoch=22/50 train_loss=0.58041 train_ce=0.14880
+epoch=23/50 train_loss=0.56345 train_ce=0.14234
+epoch=24/50 train_loss=0.53972 train_ce=0.13559
+epoch=25/50 train_loss=0.50343 train_ce=0.12629
+epoch=26/50 train_loss=0.48711 train_ce=0.11974
+epoch=27/50 train_loss=0.46909 train_ce=0.11716
+epoch=28/50 train_loss=0.45774 train_ce=0.11278
+epoch=29/50 train_loss=0.44962 train_ce=0.10839
+epoch=30/50 train_loss=0.43967 train_ce=0.10892
+epoch=31/50 train_loss=0.44133 train_ce=0.10840
+epoch=32/50 train_loss=0.42027 train_ce=0.10119
+epoch=33/50 train_loss=0.41465 train_ce=0.10042
+epoch=34/50 train_loss=0.40398 train_ce=0.10037
+epoch=35/50 train_loss=0.38484 train_ce=0.09367
+epoch=36/50 train_loss=0.38125 train_ce=0.09052
+epoch=37/50 train_loss=0.36451 train_ce=0.09025
+epoch=38/50 train_loss=0.36622 train_ce=0.08778
+epoch=39/50 train_loss=0.34611 train_ce=0.08429
+epoch=40/50 train_loss=0.34433 train_ce=0.08406
+epoch=41/50 train_loss=0.34503 train_ce=0.08275
+epoch=42/50 train_loss=0.33354 train_ce=0.07893
+epoch=43/50 train_loss=0.33162 train_ce=0.07828
+epoch=44/50 train_loss=0.32179 train_ce=0.07349
+epoch=45/50 train_loss=0.31802 train_ce=0.07255
+epoch=46/50 train_loss=0.30874 train_ce=0.07055
+epoch=47/50 train_loss=0.31296 train_ce=0.07073
+epoch=48/50 train_loss=0.29370 train_ce=0.06792
+epoch=49/50 train_loss=0.29541 train_ce=0.06665
+epoch=50/50 train_loss=0.29867 train_ce=0.06828
+Training complete. Evaluate explicitly: python -m training.run evaluate --run-dir '/home/user/SolarVortex/Segmentation/results/runs/unetpp/source_matched-v1-pretrained-focus-b8-seed42-CFVS-fold4' --eval-split test
+test: EL-29 mIoU=0.43214829575127395 Dice=0.5095349932946421
+Saved report: /home/user/SolarVortex/Segmentation/results/runs/unetpp/source_matched-v1-pretrained-focus-b8-seed42-CFVS-fold4/evaluation/test-20261227T041704063415Z
+CSIR: 459 training cells; 231 test cells
+  CSIR fold 0: 33 test cells, 459 training cells per arm, 191 swaps
+  CSIR fold 1: 50 test cells, 459 training cells per arm, 177 swaps
+  CSIR fold 2: 50 test cells, 459 training cells per arm, 173 swaps
+  CSIR fold 3: 46 test cells, 459 training cells per arm, 178 swaps
+  CSIR fold 4: 52 test cells, 459 training cells per arm, 173 swaps
+ARTS: 493 training cells; 194 test cells
+  ARTS fold 0: 30 test cells, 493 training cells per arm, 159 swaps
+  ARTS fold 1: 42 test cells, 493 training cells per arm, 150 swaps
+  ARTS fold 2: 42 test cells, 493 training cells per arm, 147 swaps
+  ARTS fold 3: 38 test cells, 493 training cells per arm, 151 swaps
+  ARTS fold 4: 42 test cells, 493 training cells per arm, 149 swaps
+CFVS: 495 training cells; 187 test cells
+  CFVS fold 0: 25 test cells, 495 training cells per arm, 162 swaps
+  CFVS fold 1: 35 test cells, 495 training cells per arm, 152 swaps
+  CFVS fold 2: 36 test cells, 495 training cells per arm, 151 swaps
+  CFVS fold 3: 55 test cells, 495 training cells per arm, 132 swaps
+  CFVS fold 4: 36 test cells, 495 training cells per arm, 151 swaps
+{
+  "U-Net++": {
+    "by_case": {
+      "CSIR": {
+        "cells": 231,
+        "unseen": {
+          "thin_f1": 0.3359,
+          "crack_f1": 0.3122,
+          "gridline_f1": 0.3595,
+          "crack_f1_2px": 0.5079,
+          "defect_miou": 0.0766
+        },
+        "seen_matched": {
+          "thin_f1": 0.4263,
+          "crack_f1": 0.4431,
+          "gridline_f1": 0.4096,
+          "crack_f1_2px": 0.7048,
+          "defect_miou": 0.3659
+        },
+        "thin_f1_delta": 0.0904,
+        "thin_f1_delta_ci95": [
+          0.0622,
+          0.1156
+        ],
+        "training_cells_per_arm": 459,
+        "target_source_swaps_by_fold": {
+          "0": 191,
+          "1": 177,
+          "2": 173,
+          "3": 178,
+          "4": 173
+        }
+      },
+      "ARTS": {
+        "cells": 194,
+        "unseen": {
+          "thin_f1": 0.4185,
+          "crack_f1": 0.3861,
+          "gridline_f1": 0.4509,
+          "crack_f1_2px": 0.6037,
+          "defect_miou": 0.0985
+        },
+        "seen_matched": {
+          "thin_f1": 0.4894,
+          "crack_f1": 0.466,
+          "gridline_f1": 0.5128,
+          "crack_f1_2px": 0.7311,
+          "defect_miou": 0.1236
+        },
+        "thin_f1_delta": 0.0709,
+        "thin_f1_delta_ci95": [
+          0.0556,
+          0.0918
+        ],
+        "training_cells_per_arm": 493,
+        "target_source_swaps_by_fold": {
+          "0": 159,
+          "1": 150,
+          "2": 147,
+          "3": 151,
+          "4": 149
+        }
+      },
+      "CFVS": {
+        "cells": 187,
+        "unseen": {
+          "thin_f1": 0.4781,
+          "crack_f1": 0.5166,
+          "gridline_f1": 0.4397,
+          "crack_f1_2px": 0.8366,
+          "defect_miou": 0.2
+        },
+        "seen_matched": {
+          "thin_f1": 0.5157,
+          "crack_f1": 0.545,
+          "gridline_f1": 0.4864,
+          "crack_f1_2px": 0.8753,
+          "defect_miou": 0.2654
+        },
+        "thin_f1_delta": 0.0376,
+        "thin_f1_delta_ci95": [
+          0.0299,
+          0.058
+        ],
+        "training_cells_per_arm": 495,
+        "target_source_swaps_by_fold": {
+          "0": 162,
+          "1": 152,
+          "2": 151,
+          "3": 132,
+          "4": 151
+        }
+      }
+    }
+  },
+  "Lite-MNV3-L": {
+    "by_case": {
+      "CSIR": {
+        "cells": 231,
+        "unseen": {
+          "thin_f1": 0.2626,
+          "crack_f1": 0.2822,
+          "gridline_f1": 0.2431,
+          "crack_f1_2px": 0.4907,
+          "defect_miou": 0.0584
+        },
+        "seen_matched": {
+          "thin_f1": 0.4074,
+          "crack_f1": 0.4098,
+          "gridline_f1": 0.405,
+          "crack_f1_2px": 0.6655,
+          "defect_miou": 0.2894
+        },
+        "thin_f1_delta": 0.1448,
+        "thin_f1_delta_ci95": [
+          0.1099,
+          0.1768
+        ],
+        "training_cells_per_arm": 459,
+        "target_source_swaps_by_fold": {
+          "0": 191,
+          "1": 177,
+          "2": 173,
+          "3": 178,
+          "4": 173
+        }
+      },
+      "ARTS": {
+        "cells": 194,
+        "unseen": {
+          "thin_f1": 0.3224,
+          "crack_f1": 0.2379,
+          "gridline_f1": 0.4069,
+          "crack_f1_2px": 0.3937,
+          "defect_miou": 0.0743
+        },
+        "seen_matched": {
+          "thin_f1": 0.4112,
+          "crack_f1": 0.3179,
+          "gridline_f1": 0.5045,
+          "crack_f1_2px": 0.5136,
+          "defect_miou": 0.1205
+        },
+        "thin_f1_delta": 0.0888,
+        "thin_f1_delta_ci95": [
+          0.0662,
+          0.1115
+        ],
+        "training_cells_per_arm": 493,
+        "target_source_swaps_by_fold": {
+          "0": 159,
+          "1": 150,
+          "2": 147,
+          "3": 151,
+          "4": 149
+        }
+      },
+      "CFVS": {
+        "cells": 187,
+        "unseen": {
+          "thin_f1": 0.4179,
+          "crack_f1": 0.4231,
+          "gridline_f1": 0.4127,
+          "crack_f1_2px": 0.6762,
+          "defect_miou": 0.1273
+        },
+        "seen_matched": {
+          "thin_f1": 0.4882,
+          "crack_f1": 0.4896,
+          "gridline_f1": 0.4868,
+          "crack_f1_2px": 0.8286,
+          "defect_miou": 0.2623
+        },
+        "thin_f1_delta": 0.0703,
+        "thin_f1_delta_ci95": [
+          0.0548,
+          0.1117
+        ],
+        "training_cells_per_arm": 495,
+        "target_source_swaps_by_fold": {
+          "0": 162,
+          "1": 152,
+          "2": 151,
+          "3": 132,
+          "4": 151
+        }
+      }
+    }
+  }
+}
+Saved: /home/user/SolarVortex/Segmentation_Lite/analysis/source_matched_v1_summary.json
+COMPLETE: 2026-12-27T09:47:36+05:30
+Commit and push this log, the new run directories, and Segmentation_Lite/analysis/source_matched_v1_summary.json.
