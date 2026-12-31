@@ -14,10 +14,12 @@ MobileNetV3-Large models on 198 exposed test cells, with mixed effects across
 folds. The compact model scores 0.4908 on the grouped folds versus 0.5044 for
 U-Net++, but leads DeepLabV3+ with the same encoder on only one of three
 unseen sources. All four models score lower in the source-holdout protocol
-than on the same cells in the grouped protocol. This comparison also changes
-training size and augmentation, so it is not an estimate of source shift
-alone. The results show why module grouping, unseen-source evaluation, and
-explicit thin-defect scoring should be reported separately.
+than on the same cells in the grouped protocol. In a follow-up with the
+same training size and no pre-made augmentations, replacing some training
+cells with cells from other modules of the test source raises thin F1 by
+0.0376–0.1448 across U-Net++ and Lite-MNV3-L on the three sources. The
+results show why module grouping, unseen-source evaluation, and explicit
+thin-defect scoring should be reported separately.
 
 **Index terms:** photovoltaic inspection, electroluminescence, semantic
 segmentation, benchmark evaluation, source generalization.
@@ -37,8 +39,9 @@ architectures and include a compact encoder-decoder with a MobileNetV3-Large
 encoder [4]. Our contribution is the evaluation protocol and analysis, not a
 claim of a new state-of-the-art architecture. We audit module assignments and
 label alignment, measure the effect of one specific same-module substitution,
-and compare thin-defect performance under module-grouped and unseen-source
-tests alongside inference cost.
+and measure how training on other modules from the test source affects
+thin-defect performance at a fixed training size. We also compare
+inference cost.
 
 ## 2. Data and evaluation protocol
 
@@ -81,14 +84,24 @@ labels. We use the final epoch rather than selecting by validation loss.
    CFVS in turn and train on originals from the other sources, excluding
    known misaligned labels and using no pre-made augmentations. This evaluates
    transfer within the benchmark, not independent factory validation.
+4. **Size-matched source follow-up.** For U-Net++ and Lite-MNV3-L, divide
+   each held-out source into its five frozen module-grouped folds. For each
+   test fold, take the unseen-source training set and replace a fixed
+   random sample of its cells with all eligible originals from the target
+   source's other four folds. Train five models per architecture and source
+   and pool their test predictions over exactly the same cells scored by
+   the single unseen-source model. Both conditions use 459 training cells
+   for CSIR, 493 for ARTS, and 495 for CFVS, with no pre-made augmentations
+   or known misaligned training masks. Test modules stay out of training
+   in both conditions.
 
 We map native-label predictions to ten evaluation groups and ignore
 ground-truth measurement artifacts. **Thin F1** averages crack and gridline
 F1 computed from pooled pixel counts; it is neither an average of image
 scores nor an average of fold scores. Tolerant crack precision and recall
 count pixels within a two-pixel square neighborhood of the other mask.
-For paired contrasts, 95% bootstrap intervals resample module groups from
-the same predictions in both conditions (5,000 draws).
+For paired contrasts, 95% bootstrap intervals resample the same test
+module groups in both conditions (5,000 draws).
 
 ## 3. Results
 
@@ -140,6 +153,24 @@ source (0.1068–0.1755). The grouped protocol uses more original training
 cells and includes pre-made augmentations. We therefore report these as
 differences between protocols, not as the isolated effect of source.
 
+**Table 4. Thin F1 in the size-matched source follow-up.** The matched
+condition includes training cells from other modules of the test source.
+Differences are matched minus unseen, computed before rounding.
+
+| Test source | Model | Unseen | Matched | Change (paired 95% interval) |
+|---|---|---:|---:|---:|
+| CSIR | U-Net++ | 0.3359 | 0.4263 | +0.0904 [+0.0622, +0.1156] |
+| CSIR | Lite-MNV3-L | 0.2626 | 0.4074 | +0.1448 [+0.1099, +0.1768] |
+| ARTS | U-Net++ | 0.4185 | 0.4894 | +0.0709 [+0.0556, +0.0918] |
+| ARTS | Lite-MNV3-L | 0.3224 | 0.4112 | +0.0888 [+0.0662, +0.1115] |
+| CFVS | U-Net++ | 0.4781 | 0.5157 | +0.0376 [+0.0299, +0.0580] |
+| CFVS | Lite-MNV3-L | 0.4179 | 0.4882 | +0.0703 [+0.0548, +0.1117] |
+
+Both models improve on all three sources, and all six paired intervals
+are above zero. Lite has a larger gain in each point estimate, but U-Net++
+still scores higher on every source. These gains occur without increasing
+the number of training cells or using pre-made augmentations.
+
 ## 4. Discussion and limitations
 
 Several evaluation choices can produce different conclusions. On the older
@@ -157,21 +188,25 @@ The model shortlist and recipe were selected on an older split containing
 cells later used in these experiments. Some physical module identities are
 unknown and conservatively merged groups can overstate overlap. The
 same-module substitution matches training count and source, not defect
-composition. The bootstrap intervals reflect the evaluated module groups
-conditional on the saved predictions, not training-seed or donor-selection
-variability. All results come from one labelled dataset. We do not claim
-independent factory performance or benefits from unlabelled-data training.
+composition. The size-matched source follow-up changes the training mix,
+which may change defect balance, and compares five fold-specific fits with
+one unseen-source fit per model and source. It does not isolate the effect
+of camera or acquisition conditions. The bootstrap intervals reflect the
+evaluated module groups conditional on the saved predictions, not variation
+across training seeds or choices of replacement cells. All results come
+from one labelled dataset. We do not claim independent factory performance
+or benefits from unlabelled-data training.
 
 ## 5. Conclusion
 
 On BenchmarkELimages, module overlap is detectable but one controlled
-exposure produces only small pooled gains. Evaluation on unseen sources
-reveals weaker transfer for the compact model than the grouped-fold scores
-suggest, while exact and tolerant crack metrics give different estimates
-of its advantage over the same-encoder baseline. Module-grouped folds,
-source-holdout scores, and efficiency measurements answer different
-questions and should be reported together when evaluating compact EL
-segmentation models.
+exposure produces only small pooled gains. Training on other modules from
+the test source improves thin F1 for both tested models even at a fixed
+training size. Grouping by module does not replace testing on an unseen
+source. Exact and tolerant crack metrics also give different estimates of
+the compact model's advantage over the same-encoder baseline. Report both
+metrics alongside source-holdout scores and inference cost when evaluating
+compact EL segmentation models.
 
 ## References
 
