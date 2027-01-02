@@ -35,11 +35,11 @@ measure.
 Rerun the same command to resume. Each project keeps smoke checkpoints under
 `results/smoke-v2/` and full runs and pooled summaries under `results/methods-v2/`.
 
-## Completed study and next server step
+## Completed study and saved-run audit
 
 The [working paper draft](paper.md) interprets the five-fold results in
-`9d318d6`. The next step is a CPU-only audit of the saved runs. On the
-server, after pulling the revision containing the diagnostic:
+`9d318d6` and the completed [saved-run audit](../../Adaptive%20EL-Seg/results/methods-v2/adaptive_diagnostics.json)
+in `38b907be`. To reproduce the CPU-only audit on the server:
 
 ```bash
 cd /home/user/SolarVortex/Segmentation &&
@@ -59,10 +59,36 @@ test predictions; it does not train, change checkpoints, or require a GPU.
 An empty audit means the recorded
 inputs match, not that it has explained the baseline score difference.
 
-If the crack recall gap persists at two pixels across sources, investigate
-missed crack structure. If the gap largely disappears at two pixels, inspect
-localisation and label width first. A precision drop with stable recall
-instead points to excess false calls. Treat these as diagnostic leads, not a
-way to pick a recipe on the test set. Compare any candidate with a matched
-fixed recipe on development folds, then use additional seeds and an
-independent, audited dataset with a label mapping fixed before scoring.
+## Adaptive weight-floor follow-up
+
+From the repository root on the GPU server, in tmux:
+
+```bash
+git pull --ff-only && bash ServerTerminalRun/temp.sh
+```
+
+Keep the existing Adaptive dataset and ten seed-42 `unet-fixed` and `adaptive`
+checkpoints in `results/methods-v2/`. The launcher checks these and the GPU,
+runs a one-epoch smoke check, then trains 35 runs (roughly 10 hours, plus
+scoring). It trains both controls at seeds 43 and 44 and the new
+`adaptive-weight-floor` arm at seeds 42, 43 and 44, across all five folds.
+The new arm changes only the planned cross-entropy weights for `crack`,
+`crack_rbn_edge`, and `gridline`, setting a minimum of 4× at each
+supervision scale. All other settings and the final-epoch rule stay fixed.
+
+The report pools validation pixels across all five folds within each seed
+before computing scores. It treats the original Adaptive trade-off as
+repeated if crack F1 is lower and gridline F1 higher than fixed U-Net in
+every seed. The weight floor passes if exact crack recall rises versus
+unmodified Adaptive in all three seeds, by at least **1 percentage point on
+average**, without lowering average thin F1. Seed means are equally
+weighted; this is a descriptive decision rule, not a significance test.
+The same benchmark motivated the ablation and each validation fold is
+another run's test fold. This is a development result, not independent
+evidence of an improvement.
+
+Rerun the same command to resume from the last saved epoch. The launcher
+writes logs and the JSON under `Adaptive EL-Seg/results/weight-floor-v1/`,
+commits only `adaptive_followup.json`, and never pushes. After `COMPLETE`,
+run `git push`. The original checkpoints and the old
+[temp.txt launcher](../../ServerTerminalRun/temp.txt) are unchanged.

@@ -18,7 +18,9 @@ are written under `results/`. See the [server protocol](../Segmentation/methods/
 
 The [five-fold results](results/methods-v2/adaptive_summary.json) show
 higher gridline F1 and lower crack F1 in all five folds, with little change
-in their mean. The [working paper](../Segmentation/methods/paper.md)
-records this trade-off. Before training again, run the
-[saved-prediction diagnostic](../Segmentation/methods/README.md#completed-study-and-next-server-step)
-to separate localisation, missed cracks, and false calls.
+in their mean. The [saved-prediction diagnostic](results/methods-v2/adaptive_diagnostics.json)
+shows lower crack recall and higher gridline precision. The
+[working paper](../Segmentation/methods/paper.md) records this trade-off.
+The [weight-floor follow-up](../Segmentation/methods/README.md#adaptive-weight-floor-follow-up)
+tests whether increasing the crack and gridline cross-entropy weights
+recovers some of the missed cracks.

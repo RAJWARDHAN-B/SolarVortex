@@ -32,6 +32,8 @@ from training.run import environment, seed_everything
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "results/methods-v2"
 TEACHER = "teacher"
+WEIGHT_FLOOR_ARM = "adaptive-weight-floor"
+PLANNED_ARMS = ("adaptive", WEIGHT_FLOOR_ARM)
 ARMS = {
     TEACHER: "U-Net++/ResNet-34",
     "student": "Lite-MNV3-L without a teacher",
@@ -41,6 +43,7 @@ ARMS = {
     "topo-gate": "TopoEL-Seg network with a learned gate, no lattice information",
     "topo-lattice": "TopoEL-Seg network with a lattice-aware gate and lattice loss",
     "adaptive": "Plain SolarUNet with the planned recipe",
+    WEIGHT_FLOOR_ARM: "Planned recipe with a 4x minimum CE weight on crack and gridline labels",
 }
 SETTINGS = {"epochs": 50, "repeats": 4, "batch_size": 8, "learning_rate": 1e-4, "weight_decay": 0.01}
 VALIDATE_EVERY = 5
@@ -63,7 +66,7 @@ def network(arm, plan=None, pretrained=True):
         return build_model("solar-vortex-lite-mnv3l", "pretrained", "detail-context", load_pretrained=pretrained)
     if arm == "unet-fixed":
         return build_model("solar-unet", "pretrained", "plain", load_pretrained=pretrained)
-    if arm == "adaptive":
+    if arm in PLANNED_ARMS:
         return DeepSupervisedUNet(plan["supervision_strides"], pretrained=pretrained)
     return TopoELSeg(arm == "topo-lattice", pretrained=pretrained)
 
@@ -151,7 +154,7 @@ def training_loss(arm, model, teacher, objective, pixels, target, device):
         soft = teacher(pixels) if teacher is not None else None
     parts = output if isinstance(output, dict) else {"logits": output}
     logits = parts["logits"].float()
-    if arm == "adaptive":
+    if arm in PLANNED_ARMS:
         return objective(logits, target, parts["auxiliary"])
     loss = objective(logits, target)
     if soft is not None:
@@ -182,8 +185,10 @@ def train(args):
     samples = split(args.data_root, args.fold)
     config = {"arm": args.arm, "description": ARMS[args.arm], "fold": args.fold, "seed": args.seed, **SETTINGS,
               "data_sha256": digest(samples), "checkpoint_rule": "final epoch",
-              "loss": "planned" if args.arm == "adaptive" else "CE + Dice + 3x focus CE",
+              "loss": "planned" if args.arm in PLANNED_ARMS else "CE + Dice + 3x focus CE",
               "objective_constants": {name: getattr(objectives, name) for name in ("TEMPERATURE", "DISTILL_WEIGHT", "THIN_EXTRA", "LATTICE_WEIGHT")}}
+    if args.arm == WEIGHT_FLOOR_ARM:
+        config["thin_weight_floor"] = planner.THIN_WEIGHT_FLOOR
     for name in ("epochs", "repeats", "batch_size"):
         if getattr(args, name) is not None:
             config[name] = getattr(args, name)
@@ -200,14 +205,16 @@ def train(args):
     train_images, train_masks = load(samples["train"])
     val_images, val_masks = load(samples["val"])
     plan = weights = None
-    if args.arm == "adaptive":
+    if args.arm in PLANNED_ARMS:
         stats = planner.fingerprint((image.astype(np.float32) / 255 for image in train_images), train_masks)
         plan = planner.make_plan(stats)
+        if args.arm == WEIGHT_FLOOR_ARM:
+            plan = planner.with_thin_weight_floor(plan)
         weights = planner.image_weights(train_masks, plan)
     seed_everything(config["seed"])
     model = network(args.arm, plan, pretrained=checkpoint is None).to(device)
     teacher = load_teacher(args.output, config, device) if args.arm.startswith("student-kd") else None
-    objective = objectives.PlannedObjective(plan, device) if args.arm == "adaptive" else SegmentationObjective("ce-dice-focus")
+    objective = objectives.PlannedObjective(plan, device) if args.arm in PLANNED_ARMS else SegmentationObjective("ce-dice-focus")
     optimizer = torch.optim.AdamW(model.parameters(), lr=config["learning_rate"], weight_decay=config["weight_decay"])
     steps_per_epoch = len(train_images) * config["repeats"] // config["batch_size"]
     if steps_per_epoch < 1:
@@ -277,7 +284,7 @@ def evaluate(args):
     samples = split(args.data_root, args.fold)
     if digest(samples) != config["data_sha256"]:
         raise SystemExit("ERROR: Dataset or splits changed since training")
-    plan = json.loads((directory / "plan.json").read_text())["plan"] if args.arm == "adaptive" else None
+    plan = json.loads((directory / "plan.json").read_text())["plan"] if args.arm in PLANNED_ARMS else None
     model = network(args.arm, plan, pretrained=False)
     model.load_state_dict(checkpoint["model"])
     images, masks = load(samples["test"])

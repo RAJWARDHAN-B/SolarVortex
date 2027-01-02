@@ -7,11 +7,20 @@ from __future__ import annotations
 
 import numpy as np
 
-from datasets.el_classes import CLASS_NAMES, DEFECT_LABELS, NUM_CLASSES
+from datasets.el_classes import CLASS_NAMES, DEFECT_LABELS, EL10_GROUPS, NUM_CLASSES
 
 THIN_WIDTH = 8.0       # pixels; defect classes narrower than this count as thin
 MAX_CLASS_WEIGHT = 5.0
 MAX_IMAGE_WEIGHT = 4.0
+THIN_WEIGHT_FLOOR = 4.0
+
+
+def with_thin_weight_floor(plan):
+    weights = plan["class_weights"].copy()
+    for name in ("crack", "gridline"):
+        for label in EL10_GROUPS[name]:
+            weights[label] = max(weights[label], THIN_WEIGHT_FLOOR)
+    return {**plan, "class_weights": weights}
 
 
 def _width(mask):

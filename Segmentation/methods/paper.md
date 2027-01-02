@@ -175,15 +175,28 @@ Disaggregating thin F1 changes the interpretation: adaptive training looks
 roughly unchanged in aggregate but shifts performance in opposite directions
 for the two classes. Thin weighting restores the loss from standard
 distillation but increases false thin calls on evaluated structures versus
-supervised training. Neither result establishes a cause such as excess
-prediction width or weak crack recall; precision and recall must be examined
-separately on saved predictions.
+supervised training. That result does not establish a cause such as excess
+prediction width.
+
+On the 682 cells with aligned masks, the saved predictions show that
+Adaptive's exact crack recall fell from 59.3% to 57.2% while crack precision
+was nearly unchanged (43.5% to 43.2%). The gap persisted at two pixels
+(recall 77.8% to 76.0%). Gridline precision rose (44.4% to 49.8%) while
+recall fell (57.0% to 52.4%). The planner produced similar recipes in every
+fold: ordinary crack cross-entropy weights ranged from 2.92 to 3.48 and
+gridline weights from 2.35 to 2.50, versus an effective 4× at those pixels
+in the fixed recipe. Sampling, augmentation and supervision also changed,
+so the lower weights are a hypothesis for the recall drop, not an established
+cause. The similar plans do not demonstrate a benefit from adapting to
+different data.
 
 The two plain SolarUNet controls were trained separately under the same
 nominal protocol and produced slightly different scores. All comparisons use
-the corresponding within-project control. A saved-run provenance audit
-should establish which inputs match before attributing the difference to
-training variability. These experiments use one seed, one labelled benchmark,
+the corresponding within-project control. The saved-run audit found
+matching configurations, data, partitions, code and recorded training
+environments across those controls. Their small same-seed differences are
+consistent with GPU nondeterminism, not a measure of seed-to-seed variation.
+These completed experiments use one seed, one labelled benchmark,
 and conservative rather than verified module IDs. The evaluation also
 weights groups through their contributions to pooled pixel counts; it is
 not an average over equally weighted cells or defect instances. The results
@@ -196,10 +209,10 @@ None of the three tested interventions clearly improved the primary thin-F1
 measure over its supervised or fixed-recipe baseline. The secondary results
 show why that alone is insufficient: adaptive training improved gridlines
 at the expense of cracks, and thin-weighted distillation increased
-structure-related false positives. Before changing the recipe, inspect the
-saved predictions to separate false calls from missed defects. Any new
-recipe selected from that investigation needs confirmation on independent
-data.
+structure-related false positives. The planned [weight-floor ablation](README.md#adaptive-weight-floor-follow-up)
+uses three seeds and validation predictions to test the class-weight
+hypothesis. Any improvement suggested by this exploratory ablation needs
+confirmation on independent data.
 
 ## Reproducibility
 
@@ -209,6 +222,8 @@ Machine-readable scores and the misalignment sensitivity analysis:
 [Teacher–Student](../../Teacher-Student/results/methods-v2/teacher_summary.json),
 [Topo](../../TopoEL-Seg/results/methods-v2/topo_summary.json), and
 [Adaptive](../../Adaptive%20EL-Seg/results/methods-v2/adaptive_summary.json).
+The [saved-run diagnostic](../../Adaptive%20EL-Seg/results/methods-v2/adaptive_diagnostics.json)
+was recorded in `38b907be`.
 This is a working draft for review, separate from the existing ICIP manuscript.
 
 ## References

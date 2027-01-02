@@ -10,7 +10,7 @@ from PIL import Image
 import torch
 
 from datasets.folds import FOLD_COUNT, MISALIGNED_MASKS, module_group
-from methods import diagnose, objectives, planner, run, score, splits
+from methods import diagnose, followup, objectives, planner, run, score, splits
 from methods.models import LatticeFeatures, TopoELSeg
 from methods.prepare import prepare
 
@@ -84,6 +84,16 @@ class ModelTests(unittest.TestCase):
 
 
 class PlannerTests(unittest.TestCase):
+    def test_weight_floor_only_raises_crack_and_gridline_ce_weights(self):
+        weights = [1.0] * len(run.CLASS_NAMES)
+        weights[10], weights[14], weights[15] = 5.0, 3.0, 2.4
+        original = {"class_weights": weights, "image_class_weights": weights.copy(), "rotate_90": False}
+        raised = planner.with_thin_weight_floor(original)
+        expected = weights.copy()
+        expected[14:16] = [4.0, 4.0]
+        self.assertEqual(raised, {**original, "class_weights": expected})
+        self.assertEqual(original["class_weights"][14:16], [3.0, 2.4])
+
     def test_plan_reacts_to_thin_rare_and_oriented_data(self):
         image = np.full((64, 64), 0.5, np.float32)
         image[:, 20] = 1
@@ -98,6 +108,34 @@ class PlannerTests(unittest.TestCase):
         self.assertGreater(planner.image_weights(masks, plan)[0], planner.image_weights(masks, plan)[1])
         mixed = planner.make_plan(planner.fingerprint([image, image.T] * 10, masks))
         self.assertTrue(mixed["rotate_90"])
+
+
+class FollowupTests(unittest.TestCase):
+    def test_matrix_reuses_only_existing_seed_42_models(self):
+        specs = list(followup.run_specs())
+        self.assertEqual(len({(arm, fold, seed) for arm, fold, seed, _ in specs}), 45)
+        reused = {(arm, seed) for arm, _, seed, reuse in specs if reuse}
+        self.assertEqual(reused, {("unet-fixed", 42), ("adaptive", 42)})
+        self.assertEqual(sum(not reuse for _, _, _, reuse in specs), 35)
+
+    def test_decision_uses_paired_seed_recall_and_thin_f1(self):
+        def metrics(crack_f1, gridline_f1, recall):
+            return {"crack_f1": crack_f1, "gridline_f1": gridline_f1,
+                    "thin_f1": (crack_f1 + gridline_f1) / 2, "crack_recall": recall}
+
+        fixed, adaptive = metrics(0.5, 0.5, 0.59), metrics(0.49, 0.51, 0.57)
+        for recalls, gridline, passed in (
+            ((0.58, 0.58, 0.58), 0.50, True),
+            ((0.579, 0.579, 0.579), 0.50, False),
+            ((0.60, 0.60, 0.57), 0.50, False),
+            ((0.59, 0.59, 0.59), 0.49, False),
+        ):
+            with self.subTest(recalls=recalls, gridline=gridline):
+                scores = {seed: dict(zip(followup.ARMS, (fixed, adaptive, metrics(0.50, gridline, recall))))
+                          for seed, recall in zip(followup.SEEDS, recalls)}
+                result = followup.compare(scores)
+                self.assertIs(result["weight_floor_passed"], passed)
+                self.assertTrue(result["tradeoff_repeated_in_all_seeds"])
 
 
 class DiagnosticTests(unittest.TestCase):
@@ -198,6 +236,20 @@ class PipelineTests(unittest.TestCase):
                 directory = self.call("evaluate", arm)
                 self.assertEqual(len(list((directory / "predictions").glob("*.png"))), 2)
                 self.assertTrue(np.isfinite(float(next(csv.DictReader((directory / "history.csv").open()))["train_loss"])))
+
+    def test_weight_floor_checkpoint_scores_aligned_validation(self):
+        directory = self.call("train", run.WEIGHT_FLOOR_ARM)
+        config = followup.read_json(directory / "config.json")
+        plan = followup.read_json(directory / "plan.json")["plan"]
+        shared = score.fold_scores()
+        images, masks = run.load(splits.split(self.root / "data", 0)["val"])
+        counts = followup.validate_run(directory, config, plan, images, masks, torch.device("cpu"), shared)
+        self.assertEqual(counts[-1], np.isin(masks, (10, 14)).sum())
+        metrics = followup.validation_scores(shared, counts)
+        self.assertLessEqual(metrics["crack_recall"], metrics["crack_recall_2px"])
+        self.assertFalse((directory / "predictions").exists())
+        with self.assertRaisesRegex(ValueError, "final epoch"):
+            followup.validate_run(directory, {**config, "epochs": 50}, plan, images, masks, torch.device("cpu"), shared)
 
     def test_resumed_run_matches_uninterrupted_run(self):
         self.call("train", "adaptive", epochs=2, output="direct")
