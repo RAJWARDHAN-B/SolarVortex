@@ -1,0 +1,299 @@
+{
+  "main_measure": "thin_f1 on all_cells",
+  "cells": 695,
+  "module_groups": 332,
+  "seed": 42,
+  "smoke": false,
+  "arms": {
+    "unet-fixed": "Plain SolarUNet, fixed recipe: baseline for both groups below",
+    "adaptive": "Plain SolarUNet with the planned recipe"
+  },
+  "scores": {
+    "all_cells": {
+      "unet-fixed": {
+        "thin_f1": {
+          "score": 0.4966,
+          "ci95": [
+            0.4485,
+            0.5289
+          ]
+        },
+        "crack_f1": {
+          "score": 0.498,
+          "ci95": [
+            0.4338,
+            0.5446
+          ]
+        },
+        "gridline_f1": {
+          "score": 0.4953,
+          "ci95": [
+            0.4567,
+            0.5163
+          ]
+        },
+        "crack_f1_2px": {
+          "score": 0.8083,
+          "ci95": [
+            0.718,
+            0.8671
+          ]
+        },
+        "defect_miou": {
+          "score": 0.3905,
+          "ci95": [
+            0.3174,
+            0.4514
+          ]
+        },
+        "false_thin_on_metal": {
+          "score": 11.5382,
+          "ci95": [
+            7.3422,
+            15.9821
+          ]
+        }
+      },
+      "adaptive": {
+        "thin_f1": {
+          "score": 0.4972,
+          "ci95": [
+            0.4496,
+            0.5289
+          ]
+        },
+        "crack_f1": {
+          "score": 0.488,
+          "ci95": [
+            0.4208,
+            0.5363
+          ]
+        },
+        "gridline_f1": {
+          "score": 0.5063,
+          "ci95": [
+            0.4728,
+            0.5254
+          ]
+        },
+        "crack_f1_2px": {
+          "score": 0.7947,
+          "ci95": [
+            0.7061,
+            0.8533
+          ]
+        },
+        "defect_miou": {
+          "score": 0.3903,
+          "ci95": [
+            0.3117,
+            0.4542
+          ]
+        },
+        "false_thin_on_metal": {
+          "score": 10.1368,
+          "ci95": [
+            5.6958,
+            14.6796
+          ]
+        }
+      }
+    },
+    "without_misaligned": {
+      "unet-fixed": {
+        "thin_f1": {
+          "score": 0.5006,
+          "ci95": [
+            0.4535,
+            0.532
+          ]
+        },
+        "crack_f1": {
+          "score": 0.502,
+          "ci95": [
+            0.4387,
+            0.5478
+          ]
+        },
+        "gridline_f1": {
+          "score": 0.4993,
+          "ci95": [
+            0.4613,
+            0.5193
+          ]
+        },
+        "crack_f1_2px": {
+          "score": 0.8146,
+          "ci95": [
+            0.7256,
+            0.8728
+          ]
+        },
+        "defect_miou": {
+          "score": 0.3945,
+          "ci95": [
+            0.3194,
+            0.4568
+          ]
+        },
+        "false_thin_on_metal": {
+          "score": 10.2463,
+          "ci95": [
+            6.0925,
+            14.4356
+          ]
+        }
+      },
+      "adaptive": {
+        "thin_f1": {
+          "score": 0.5013,
+          "ci95": [
+            0.4539,
+            0.5322
+          ]
+        },
+        "crack_f1": {
+          "score": 0.4924,
+          "ci95": [
+            0.4262,
+            0.5403
+          ]
+        },
+        "gridline_f1": {
+          "score": 0.5103,
+          "ci95": [
+            0.4775,
+            0.5289
+          ]
+        },
+        "crack_f1_2px": {
+          "score": 0.8012,
+          "ci95": [
+            0.7136,
+            0.859
+          ]
+        },
+        "defect_miou": {
+          "score": 0.394,
+          "ci95": [
+            0.3149,
+            0.4596
+          ]
+        },
+        "false_thin_on_metal": {
+          "score": 9.3957,
+          "ci95": [
+            4.9184,
+            13.9235
+          ]
+        }
+      }
+    }
+  },
+  "differences": {
+    "all_cells": {
+      "adaptive minus unet-fixed": {
+        "thin_f1": {
+          "difference": 0.0006,
+          "ci95": [
+            -0.0044,
+            0.0071
+          ],
+          "folds_higher": 4
+        },
+        "crack_f1": {
+          "difference": -0.0099,
+          "ci95": [
+            -0.0196,
+            -0.003
+          ],
+          "folds_higher": 0
+        },
+        "gridline_f1": {
+          "difference": 0.0111,
+          "ci95": [
+            0.0051,
+            0.0211
+          ],
+          "folds_higher": 5
+        },
+        "crack_f1_2px": {
+          "difference": -0.0135,
+          "ci95": [
+            -0.0285,
+            -0.0027
+          ],
+          "folds_higher": 1
+        },
+        "defect_miou": {
+          "difference": -0.0002,
+          "ci95": [
+            -0.0098,
+            0.0137
+          ],
+          "folds_higher": 2
+        },
+        "false_thin_on_metal": {
+          "difference": -1.4014,
+          "ci95": [
+            -4.092,
+            1.1658
+          ],
+          "folds_higher": 1
+        }
+      }
+    },
+    "without_misaligned": {
+      "adaptive minus unet-fixed": {
+        "thin_f1": {
+          "difference": 0.0007,
+          "ci95": [
+            -0.0043,
+            0.0074
+          ],
+          "folds_higher": 3
+        },
+        "crack_f1": {
+          "difference": -0.0096,
+          "ci95": [
+            -0.0193,
+            -0.0025
+          ],
+          "folds_higher": 0
+        },
+        "gridline_f1": {
+          "difference": 0.011,
+          "ci95": [
+            0.0051,
+            0.0211
+          ],
+          "folds_higher": 5
+        },
+        "crack_f1_2px": {
+          "difference": -0.0134,
+          "ci95": [
+            -0.0286,
+            -0.0024
+          ],
+          "folds_higher": 1
+        },
+        "defect_miou": {
+          "difference": -0.0005,
+          "ci95": [
+            -0.0104,
+            0.0134
+          ],
+          "folds_higher": 3
+        },
+        "false_thin_on_metal": {
+          "difference": -0.8506,
+          "ci95": [
+            -3.5003,
+            1.6628
+          ],
+          "folds_higher": 1
+        }
+      }
+    }
+  }
+}
