@@ -1,0 +1,1624 @@
+{
+  "seed": 42,
+  "control_audit": {
+    "comparison_order": [
+      "topo",
+      "adaptive"
+    ],
+    "by_fold": [
+      {
+        "fold": 0,
+        "config_differences": {},
+        "different_partitions": [],
+        "different_environment_fields": [],
+        "different_source_files": []
+      },
+      {
+        "fold": 1,
+        "config_differences": {},
+        "different_partitions": [],
+        "different_environment_fields": [],
+        "different_source_files": []
+      },
+      {
+        "fold": 2,
+        "config_differences": {},
+        "different_partitions": [],
+        "different_environment_fields": [],
+        "different_source_files": []
+      },
+      {
+        "fold": 3,
+        "config_differences": {},
+        "different_partitions": [],
+        "different_environment_fields": [],
+        "different_source_files": []
+      },
+      {
+        "fold": 4,
+        "config_differences": {},
+        "different_partitions": [],
+        "different_environment_fields": [],
+        "different_source_files": []
+      }
+    ]
+  },
+  "adaptive_diagnostics": {
+    "plans": [
+      {
+        "fold": 0,
+        "class_weights": [
+          1.0,
+          1.0,
+          1.0,
+          1.0264,
+          1.0,
+          1.0,
+          4.8489,
+          1.0,
+          1.0,
+          1.0,
+          5.0,
+          1.0,
+          3.5974,
+          1.1721,
+          3.4825,
+          2.4972,
+          5.0,
+          2.4168,
+          1.959,
+          2.3128,
+          1.0,
+          1.0,
+          5.0,
+          5.0,
+          2.4646,
+          1.9166,
+          1.0417,
+          1.0,
+          5.0
+        ],
+        "thin_classes": [
+          "crack_rbn_edge",
+          "rings",
+          "material",
+          "crack",
+          "gridline",
+          "splice",
+          "corrosion_rbn",
+          "belt_mark",
+          "meas_artifact",
+          "star"
+        ],
+        "image_class_weights": [
+          1.0,
+          1.0,
+          1.0,
+          2.2333,
+          1.0,
+          1.0,
+          1.9975,
+          1.0,
+          1.0,
+          1.0,
+          3.6469,
+          1.0,
+          3.6469,
+          1.0,
+          1.0,
+          1.0,
+          1.0384,
+          4.0,
+          1.9975,
+          3.6469,
+          1.3467,
+          1.0,
+          2.8249,
+          3.6469,
+          3.6469,
+          1.1166,
+          2.5788,
+          1.8235,
+          1.2633
+        ],
+        "supervision_strides": [
+          2,
+          4
+        ],
+        "rotate_90": false,
+        "brightness": 0.0657,
+        "contrast": 0.1887,
+        "noise": 0.0029,
+        "class_names": [
+          "background",
+          "sp_multi",
+          "sp_mono",
+          "sp_dogbone",
+          "ribbons",
+          "border",
+          "text",
+          "padding",
+          "clamp",
+          "busbars",
+          "crack_rbn_edge",
+          "inactive",
+          "rings",
+          "material",
+          "crack",
+          "gridline",
+          "splice",
+          "dead_cell",
+          "corrosion_rbn",
+          "belt_mark",
+          "edge_dark",
+          "frame_edge",
+          "jbox",
+          "meas_artifact",
+          "sp_mono_halfcut",
+          "scuff",
+          "corrosion_cell",
+          "brightening",
+          "star"
+        ]
+      },
+      {
+        "fold": 1,
+        "class_weights": [
+          1.0,
+          1.0,
+          1.0,
+          1.1431,
+          1.0,
+          1.0,
+          5.0,
+          1.0,
+          1.0,
+          1.0,
+          5.0,
+          1.0,
+          3.8836,
+          1.129,
+          2.97,
+          2.3532,
+          5.0,
+          1.0,
+          3.8215,
+          2.439,
+          1.0,
+          1.0,
+          5.0,
+          5.0,
+          2.0524,
+          2.017,
+          1.0,
+          1.9703,
+          5.0
+        ],
+        "thin_classes": [
+          "crack_rbn_edge",
+          "material",
+          "crack",
+          "gridline",
+          "splice",
+          "corrosion_rbn",
+          "belt_mark",
+          "meas_artifact",
+          "scuff",
+          "star"
+        ],
+        "image_class_weights": [
+          1.0,
+          1.0,
+          1.0,
+          2.1602,
+          1.0,
+          1.0,
+          2.6458,
+          1.0,
+          1.0,
+          1.0,
+          3.7417,
+          1.0,
+          4.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          3.7417,
+          3.7417,
+          1.1456,
+          1.0,
+          3.7417,
+          4.0,
+          3.2404,
+          1.1282,
+          2.0494,
+          2.8983,
+          1.3513
+        ],
+        "supervision_strides": [
+          2,
+          4
+        ],
+        "rotate_90": false,
+        "brightness": 0.0772,
+        "contrast": 0.1833,
+        "noise": 0.0029,
+        "class_names": [
+          "background",
+          "sp_multi",
+          "sp_mono",
+          "sp_dogbone",
+          "ribbons",
+          "border",
+          "text",
+          "padding",
+          "clamp",
+          "busbars",
+          "crack_rbn_edge",
+          "inactive",
+          "rings",
+          "material",
+          "crack",
+          "gridline",
+          "splice",
+          "dead_cell",
+          "corrosion_rbn",
+          "belt_mark",
+          "edge_dark",
+          "frame_edge",
+          "jbox",
+          "meas_artifact",
+          "sp_mono_halfcut",
+          "scuff",
+          "corrosion_cell",
+          "brightening",
+          "star"
+        ]
+      },
+      {
+        "fold": 2,
+        "class_weights": [
+          1.0,
+          1.0,
+          1.0,
+          1.5533,
+          1.0,
+          1.0,
+          5.0,
+          1.0,
+          1.0,
+          1.0,
+          5.0,
+          1.0,
+          1.0,
+          1.0,
+          2.9229,
+          2.3861,
+          5.0,
+          1.0,
+          2.2728,
+          3.9501,
+          1.0,
+          1.0,
+          5.0,
+          1.0,
+          2.3947,
+          1.9059,
+          1.0454,
+          1.2806,
+          5.0
+        ],
+        "thin_classes": [
+          "crack_rbn_edge",
+          "crack",
+          "gridline",
+          "splice",
+          "corrosion_rbn",
+          "belt_mark",
+          "star"
+        ],
+        "image_class_weights": [
+          1.0,
+          1.0,
+          1.0,
+          2.6204,
+          1.0,
+          1.0,
+          2.426,
+          1.0,
+          1.0,
+          1.0,
+          3.2094,
+          1.0149,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          2.1396,
+          4.0,
+          1.1347,
+          1.0,
+          2.8705,
+          1.0,
+          3.7059,
+          1.1528,
+          2.6204,
+          2.1396,
+          1.5129
+        ],
+        "supervision_strides": [
+          2,
+          4
+        ],
+        "rotate_90": false,
+        "brightness": 0.077,
+        "contrast": 0.184,
+        "noise": 0.0029,
+        "class_names": [
+          "background",
+          "sp_multi",
+          "sp_mono",
+          "sp_dogbone",
+          "ribbons",
+          "border",
+          "text",
+          "padding",
+          "clamp",
+          "busbars",
+          "crack_rbn_edge",
+          "inactive",
+          "rings",
+          "material",
+          "crack",
+          "gridline",
+          "splice",
+          "dead_cell",
+          "corrosion_rbn",
+          "belt_mark",
+          "edge_dark",
+          "frame_edge",
+          "jbox",
+          "meas_artifact",
+          "sp_mono_halfcut",
+          "scuff",
+          "corrosion_cell",
+          "brightening",
+          "star"
+        ]
+      },
+      {
+        "fold": 3,
+        "class_weights": [
+          1.0,
+          1.0,
+          1.0,
+          1.6488,
+          1.0,
+          1.0,
+          4.5188,
+          1.0,
+          1.0,
+          1.0,
+          5.0,
+          1.0,
+          5.0,
+          1.0,
+          2.9199,
+          2.3849,
+          5.0,
+          2.4666,
+          1.7393,
+          1.0,
+          1.0,
+          1.0,
+          5.0,
+          5.0,
+          3.2372,
+          1.8235,
+          1.2617,
+          1.0,
+          5.0
+        ],
+        "thin_classes": [
+          "crack_rbn_edge",
+          "rings",
+          "crack",
+          "gridline",
+          "splice",
+          "corrosion_rbn",
+          "star"
+        ],
+        "image_class_weights": [
+          1.0,
+          1.0,
+          1.0,
+          2.8775,
+          1.0,
+          1.0,
+          2.0347,
+          1.0,
+          1.0,
+          1.0,
+          4.0,
+          1.0303,
+          4.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0578,
+          4.0,
+          1.7845,
+          1.0,
+          1.1556,
+          1.0,
+          2.4319,
+          4.0,
+          4.0,
+          1.1747,
+          3.2171,
+          1.5166,
+          1.7845
+        ],
+        "supervision_strides": [
+          2,
+          4
+        ],
+        "rotate_90": false,
+        "brightness": 0.0762,
+        "contrast": 0.1857,
+        "noise": 0.0029,
+        "class_names": [
+          "background",
+          "sp_multi",
+          "sp_mono",
+          "sp_dogbone",
+          "ribbons",
+          "border",
+          "text",
+          "padding",
+          "clamp",
+          "busbars",
+          "crack_rbn_edge",
+          "inactive",
+          "rings",
+          "material",
+          "crack",
+          "gridline",
+          "splice",
+          "dead_cell",
+          "corrosion_rbn",
+          "belt_mark",
+          "edge_dark",
+          "frame_edge",
+          "jbox",
+          "meas_artifact",
+          "sp_mono_halfcut",
+          "scuff",
+          "corrosion_cell",
+          "brightening",
+          "star"
+        ]
+      },
+      {
+        "fold": 4,
+        "class_weights": [
+          1.0,
+          1.0,
+          1.0,
+          1.0189,
+          1.0,
+          1.0,
+          3.6309,
+          1.0,
+          1.0,
+          1.0,
+          5.0,
+          1.0,
+          3.4819,
+          1.0,
+          3.2801,
+          2.4135,
+          5.0,
+          2.3392,
+          1.6494,
+          2.9527,
+          1.0,
+          1.0,
+          5.0,
+          5.0,
+          4.3325,
+          1.9139,
+          1.4393,
+          1.0,
+          5.0
+        ],
+        "thin_classes": [
+          "crack_rbn_edge",
+          "rings",
+          "crack",
+          "gridline",
+          "splice",
+          "corrosion_rbn",
+          "belt_mark",
+          "meas_artifact",
+          "scuff",
+          "star"
+        ],
+        "image_class_weights": [
+          1.0,
+          1.0,
+          1.0,
+          2.2389,
+          1.0,
+          1.0,
+          1.635,
+          1.0,
+          1.0,
+          1.0,
+          4.0,
+          1.0,
+          3.656,
+          1.0,
+          1.0,
+          1.0,
+          1.1373,
+          4.0,
+          1.7563,
+          4.0,
+          1.3819,
+          1.0,
+          2.3934,
+          3.656,
+          4.0,
+          1.1561,
+          3.1662,
+          1.5831,
+          1.416
+        ],
+        "supervision_strides": [
+          2,
+          4
+        ],
+        "rotate_90": false,
+        "brightness": 0.0641,
+        "contrast": 0.1939,
+        "noise": 0.0029,
+        "class_names": [
+          "background",
+          "sp_multi",
+          "sp_mono",
+          "sp_dogbone",
+          "ribbons",
+          "border",
+          "text",
+          "padding",
+          "clamp",
+          "busbars",
+          "crack_rbn_edge",
+          "inactive",
+          "rings",
+          "material",
+          "crack",
+          "gridline",
+          "splice",
+          "dead_cell",
+          "corrosion_rbn",
+          "belt_mark",
+          "edge_dark",
+          "frame_edge",
+          "jbox",
+          "meas_artifact",
+          "sp_mono_halfcut",
+          "scuff",
+          "corrosion_cell",
+          "brightening",
+          "star"
+        ]
+      }
+    ],
+    "all_cells": {
+      "cells": 695,
+      "unet-fixed": {
+        "crack": {
+          "labelled_pixels": 433457,
+          "precision": 0.4332,
+          "recall": 0.5856,
+          "f1": 0.498,
+          "precision_2px": 0.8517,
+          "recall_2px": 0.7691
+        },
+        "inactive": {
+          "labelled_pixels": 430073,
+          "precision": 0.6774,
+          "recall": 0.4297,
+          "f1": 0.5259
+        },
+        "gridline": {
+          "labelled_pixels": 1039431,
+          "precision": 0.4389,
+          "recall": 0.5683,
+          "f1": 0.4953
+        },
+        "corrosion": {
+          "labelled_pixels": 446753,
+          "precision": 0.4802,
+          "recall": 0.6279,
+          "f1": 0.5442
+        },
+        "surface_anomaly": {
+          "labelled_pixels": 1403255,
+          "precision": 0.6802,
+          "recall": 0.5541,
+          "f1": 0.6107
+        },
+        "edge_dark": {
+          "labelled_pixels": 720004,
+          "precision": 0.7224,
+          "recall": 0.6374,
+          "f1": 0.6772
+        }
+      },
+      "adaptive": {
+        "crack": {
+          "labelled_pixels": 433457,
+          "precision": 0.4293,
+          "recall": 0.5654,
+          "f1": 0.488,
+          "precision_2px": 0.8423,
+          "recall_2px": 0.7522
+        },
+        "inactive": {
+          "labelled_pixels": 430073,
+          "precision": 0.5499,
+          "recall": 0.4244,
+          "f1": 0.4791
+        },
+        "gridline": {
+          "labelled_pixels": 1039431,
+          "precision": 0.4917,
+          "recall": 0.5219,
+          "f1": 0.5063
+        },
+        "corrosion": {
+          "labelled_pixels": 446753,
+          "precision": 0.609,
+          "recall": 0.6183,
+          "f1": 0.6136
+        },
+        "surface_anomaly": {
+          "labelled_pixels": 1403255,
+          "precision": 0.6636,
+          "recall": 0.4912,
+          "f1": 0.5646
+        },
+        "edge_dark": {
+          "labelled_pixels": 720004,
+          "precision": 0.7805,
+          "recall": 0.6216,
+          "f1": 0.6921
+        }
+      }
+    },
+    "without_misaligned": {
+      "cells": 682,
+      "unet-fixed": {
+        "crack": {
+          "labelled_pixels": 427859,
+          "precision": 0.4353,
+          "recall": 0.5927,
+          "f1": 0.502,
+          "precision_2px": 0.8555,
+          "recall_2px": 0.7775
+        },
+        "inactive": {
+          "labelled_pixels": 405505,
+          "precision": 0.6808,
+          "recall": 0.4526,
+          "f1": 0.5438
+        },
+        "gridline": {
+          "labelled_pixels": 1027501,
+          "precision": 0.444,
+          "recall": 0.5704,
+          "f1": 0.4993
+        },
+        "corrosion": {
+          "labelled_pixels": 446753,
+          "precision": 0.4803,
+          "recall": 0.6279,
+          "f1": 0.5442
+        },
+        "surface_anomaly": {
+          "labelled_pixels": 1402722,
+          "precision": 0.6806,
+          "recall": 0.5542,
+          "f1": 0.611
+        },
+        "edge_dark": {
+          "labelled_pixels": 720004,
+          "precision": 0.7224,
+          "recall": 0.6374,
+          "f1": 0.6772
+        }
+      },
+      "adaptive": {
+        "crack": {
+          "labelled_pixels": 427859,
+          "precision": 0.4321,
+          "recall": 0.5721,
+          "f1": 0.4924,
+          "precision_2px": 0.8472,
+          "recall_2px": 0.7599
+        },
+        "inactive": {
+          "labelled_pixels": 405505,
+          "precision": 0.5481,
+          "recall": 0.4433,
+          "f1": 0.4902
+        },
+        "gridline": {
+          "labelled_pixels": 1027501,
+          "precision": 0.4976,
+          "recall": 0.5237,
+          "f1": 0.5103
+        },
+        "corrosion": {
+          "labelled_pixels": 446753,
+          "precision": 0.6184,
+          "recall": 0.6183,
+          "f1": 0.6183
+        },
+        "surface_anomaly": {
+          "labelled_pixels": 1402722,
+          "precision": 0.6643,
+          "recall": 0.4913,
+          "f1": 0.5649
+        },
+        "edge_dark": {
+          "labelled_pixels": 720004,
+          "precision": 0.7805,
+          "recall": 0.6216,
+          "f1": 0.6921
+        }
+      }
+    },
+    "by_fold_without_misaligned": {
+      "0": {
+        "cells": 152,
+        "unet-fixed": {
+          "crack": {
+            "labelled_pixels": 86935,
+            "precision": 0.3801,
+            "recall": 0.461,
+            "f1": 0.4166,
+            "precision_2px": 0.7533,
+            "recall_2px": 0.6124
+          },
+          "inactive": {
+            "labelled_pixels": 84453,
+            "precision": 0.6711,
+            "recall": 0.1547,
+            "f1": 0.2514
+          },
+          "gridline": {
+            "labelled_pixels": 128893,
+            "precision": 0.4236,
+            "recall": 0.4475,
+            "f1": 0.4352
+          },
+          "corrosion": {
+            "labelled_pixels": 115412,
+            "precision": 0.2783,
+            "recall": 0.7398,
+            "f1": 0.4044
+          },
+          "surface_anomaly": {
+            "labelled_pixels": 239891,
+            "precision": 0.6242,
+            "recall": 0.5654,
+            "f1": 0.5934
+          },
+          "edge_dark": {
+            "labelled_pixels": 112860,
+            "precision": 0.3082,
+            "recall": 0.022,
+            "f1": 0.041
+          }
+        },
+        "adaptive": {
+          "crack": {
+            "labelled_pixels": 86935,
+            "precision": 0.3769,
+            "recall": 0.4486,
+            "f1": 0.4096,
+            "precision_2px": 0.7412,
+            "recall_2px": 0.6248
+          },
+          "inactive": {
+            "labelled_pixels": 84453,
+            "precision": 0.1414,
+            "recall": 0.1306,
+            "f1": 0.1358
+          },
+          "gridline": {
+            "labelled_pixels": 128893,
+            "precision": 0.4766,
+            "recall": 0.4157,
+            "f1": 0.444
+          },
+          "corrosion": {
+            "labelled_pixels": 115412,
+            "precision": 0.4172,
+            "recall": 0.7049,
+            "f1": 0.5241
+          },
+          "surface_anomaly": {
+            "labelled_pixels": 239891,
+            "precision": 0.5463,
+            "recall": 0.5066,
+            "f1": 0.5257
+          },
+          "edge_dark": {
+            "labelled_pixels": 112860,
+            "precision": 0.4157,
+            "recall": 0.029,
+            "f1": 0.0543
+          }
+        }
+      },
+      "1": {
+        "cells": 131,
+        "unet-fixed": {
+          "crack": {
+            "labelled_pixels": 75454,
+            "precision": 0.4391,
+            "recall": 0.5963,
+            "f1": 0.5058,
+            "precision_2px": 0.8765,
+            "recall_2px": 0.7929
+          },
+          "inactive": {
+            "labelled_pixels": 67996,
+            "precision": 0.8815,
+            "recall": 0.4827,
+            "f1": 0.6238
+          },
+          "gridline": {
+            "labelled_pixels": 191987,
+            "precision": 0.4662,
+            "recall": 0.6076,
+            "f1": 0.5276
+          },
+          "corrosion": {
+            "labelled_pixels": 64449,
+            "precision": 0.6739,
+            "recall": 0.8025,
+            "f1": 0.7326
+          },
+          "surface_anomaly": {
+            "labelled_pixels": 472452,
+            "precision": 0.7038,
+            "recall": 0.5639,
+            "f1": 0.6261
+          },
+          "edge_dark": {
+            "labelled_pixels": 175479,
+            "precision": 0.6722,
+            "recall": 0.8442,
+            "f1": 0.7484
+          }
+        },
+        "adaptive": {
+          "crack": {
+            "labelled_pixels": 75454,
+            "precision": 0.4181,
+            "recall": 0.5872,
+            "f1": 0.4884,
+            "precision_2px": 0.8447,
+            "recall_2px": 0.7821
+          },
+          "inactive": {
+            "labelled_pixels": 67996,
+            "precision": 0.8682,
+            "recall": 0.4706,
+            "f1": 0.6104
+          },
+          "gridline": {
+            "labelled_pixels": 191987,
+            "precision": 0.5015,
+            "recall": 0.5951,
+            "f1": 0.5443
+          },
+          "corrosion": {
+            "labelled_pixels": 64449,
+            "precision": 0.7649,
+            "recall": 0.8107,
+            "f1": 0.7871
+          },
+          "surface_anomaly": {
+            "labelled_pixels": 472452,
+            "precision": 0.6934,
+            "recall": 0.481,
+            "f1": 0.568
+          },
+          "edge_dark": {
+            "labelled_pixels": 175479,
+            "precision": 0.7364,
+            "recall": 0.8277,
+            "f1": 0.7794
+          }
+        }
+      },
+      "2": {
+        "cells": 131,
+        "unet-fixed": {
+          "crack": {
+            "labelled_pixels": 64572,
+            "precision": 0.4488,
+            "recall": 0.5526,
+            "f1": 0.4953,
+            "precision_2px": 0.9035,
+            "recall_2px": 0.7397
+          },
+          "inactive": {
+            "labelled_pixels": 100826,
+            "precision": 0.6808,
+            "recall": 0.5584,
+            "f1": 0.6135
+          },
+          "gridline": {
+            "labelled_pixels": 172485,
+            "precision": 0.4104,
+            "recall": 0.6042,
+            "f1": 0.4888
+          },
+          "corrosion": {
+            "labelled_pixels": 73963,
+            "precision": 0.6936,
+            "recall": 0.906,
+            "f1": 0.7857
+          },
+          "surface_anomaly": {
+            "labelled_pixels": 355356,
+            "precision": 0.7297,
+            "recall": 0.6657,
+            "f1": 0.6962
+          },
+          "edge_dark": {
+            "labelled_pixels": 106233,
+            "precision": 0.7969,
+            "recall": 0.7338,
+            "f1": 0.7641
+          }
+        },
+        "adaptive": {
+          "crack": {
+            "labelled_pixels": 64572,
+            "precision": 0.423,
+            "recall": 0.5633,
+            "f1": 0.4832,
+            "precision_2px": 0.8417,
+            "recall_2px": 0.7631
+          },
+          "inactive": {
+            "labelled_pixels": 100826,
+            "precision": 0.7166,
+            "recall": 0.557,
+            "f1": 0.6268
+          },
+          "gridline": {
+            "labelled_pixels": 172485,
+            "precision": 0.5014,
+            "recall": 0.5322,
+            "f1": 0.5163
+          },
+          "corrosion": {
+            "labelled_pixels": 73963,
+            "precision": 0.781,
+            "recall": 0.8849,
+            "f1": 0.8298
+          },
+          "surface_anomaly": {
+            "labelled_pixels": 355356,
+            "precision": 0.7508,
+            "recall": 0.6012,
+            "f1": 0.6677
+          },
+          "edge_dark": {
+            "labelled_pixels": 106233,
+            "precision": 0.8631,
+            "recall": 0.7141,
+            "f1": 0.7816
+          }
+        }
+      },
+      "3": {
+        "cells": 139,
+        "unet-fixed": {
+          "crack": {
+            "labelled_pixels": 132248,
+            "precision": 0.4994,
+            "recall": 0.667,
+            "f1": 0.5712,
+            "precision_2px": 0.8964,
+            "recall_2px": 0.8752
+          },
+          "inactive": {
+            "labelled_pixels": 88095,
+            "precision": 0.5696,
+            "recall": 0.5292,
+            "f1": 0.5487
+          },
+          "gridline": {
+            "labelled_pixels": 383142,
+            "precision": 0.4714,
+            "recall": 0.5904,
+            "f1": 0.5242
+          },
+          "corrosion": {
+            "labelled_pixels": 79768,
+            "precision": 0.6882,
+            "recall": 0.5214,
+            "f1": 0.5933
+          },
+          "surface_anomaly": {
+            "labelled_pixels": 124857,
+            "precision": 0.5505,
+            "recall": 0.1983,
+            "f1": 0.2916
+          },
+          "edge_dark": {
+            "labelled_pixels": 117536,
+            "precision": 0.6772,
+            "recall": 0.7214,
+            "f1": 0.6986
+          }
+        },
+        "adaptive": {
+          "crack": {
+            "labelled_pixels": 132248,
+            "precision": 0.4985,
+            "recall": 0.6475,
+            "f1": 0.5633,
+            "precision_2px": 0.906,
+            "recall_2px": 0.8413
+          },
+          "inactive": {
+            "labelled_pixels": 88095,
+            "precision": 0.4995,
+            "recall": 0.4644,
+            "f1": 0.4813
+          },
+          "gridline": {
+            "labelled_pixels": 383142,
+            "precision": 0.5238,
+            "recall": 0.5249,
+            "f1": 0.5243
+          },
+          "corrosion": {
+            "labelled_pixels": 79768,
+            "precision": 0.7085,
+            "recall": 0.4495,
+            "f1": 0.5501
+          },
+          "surface_anomaly": {
+            "labelled_pixels": 124857,
+            "precision": 0.5397,
+            "recall": 0.1949,
+            "f1": 0.2864
+          },
+          "edge_dark": {
+            "labelled_pixels": 117536,
+            "precision": 0.6795,
+            "recall": 0.7273,
+            "f1": 0.7026
+          }
+        }
+      },
+      "4": {
+        "cells": 129,
+        "unet-fixed": {
+          "crack": {
+            "labelled_pixels": 68650,
+            "precision": 0.3766,
+            "recall": 0.65,
+            "f1": 0.4769,
+            "precision_2px": 0.8351,
+            "recall_2px": 0.8171
+          },
+          "inactive": {
+            "labelled_pixels": 64135,
+            "precision": 0.7183,
+            "recall": 0.5419,
+            "f1": 0.6178
+          },
+          "gridline": {
+            "labelled_pixels": 150994,
+            "precision": 0.407,
+            "recall": 0.5385,
+            "f1": 0.4636
+          },
+          "corrosion": {
+            "labelled_pixels": 113161,
+            "precision": 0.8016,
+            "recall": 0.3075,
+            "f1": 0.4445
+          },
+          "surface_anomaly": {
+            "labelled_pixels": 210166,
+            "precision": 0.6435,
+            "recall": 0.5428,
+            "f1": 0.5889
+          },
+          "edge_dark": {
+            "labelled_pixels": 207896,
+            "precision": 0.7918,
+            "recall": 0.7001,
+            "f1": 0.7431
+          }
+        },
+        "adaptive": {
+          "crack": {
+            "labelled_pixels": 68650,
+            "precision": 0.3976,
+            "recall": 0.5752,
+            "f1": 0.4702,
+            "precision_2px": 0.8635,
+            "recall_2px": 0.7469
+          },
+          "inactive": {
+            "labelled_pixels": 64135,
+            "precision": 0.7509,
+            "recall": 0.6184,
+            "f1": 0.6782
+          },
+          "gridline": {
+            "labelled_pixels": 150994,
+            "precision": 0.4443,
+            "recall": 0.5121,
+            "f1": 0.4758
+          },
+          "corrosion": {
+            "labelled_pixels": 113161,
+            "precision": 0.8436,
+            "recall": 0.3651,
+            "f1": 0.5096
+          },
+          "surface_anomaly": {
+            "labelled_pixels": 210166,
+            "precision": 0.6498,
+            "recall": 0.4874,
+            "f1": 0.557
+          },
+          "edge_dark": {
+            "labelled_pixels": 207896,
+            "precision": 0.8905,
+            "recall": 0.6624,
+            "f1": 0.7597
+          }
+        }
+      }
+    },
+    "by_source_without_misaligned": {
+      "ARTS": {
+        "cells": 189,
+        "unet-fixed": {
+          "crack": {
+            "labelled_pixels": 15033,
+            "precision": 0.4251,
+            "recall": 0.4997,
+            "f1": 0.4594,
+            "precision_2px": 0.9434,
+            "recall_2px": 0.678
+          },
+          "inactive": {
+            "labelled_pixels": 2517,
+            "precision": 0.1379,
+            "recall": 0.0648,
+            "f1": 0.0881
+          },
+          "gridline": {
+            "labelled_pixels": 329987,
+            "precision": 0.4318,
+            "recall": 0.6175,
+            "f1": 0.5082
+          },
+          "corrosion": {
+            "labelled_pixels": 0,
+            "precision": 0.0,
+            "recall": null,
+            "f1": 0.0
+          },
+          "surface_anomaly": {
+            "labelled_pixels": 112247,
+            "precision": 0.2406,
+            "recall": 0.0918,
+            "f1": 0.1329
+          },
+          "edge_dark": {
+            "labelled_pixels": 39435,
+            "precision": 0.0855,
+            "recall": 0.0648,
+            "f1": 0.0738
+          }
+        },
+        "adaptive": {
+          "crack": {
+            "labelled_pixels": 15033,
+            "precision": 0.4127,
+            "recall": 0.4146,
+            "f1": 0.4137,
+            "precision_2px": 0.9322,
+            "recall_2px": 0.5481
+          },
+          "inactive": {
+            "labelled_pixels": 2517,
+            "precision": 0.6905,
+            "recall": 0.4033,
+            "f1": 0.5092
+          },
+          "gridline": {
+            "labelled_pixels": 329987,
+            "precision": 0.4852,
+            "recall": 0.5802,
+            "f1": 0.5285
+          },
+          "corrosion": {
+            "labelled_pixels": 0,
+            "precision": 0.0,
+            "recall": null,
+            "f1": 0.0
+          },
+          "surface_anomaly": {
+            "labelled_pixels": 112247,
+            "precision": 0.2325,
+            "recall": 0.1822,
+            "f1": 0.2043
+          },
+          "edge_dark": {
+            "labelled_pixels": 39435,
+            "precision": 0.0529,
+            "recall": 0.0066,
+            "f1": 0.0118
+          }
+        }
+      },
+      "BMRK": {
+        "cells": 65,
+        "unet-fixed": {
+          "crack": {
+            "labelled_pixels": 61042,
+            "precision": 0.3536,
+            "recall": 0.3801,
+            "f1": 0.3664,
+            "precision_2px": 0.675,
+            "recall_2px": 0.5158
+          },
+          "inactive": {
+            "labelled_pixels": 79725,
+            "precision": 0.7339,
+            "recall": 0.1228,
+            "f1": 0.2104
+          },
+          "gridline": {
+            "labelled_pixels": 44181,
+            "precision": 0.7187,
+            "recall": 0.0479,
+            "f1": 0.0898
+          },
+          "corrosion": {
+            "labelled_pixels": 0,
+            "precision": 0.0,
+            "recall": null,
+            "f1": 0.0
+          },
+          "surface_anomaly": {
+            "labelled_pixels": 19759,
+            "precision": 0.1187,
+            "recall": 0.0607,
+            "f1": 0.0804
+          },
+          "edge_dark": {
+            "labelled_pixels": 112860,
+            "precision": 0.9067,
+            "recall": 0.022,
+            "f1": 0.0429
+          }
+        },
+        "adaptive": {
+          "crack": {
+            "labelled_pixels": 61042,
+            "precision": 0.3423,
+            "recall": 0.3621,
+            "f1": 0.3519,
+            "precision_2px": 0.6429,
+            "recall_2px": 0.5408
+          },
+          "inactive": {
+            "labelled_pixels": 79725,
+            "precision": 0.8737,
+            "recall": 0.0949,
+            "f1": 0.1712
+          },
+          "gridline": {
+            "labelled_pixels": 44181,
+            "precision": 0.5116,
+            "recall": 0.0917,
+            "f1": 0.1555
+          },
+          "corrosion": {
+            "labelled_pixels": 0,
+            "precision": 0.0,
+            "recall": null,
+            "f1": 0.0
+          },
+          "surface_anomaly": {
+            "labelled_pixels": 19759,
+            "precision": 0.0437,
+            "recall": 0.072,
+            "f1": 0.0544
+          },
+          "edge_dark": {
+            "labelled_pixels": 112860,
+            "precision": 0.5209,
+            "recall": 0.029,
+            "f1": 0.055
+          }
+        }
+      },
+      "CFVS": {
+        "cells": 187,
+        "unet-fixed": {
+          "crack": {
+            "labelled_pixels": 253627,
+            "precision": 0.4446,
+            "recall": 0.6655,
+            "f1": 0.533,
+            "precision_2px": 0.8929,
+            "recall_2px": 0.8571
+          },
+          "inactive": {
+            "labelled_pixels": 255713,
+            "precision": 0.7337,
+            "recall": 0.6347,
+            "f1": 0.6806
+          },
+          "gridline": {
+            "labelled_pixels": 526605,
+            "precision": 0.4537,
+            "recall": 0.6126,
+            "f1": 0.5213
+          },
+          "corrosion": {
+            "labelled_pixels": 0,
+            "precision": 0.0,
+            "recall": null,
+            "f1": 0.0
+          },
+          "surface_anomaly": {
+            "labelled_pixels": 702737,
+            "precision": 0.6574,
+            "recall": 0.589,
+            "f1": 0.6213
+          },
+          "edge_dark": {
+            "labelled_pixels": 7045,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "adaptive": {
+          "crack": {
+            "labelled_pixels": 253627,
+            "precision": 0.4454,
+            "recall": 0.6526,
+            "f1": 0.5295,
+            "precision_2px": 0.8902,
+            "recall_2px": 0.8407
+          },
+          "inactive": {
+            "labelled_pixels": 255713,
+            "precision": 0.7047,
+            "recall": 0.6257,
+            "f1": 0.6629
+          },
+          "gridline": {
+            "labelled_pixels": 526605,
+            "precision": 0.5167,
+            "recall": 0.5448,
+            "f1": 0.5304
+          },
+          "corrosion": {
+            "labelled_pixels": 0,
+            "precision": 0.0,
+            "recall": null,
+            "f1": 0.0
+          },
+          "surface_anomaly": {
+            "labelled_pixels": 702737,
+            "precision": 0.6676,
+            "recall": 0.523,
+            "f1": 0.5866
+          },
+          "edge_dark": {
+            "labelled_pixels": 7045,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        }
+      },
+      "CSIR": {
+        "cells": 223,
+        "unet-fixed": {
+          "crack": {
+            "labelled_pixels": 97557,
+            "precision": 0.4539,
+            "recall": 0.5509,
+            "f1": 0.4977,
+            "precision_2px": 0.8221,
+            "recall_2px": 0.7506
+          },
+          "inactive": {
+            "labelled_pixels": 67550,
+            "precision": 0.3336,
+            "recall": 0.1672,
+            "f1": 0.2227
+          },
+          "gridline": {
+            "labelled_pixels": 126060,
+            "precision": 0.4314,
+            "recall": 0.4563,
+            "f1": 0.4435
+          },
+          "corrosion": {
+            "labelled_pixels": 277959,
+            "precision": 0.4993,
+            "recall": 0.4826,
+            "f1": 0.4908
+          },
+          "surface_anomaly": {
+            "labelled_pixels": 567979,
+            "precision": 0.7658,
+            "recall": 0.6198,
+            "f1": 0.6851
+          },
+          "edge_dark": {
+            "labelled_pixels": 560664,
+            "precision": 0.7572,
+            "recall": 0.8095,
+            "f1": 0.7825
+          }
+        },
+        "adaptive": {
+          "crack": {
+            "labelled_pixels": 97557,
+            "precision": 0.4433,
+            "recall": 0.5187,
+            "f1": 0.478,
+            "precision_2px": 0.8113,
+            "recall_2px": 0.7204
+          },
+          "inactive": {
+            "labelled_pixels": 67550,
+            "precision": 0.1231,
+            "recall": 0.1653,
+            "f1": 0.1411
+          },
+          "gridline": {
+            "labelled_pixels": 126060,
+            "precision": 0.4515,
+            "recall": 0.4413,
+            "f1": 0.4463
+          },
+          "corrosion": {
+            "labelled_pixels": 277959,
+            "precision": 0.785,
+            "recall": 0.4697,
+            "f1": 0.5878
+          },
+          "surface_anomaly": {
+            "labelled_pixels": 567979,
+            "precision": 0.8181,
+            "recall": 0.5278,
+            "f1": 0.6416
+          },
+          "edge_dark": {
+            "labelled_pixels": 560664,
+            "precision": 0.79,
+            "recall": 0.792,
+            "f1": 0.791
+          }
+        }
+      },
+      "SDLE": {
+        "cells": 18,
+        "unet-fixed": {
+          "crack": {
+            "labelled_pixels": 600,
+            "precision": 0.2891,
+            "recall": 0.5667,
+            "f1": 0.3829,
+            "precision_2px": 0.9014,
+            "recall_2px": 0.6083
+          },
+          "inactive": {
+            "labelled_pixels": 0,
+            "precision": 0.0,
+            "recall": null,
+            "f1": 0.0
+          },
+          "gridline": {
+            "labelled_pixels": 668,
+            "precision": 0.0915,
+            "recall": 0.0973,
+            "f1": 0.0943
+          },
+          "corrosion": {
+            "labelled_pixels": 168794,
+            "precision": 0.7292,
+            "recall": 0.867,
+            "f1": 0.7922
+          },
+          "surface_anomaly": {
+            "labelled_pixels": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null
+          },
+          "edge_dark": {
+            "labelled_pixels": 0,
+            "precision": 0.0,
+            "recall": null,
+            "f1": 0.0
+          }
+        },
+        "adaptive": {
+          "crack": {
+            "labelled_pixels": 600,
+            "precision": 0.3075,
+            "recall": 0.5433,
+            "f1": 0.3928,
+            "precision_2px": 0.8896,
+            "recall_2px": 0.6483
+          },
+          "inactive": {
+            "labelled_pixels": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null
+          },
+          "gridline": {
+            "labelled_pixels": 668,
+            "precision": 0.0158,
+            "recall": 0.0075,
+            "f1": 0.0102
+          },
+          "corrosion": {
+            "labelled_pixels": 168794,
+            "precision": 0.7819,
+            "recall": 0.863,
+            "f1": 0.8204
+          },
+          "surface_anomaly": {
+            "labelled_pixels": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null
+          },
+          "edge_dark": {
+            "labelled_pixels": 0,
+            "precision": 0.0,
+            "recall": null,
+            "f1": 0.0
+          }
+        }
+      }
+    }
+  }
+}
