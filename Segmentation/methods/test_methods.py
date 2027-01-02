@@ -10,7 +10,7 @@ from PIL import Image
 import torch
 
 from datasets.folds import FOLD_COUNT, MISALIGNED_MASKS, module_group
-from methods import objectives, planner, run, score, splits
+from methods import diagnose, objectives, planner, run, score, splits
 from methods.models import LatticeFeatures, TopoELSeg
 from methods.prepare import prepare
 
@@ -100,6 +100,34 @@ class PlannerTests(unittest.TestCase):
         self.assertTrue(mixed["rotate_90"])
 
 
+class DiagnosticTests(unittest.TestCase):
+    def test_control_audit_distinguishes_recipe_changes_from_run_metadata(self):
+        with tempfile.TemporaryDirectory() as temp:
+            topo, adaptive = [Path(temp) / project for project in ("topo", "adaptive")]
+            for root in (topo, adaptive):
+                (root / "source").mkdir(parents=True)
+                (root / "environment.json").write_text(json.dumps({"command": [root.name], "device": root.name}))
+                (root / "config.json").write_text(json.dumps({"data_sha256": root.name}))
+                (root / "split.json").write_text(json.dumps({"train": ["same"], "val": [root.name]}))
+                (root / "source/example.py").write_text(root.name)
+            self.assertEqual(diagnose.compare_controls(topo, adaptive), {
+                "config_differences": {"data_sha256": ["topo", "adaptive"]},
+                "different_partitions": ["val"],
+                "different_environment_fields": ["device"],
+                "different_source_files": ["example.py"],
+            })
+
+    def test_diagnostics_use_exact_and_tolerant_matches_and_preserve_undefined_rates(self):
+        truth = np.array([[4, 0, 0, 0, 4, 0, 255]])
+        pred = np.array([[4, 4, 0, 0, 0, 0, 4]])
+        rows = diagnose.defect_scores(score.fold_scores().count(truth, pred))
+        self.assertEqual(rows["crack"], {
+            "labelled_pixels": 2, "precision": 0.5, "recall": 0.5, "f1": 0.5,
+            "precision_2px": 1.0, "recall_2px": 0.5,
+        })
+        self.assertIsNone(rows["corrosion"]["f1"])
+
+
 class PipelineTests(unittest.TestCase):
     def setUp(self):
         temporary = tempfile.TemporaryDirectory()
@@ -128,6 +156,38 @@ class PipelineTests(unittest.TestCase):
         run.main([action, "--arm", arm, "--fold", str(fold), "--data-root", str(self.root / "data"), "--output", str(self.root / output),
                   "--device", "cpu", "--epochs", str(epochs), "--repeats", "1", "--batch-size", "2"])
         return self.root / output / arm / f"fold{fold}-seed42"
+
+    def test_diagnostics_pool_saved_predictions_against_their_own_control(self):
+        topo, adaptive = [self.root / project for project in ("topo", "adaptive")]
+        data = self.root / "data"
+        (adaptive / diagnose.DATA.parent).mkdir(parents=True)
+        (adaptive / diagnose.DATA).symlink_to(data, target_is_directory=True)
+        for fold in range(FOLD_COUNT):
+            samples = splits.split(data, fold)
+            config = {**run.SETTINGS, "data_sha256": splits.digest(samples)}
+            for project, arm in ((topo, "unet-fixed"), (adaptive, "unet-fixed"), (adaptive, "adaptive")):
+                directory = run.directory_for(project / diagnose.RUNS, arm, fold, 42)
+                (directory / "source").mkdir(parents=True)
+                (directory / "source/example.py").touch()
+                for name, value in (
+                    ("config", config),
+                    ("split", {part: [image.name for image, _ in rows] for part, rows in samples.items()}),
+                    ("environment", {"device": "cuda"}),
+                    ("test_metrics", {"epoch": config["epochs"]}),
+                    ("plan", {"plan": {"rotate_90": False}}),
+                ):
+                    (directory / f"{name}.json").write_text(json.dumps(value))
+                if project == adaptive:
+                    (directory / "predictions").mkdir()
+                    for image, mask in samples["test"]:
+                        with Image.open(mask) as original:
+                            prediction = original.copy() if arm == "unet-fixed" else Image.new("L", original.size)
+                            prediction.save(directory / "predictions" / image.name)
+        result = diagnose.analyze(topo, adaptive, 42)
+        pooled = result["adaptive_diagnostics"]["all_cells"]
+        self.assertEqual(pooled["cells"], 10)
+        self.assertEqual(pooled["unet-fixed"]["crack"]["recall"], 1)
+        self.assertEqual(pooled["adaptive"]["crack"]["recall"], 0)
 
     def test_every_arm_trains_and_tests(self):
         with self.assertRaisesRegex(SystemExit, "Train the teacher"):

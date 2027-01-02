@@ -34,3 +34,35 @@ measure.
 
 Rerun the same command to resume. Each project keeps smoke checkpoints under
 `results/smoke-v2/` and full runs and pooled summaries under `results/methods-v2/`.
+
+## Completed study and next server step
+
+The [working paper draft](paper.md) interprets the five-fold results in
+`9d318d6`. The next step is a CPU-only audit of the saved runs. On the
+server, after pulling the revision containing the diagnostic:
+
+```bash
+cd /home/user/SolarVortex/Segmentation &&
+report="../Adaptive EL-Seg/results/methods-v2/adaptive_diagnostics.json" &&
+conda run --no-capture-output -n raj python -m methods.diagnose \
+    > "$report.tmp" &&
+mv -- "$report.tmp" "$report"
+```
+
+The report compares the two plain SolarUNet runs' configs, data digests,
+partitions, saved code, and recorded environments. It lists differing
+environment fields without exporting their values. It also reports EL-10
+defect precision and recall and two-pixel crack precision and recall for
+Adaptive versus its own control, with aligned-mask results broken down by
+fold and source, and includes each saved training plan. It reads saved
+test predictions; it does not train, change checkpoints, or require a GPU.
+An empty audit means the recorded
+inputs match, not that it has explained the baseline score difference.
+
+If the crack recall gap persists at two pixels across sources, investigate
+missed crack structure. If the gap largely disappears at two pixels, inspect
+localisation and label width first. A precision drop with stable recall
+instead points to excess false calls. Treat these as diagnostic leads, not a
+way to pick a recipe on the test set. Compare any candidate with a matched
+fixed recipe on development folds, then use additional seeds and an
+independent, audited dataset with a label mapping fixed before scoring.
